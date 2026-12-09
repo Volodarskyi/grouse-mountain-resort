@@ -2,7 +2,8 @@
 
 import { Alert, Checkbox, Form, Input, InputNumber, Modal, Select } from "antd";
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 
 import { UiButton } from "@/components/Ui/UiButton/UiButton";
@@ -84,12 +85,13 @@ export function MenuCreateForm({
     const { modalStore } = useStores();
     const [form] = Form.useForm<MenuCreateFormValues>();
     const selectedIngredientCodesRef = useRef<string[]>([]);
-    const organizationId = currentOrganizationId ?? initialMenuItem?.organizationId;
+    const organizationId =
+        currentOrganizationId ?? initialMenuItem?.organizationId;
     const locationId = currentLocationId ?? initialMenuItem?.locationIds[0];
     const [groupForm] = Form.useForm<MenuGroupFormValues>();
-    const [groups, setGroups] = useState<MenuGroupOption[]>([]);
+    const queryClient = useQueryClient();
+    const groupQueryKey = ["menu-groups", organizationId, locationId];
     const [isGroupModalOpen, setIsGroupModalOpen] = useState(false);
-    const [isGroupsLoading, setIsGroupsLoading] = useState(false);
     const [isCreatingGroup, setIsCreatingGroup] = useState(false);
     const [error, setError] = useState("");
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -102,55 +104,27 @@ export function MenuCreateForm({
     const imageUrl = Form.useWatch("imageUrl", form) ?? "";
     const isModifiable = Form.useWatch("isModifiable", form) ?? false;
 
-    useEffect(() => {
-        if (!organizationId || !locationId) {
-            setGroups([]);
-            return;
-        }
-
-        const abortController = new AbortController();
-        const resolvedOrganizationId = organizationId;
-        const resolvedLocationId = locationId;
-
-        async function loadGroups() {
-            setIsGroupsLoading(true);
-
-            try {
-                const searchParams = new URLSearchParams({
-                    organizationId: resolvedOrganizationId,
-                    locationId: resolvedLocationId,
-                });
-                const response = await fetch(`/api/menu-groups?${searchParams}`, {
-                    signal: abortController.signal,
-                });
-                const result = await response.json();
-
-                if (!response.ok) {
-                    throw new Error(result.error ?? "Groups loading failed");
-                }
-
-                setGroups(result.groups);
-            } catch (requestError) {
-                if (!abortController.signal.aborted) {
-                    setError(
-                        requestError instanceof Error
-                            ? requestError.message
-                            : "Groups loading failed",
-                    );
-                }
-            } finally {
-                if (!abortController.signal.aborted) {
-                    setIsGroupsLoading(false);
-                }
-            }
-        }
-
-        void loadGroups();
-
-            return () => {
-                abortController.abort();
-            };
-    }, [locationId, organizationId]);
+    const {
+        data: groups = [],
+        isLoading: isGroupsLoading,
+        error: groupsError,
+    } = useQuery<MenuGroupOption[]>({
+        queryKey: groupQueryKey,
+        enabled: Boolean(organizationId && locationId),
+        queryFn: async ({ signal }) => {
+            const searchParams = new URLSearchParams({
+                organizationId: organizationId!,
+                locationId: locationId!,
+            });
+            const response = await fetch("/api/menu-groups?" + searchParams, {
+                signal,
+            });
+            const result = await response.json();
+            if (!response.ok)
+                throw new Error(result.error ?? "Groups loading failed");
+            return result.groups;
+        },
+    });
 
     async function handleSubmit(values: MenuCreateFormValues) {
         setIsSubmitting(true);
@@ -237,10 +211,12 @@ export function MenuCreateForm({
                 throw new Error(result.error ?? "Group creation failed");
             }
 
-            setGroups((currentGroups) =>
-                [...currentGroups, result.group].sort((left, right) =>
-                    left.name.localeCompare(right.name),
-                ),
+            queryClient.setQueryData<MenuGroupOption[]>(
+                groupQueryKey,
+                (currentGroups = []) =>
+                    [...currentGroups, result.group].sort((left, right) =>
+                        left.name.localeCompare(right.name),
+                    ),
             );
             form.setFieldValue("groupId", result.group.id);
             groupForm.resetFields();
@@ -288,7 +264,9 @@ export function MenuCreateForm({
                             selectedIngredientCodesRef.current,
                         );
                     } else {
-                        setAddOnIngredientCodes(selectedIngredientCodesRef.current);
+                        setAddOnIngredientCodes(
+                            selectedIngredientCodesRef.current,
+                        );
                     }
                 },
             },
@@ -377,7 +355,8 @@ export function MenuCreateForm({
                 isModifiable: initialMenuItem?.isModifiable ?? false,
                 includedIngredientCodes:
                     initialMenuItem?.includedIngredientCodes ?? [],
-                addOnIngredientCodes: initialMenuItem?.addOnIngredientCodes ?? [],
+                addOnIngredientCodes:
+                    initialMenuItem?.addOnIngredientCodes ?? [],
                 isActive: initialMenuItem?.isActive ?? true,
             }}
             className="menu-create-page__form"
@@ -478,7 +457,10 @@ export function MenuCreateForm({
                             <span>No image</span>
                         )}
                     </span>
-                    <Form.Item name="imageUrl" className="menu-create-page__photo-select">
+                    <Form.Item
+                        name="imageUrl"
+                        className="menu-create-page__photo-select"
+                    >
                         <Select
                             allowClear
                             placeholder="Select photo"
@@ -606,7 +588,13 @@ export function MenuCreateForm({
                 </section>
             ) : null}
 
-            {error ? <Alert type="error" title={error} showIcon /> : null}
+            {error || groupsError ? (
+                <Alert
+                    type="error"
+                    title={error || groupsError?.message}
+                    showIcon
+                />
+            ) : null}
 
             <div className="menu-create-page__actions">
                 <UiButton type="submit" disabled={isSubmitting}>
@@ -665,7 +653,9 @@ export function MenuCreateForm({
                     <Form.Item
                         label="Name"
                         name="name"
-                        rules={[{ required: true, message: "Enter group name" }]}
+                        rules={[
+                            { required: true, message: "Enter group name" },
+                        ]}
                     >
                         <Input />
                     </Form.Item>

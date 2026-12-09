@@ -8,20 +8,25 @@ import {
 
 describe("tenancy", () => {
     it("resolves organization locations by URL slugs", () => {
-        expect(resolveTenantContext("grouse-mountain", "rusty-rail")?.location.slug).toBe(
-            "rusty-rail",
-        );
-        expect(resolveTenantContext("grouse-mountain", "altitudes-bistro")?.location.slug).toBe(
-            "altitudes-bistro",
-        );
-        expect(resolveTenantContext("grouse-mountain", "the-observatory")?.location.name).toBe(
-            "The Observatory",
-        );
-        expect(resolveTenantContext("grouse-mountain", "lupins")?.location.name).toBe(
-            "Lupin's Cafe",
-        );
+        expect(
+            resolveTenantContext("grouse-mountain", "rusty-rail")?.location
+                .slug,
+        ).toBe("rusty-rail");
+        expect(
+            resolveTenantContext("grouse-mountain", "altitudes-bistro")
+                ?.location.slug,
+        ).toBe("altitudes-bistro");
+        expect(
+            resolveTenantContext("grouse-mountain", "the-observatory")?.location
+                .name,
+        ).toBe("The Observatory");
+        expect(
+            resolveTenantContext("grouse-mountain", "lupins")?.location.name,
+        ).toBe("Lupin's Cafe");
         expect(resolveTenantContext("missing", "rusty-rail")).toBeUndefined();
-        expect(resolveTenantContext("grouse-mountain", "missing")).toBeUndefined();
+        expect(
+            resolveTenantContext("grouse-mountain", "missing"),
+        ).toBeUndefined();
     });
 
     it("defines Grouse Mountain Resort with four restaurant locations", () => {
@@ -29,7 +34,11 @@ describe("tenancy", () => {
 
         expect(organization?.name).toBe("Grouse Mountain Resort");
         expect(organization?.defaultLocationSlug).toBe("rusty-rail");
-        expect(getLocationsByOrganization("org_grouse").map((location) => location.slug)).toEqual([
+        expect(
+            getLocationsByOrganization("org_grouse").map(
+                (location) => location.slug,
+            ),
+        ).toEqual([
             "rusty-rail",
             "altitudes-bistro",
             "the-observatory",

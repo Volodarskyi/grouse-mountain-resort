@@ -13,8 +13,8 @@
   line-height: 1;
 
   transition:
-          opacity 0.2s ease,
-          transform 0.2s ease;
+    opacity 0.2s ease,
+    transform 0.2s ease;
 
   &:focus-visible {
     outline: 3px solid rgba(130, 0, 36, 0.28);

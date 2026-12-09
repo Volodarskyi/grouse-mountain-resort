@@ -60,7 +60,9 @@ export function MenuPage({
             }
 
             setVisibleMenuItems((currentItems) =>
-                currentItems.filter((currentItem) => currentItem.id !== menuItem.id),
+                currentItems.filter(
+                    (currentItem) => currentItem.id !== menuItem.id,
+                ),
             );
         } catch (error) {
             setDeleteError(
@@ -78,7 +80,8 @@ export function MenuPage({
             "CONFIRM_ACTION",
             {
                 message: `Delete ${menuItem.name}?`,
-                details: "This menu item will be removed from the current location menu.",
+                details:
+                    "This menu item will be removed from the current location menu.",
             },
             {
                 title: "Delete menu item",

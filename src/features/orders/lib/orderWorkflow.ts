@@ -65,7 +65,14 @@ const orderItemStatusTransitions: Record<OrderItemStatus, OrderItemStatus[]> = {
     queued: ["claimed", "preparing", "ready", "cancelled"],
     claimed: ["preparing", "ready", "cancelled"],
     preparing: ["ready", "cancelled"],
-    ready: ["queued", "claimed", "preparing", "handed_off", "packed", "cancelled"],
+    ready: [
+        "queued",
+        "claimed",
+        "preparing",
+        "handed_off",
+        "packed",
+        "cancelled",
+    ],
     handed_off: ["packed", "cancelled"],
     packed: [],
     cancelled: [],
@@ -153,7 +160,8 @@ export function buildOrderItemSnapshot(
         priceSnapshot: menuItem.price,
         station: menuItem.station,
         productionArea:
-            menuItem.productionArea ?? getProductionAreaForStation(menuItem.station),
+            menuItem.productionArea ??
+            getProductionAreaForStation(menuItem.station),
         workstationId: workstationId || undefined,
         workstationNameSnapshot: workstation?.name ?? "",
         imageUrlSnapshot: menuItem.imageUrl ?? "",

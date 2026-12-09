@@ -260,7 +260,12 @@ orderSchema.index(
         partialFilterExpression: { clientRequestId: { $type: "string" } },
     },
 );
-orderSchema.index({ organizationId: 1, locationId: 1, status: 1, updatedAt: -1 });
+orderSchema.index({
+    organizationId: 1,
+    locationId: 1,
+    status: 1,
+    updatedAt: -1,
+});
 orderSchema.index({
     organizationId: 1,
     locationId: 1,

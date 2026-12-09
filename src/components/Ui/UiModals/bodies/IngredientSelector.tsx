@@ -32,7 +32,9 @@ export default function IngredientSelector({
                         className="ingredient-selector-modal__item"
                     >
                         <Checkbox
-                            checked={currentSelectedCodes.includes(ingredient.code)}
+                            checked={currentSelectedCodes.includes(
+                                ingredient.code,
+                            )}
                             onChange={(event) =>
                                 handleToggle(
                                     ingredient.code,

@@ -52,8 +52,8 @@
   text-decoration: none;
 
   transition:
-          background-color 0.2s ease,
-          transform 0.2s ease;
+    background-color 0.2s ease,
+    transform 0.2s ease;
 
   &:hover,
   &:focus-visible {
@@ -411,15 +411,14 @@
     padding: 12px 14px;
     overflow: hidden;
     border-bottom: 1px solid rgba(255, 255, 255, 0.64);
-    background:
-            linear-gradient(
-                    180deg,
-                    rgba(255, 255, 255, 0.78) 0%,
-                    rgba(238, 240, 243, 0.62) 100%
-            );
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.78) 0%,
+      rgba(238, 240, 243, 0.62) 100%
+    );
     box-shadow:
-            0 6px 8px rgba(0, 0, 0, 0.32),
-            inset 0 1px 0 rgba(255, 255, 255, 0.86);
+      0 6px 8px rgba(0, 0, 0, 0.32),
+      inset 0 1px 0 rgba(255, 255, 255, 0.86);
     backdrop-filter: blur(24px) saturate(145%);
   }
 
@@ -457,7 +456,6 @@
     height: 72px;
     padding: 0 28px;
   }
-
 }
 
 @media (min-width: 768px) {

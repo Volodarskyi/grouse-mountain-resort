@@ -68,13 +68,15 @@ const UiModalRoot = observer(() => {
                     >
                         {options.cancelText ?? "Cancel"}
                     </button>
-                    <button
-                        type="button"
-                        className="app-modal__button"
-                        onClick={handleConfirm}
-                    >
-                        {options.confirmText ?? "Confirm"}
-                    </button>
+                    {!options.hideConfirmButton && (
+                        <button
+                            type="button"
+                            className="app-modal__button"
+                            onClick={handleConfirm}
+                        >
+                            {options.confirmText ?? "Confirm"}
+                        </button>
+                    )}
                 </footer>
             </div>
         </Modal>

@@ -63,7 +63,11 @@ export async function saveMenuItemImage({
         locationSlug,
         organizationSlug,
     });
-    const targetPath = path.join(process.cwd(), "public", ...imageUrl.split("/"));
+    const targetPath = path.join(
+        process.cwd(),
+        "public",
+        ...imageUrl.split("/"),
+    );
     const targetDirectory = path.dirname(targetPath);
     const buffer = Buffer.from(await file.arrayBuffer());
 

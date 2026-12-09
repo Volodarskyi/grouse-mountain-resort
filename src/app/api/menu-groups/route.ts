@@ -1,9 +1,6 @@
 import { z } from "zod";
 
-import {
-    createMenuGroup,
-    getMenuGroups,
-} from "@/features/menu/lib/menuGroups";
+import { createMenuGroup, getMenuGroups } from "@/features/menu/lib/menuGroups";
 
 export async function GET(request: Request) {
     const url = new URL(request.url);

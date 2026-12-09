@@ -5,7 +5,7 @@ type HeroSectionProps = {
     title: string;
 };
 
-export const HeroSection = ({ onOpenTestModal, title }: HeroSectionProps) => {
+export const HeroSection = ({ title }: HeroSectionProps) => {
     return (
         <section className="home-hero-section">
             <h1 className="home-hero-section__title">{title}</h1>

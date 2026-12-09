@@ -147,7 +147,86 @@ the returned root-relative `imageUrl`, for example
 adapter; production file storage can replace the upload implementation later
 without changing the `MenuItem.imageUrl` contract.
 
-Recipe documents are prepared for a later recipe/ingredients sprint:
+The recipes module reads and creates MongoDB recipes within the current
+organization and location. Routes:
+
+```txt
+/org/[organizationSlug]/location/[locationSlug]/recipes
+/org/[organizationSlug]/location/[locationSlug]/recipes/create
+/org/[organizationSlug]/location/[locationSlug]/recipes/[recipeCode]
+POST /api/org/[organizationSlug]/location/[locationSlug]/recipes
+```
+
+Recipe detail URLs use portable recipe codes, never Mongo ObjectIds. New codes
+are generated from the dish name with a random suffix. The API resolves slugs
+server-side and assigns organization/location references itself. The list
+supports immediate name search and one group filter; `q` and `group` preserve
+the search when returning from a recipe. Recipes reuse the existing `MenuGroup`
+catalog used by menu and orders in the current organization/location, loaded
+through the shared `getMenuGroups` helper. The creation dropdown and list filters
+include that catalog even before any recipes exist. Existing legacy recipe
+group names also remain available as filters to keep old recipes discoverable.
+Recipe creation checks the selected name against the scoped menu groups on the
+server and returns 403 for unknown names, even if submitted directly to the
+API; the menu group's canonical spelling is stored in `Recipe.groupName`.
+Recipes do not create groups. Group administration is reserved for the
+application owner or application-level administrator, not a location manager.
+There is no trusted user session or privileged group-management screen/API yet,
+so no role-based exception is currently enabled. A future group-management
+flow must verify those application-level roles server-side. Existing menu groups
+can be selected immediately without provisioning a separate recipe catalog.
+
+Views live under `src/views/RecipesPage`, persistence under
+`src/features/recipes/lib/recipes.ts`, and shared validation/search/media
+helpers under `recipeUtils.ts`. Ingredient codes come from the training
+catalog; creation rejects unknown or duplicate codes. Ingredient units use a
+shared dropdown/validation catalog (`recipeUnits.ts`): each (default), g, kg,
+oz, lb, ml, l, tsp, tbsp, cup, fl oz, pt, qt, gal. Labels show abbreviations only,
+without explanations or regional suffixes. Legacy `pcs` input
+is normalized to `each`; missing units default to `each`. No automatic quantity
+conversion is performed. Photo URLs are optional
+HTTPS URLs or root-relative asset paths. New dish and step photos are uploaded
+directly from the browser to a public Vercel Blob store via `@vercel/blob/client`.
+`POST /api/org/[organizationSlug]/location/[locationSlug]/recipes/images`
+issues a short-lived upload token after validating the organization/location
+and a UUID filename under `recipes/{organizationSlug}/{locationSlug}/`.
+The token limits uploads to JPEG, PNG, or WebP, up to 5 MiB, with unique suffixes
+and no overwrites. Files bypass the Vercel Function request-body size limit.
+The form previews the uploaded photo and blocks submission and step removal
+while uploading. Removing a photo clears the form reference; it does not delete
+the Blob object. Abandoned/replaced uploads are not automatically cleaned up yet.
+MongoDB stores the resulting HTTPS URL, never the image bytes.
+
+Setup: in Vercel Project > Storage, create/connect a **public** Blob store and
+enable its read-write token environment variable. Set `BLOB_READ_WRITE_TOKEN`
+for Production/Preview and in `.env.local` for local development, then redeploy
+or restart the dev server. Never prefix this secret with `NEXT_PUBLIC_`.
+In `next dev`, when the token is absent, the form uses multipart uploads to
+the same endpoint and stores photos under
+`public/assets/photo/recipes/{organizationSlug}/{locationSlug}/`.
+This development-only adapter checks file signatures, type, size and tenant
+scope. Local uploaded files are ignored by Git and are not transferred to
+Vercel on deployment. With a token, development uses Blob as well.
+In production without the token the server disables upload controls and shows
+a form warning; recipes without photos can still be created. The API returns
+503 if called directly without storage configuration. Production never writes
+uploads to the filesystem. The upload
+completion callback does not update the recipe and is not required for saving
+the URL, so local development does not require a public callback tunnel.
+The current app has no authentication; the upload-token callback must be wired
+to manager authorization alongside recipe creation before exposing staff roles.
+Videos accept YouTube watch, short, share, and embed links and play through the
+shared `RECIPE_VIDEO` modal using a validated youtube-nocookie iframe URL.
+Without a valid video URL, the video button is disabled. New UI text is in both
+English and French dictionaries, using the app's existing default locale.
+
+`RecipesPage.canManage` controls the Add button, defaulting to visible during
+the current pre-authentication development phase. There is no authenticated
+user session or server-side role enforcement yet. Before introducing cook
+accounts, connect this prop, the create route, and the POST endpoint to the
+same trusted manager authorization check.
+
+Recipe documents:
 
 ```txt
 Recipe
@@ -155,6 +234,8 @@ Recipe
   locationIds[]
   code
   name
+  groupName
+  imageUrl?
   videoUrl
   steps[] = stepNumber, description, durationSeconds, imageUrl?
   ingredients[] = ingredientCode, quantity, unit
@@ -164,7 +245,8 @@ Recipe
 ```
 
 Recipe ingredients reference the existing training ingredient codes. Unknown
-ingredient codes should be skipped by future recipe import/management logic.
+codes in legacy documents are shown with an explicit fallback; new recipes
+must reference known codes. Future import logic should skip unknown codes.
 
 ## Order Workflow
 

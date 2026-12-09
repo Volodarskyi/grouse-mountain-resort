@@ -54,17 +54,17 @@ export function DevSeedPanel() {
         <section className="dev-section">
             <div className="dev-section__header">
                 <Typography.Title level={2}>Seed data</Typography.Title>
-                <UiButton type="button" onClick={handleSeed} disabled={isSeeding}>
+                <UiButton
+                    type="button"
+                    onClick={handleSeed}
+                    disabled={isSeeding}
+                >
                     {isSeeding ? "Seeding..." : "Seed Organization & Locations"}
                 </UiButton>
             </div>
 
             {seedState ? (
-                <Alert
-                    type={seedState.type}
-                    title={seedState.title}
-                    showIcon
-                />
+                <Alert type={seedState.type} title={seedState.title} showIcon />
             ) : null}
         </section>
     );

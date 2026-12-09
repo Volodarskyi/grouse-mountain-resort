@@ -16,7 +16,9 @@ export default function OrderCartDrawer({
                             <button
                                 type="button"
                                 className="app-drawer-cart__item-button"
-                                onClick={() => onEditItem(item.cartKey ?? item.id)}
+                                onClick={() =>
+                                    onEditItem(item.cartKey ?? item.id)
+                                }
                             >
                                 <div className="app-drawer-cart__item-content">
                                     <p className="app-drawer-cart__name">

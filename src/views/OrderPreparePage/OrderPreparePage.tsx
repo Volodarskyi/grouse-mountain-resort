@@ -72,7 +72,10 @@ function formatElapsedWaitTime(createdAt: string, now: number) {
         return "00:00";
     }
 
-    const elapsedSeconds = Math.max(0, Math.floor((now - createdAtTime) / 1000));
+    const elapsedSeconds = Math.max(
+        0,
+        Math.floor((now - createdAtTime) / 1000),
+    );
     const minutes = Math.floor(elapsedSeconds / 60);
     const seconds = elapsedSeconds % 60;
 
@@ -87,7 +90,10 @@ function isExpoVisibleOrder(order: OrderDto) {
     return order.status !== "completed" && order.status !== "cancelled";
 }
 
-function hasPendingStationItems(order: OrderDto, productionArea: ProductionArea) {
+function hasPendingStationItems(
+    order: OrderDto,
+    productionArea: ProductionArea,
+) {
     return order.items.some(
         (item) =>
             item.productionArea === productionArea &&
@@ -229,7 +235,10 @@ export function OrderPreparePage({
                     aria-label="Order preparation areas"
                 >
                     {prepareColumns.map((column) => {
-                        const columnOrders = getColumnOrders(orders, column.key);
+                        const columnOrders = getColumnOrders(
+                            orders,
+                            column.key,
+                        );
                         const content = (
                             <>
                                 <header className="order-prepare-page__column-header">

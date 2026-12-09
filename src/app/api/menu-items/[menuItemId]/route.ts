@@ -1,9 +1,6 @@
 import { z } from "zod";
 
-import {
-    deleteMenuItem,
-    updateMenuItem,
-} from "@/features/menu/lib/menuItems";
+import { deleteMenuItem, updateMenuItem } from "@/features/menu/lib/menuItems";
 
 type MenuItemRouteContext = {
     params: Promise<{

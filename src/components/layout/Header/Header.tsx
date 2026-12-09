@@ -8,7 +8,7 @@ import { useState } from "react";
 import type { Dictionary } from "@/i18n/getDictionary";
 import { Locale } from "@/i18n/config";
 
-import './Header.Styles.scss';
+import "./Header.Styles.scss";
 
 type HeaderProps = {
     lang: Locale;
@@ -60,13 +60,13 @@ export function Header({ lang, homeHref = "/org" }: HeaderProps) {
 
             <div className="header__actions">
                 <div className="header__language-switcher">
-      <span
-          className={`header__language-indicator ${
-              activeLang === "fr"
-                  ? "header__language-indicator--right"
-                  : ""
-          }`}
-      />
+                    <span
+                        className={`header__language-indicator ${
+                            activeLang === "fr"
+                                ? "header__language-indicator--right"
+                                : ""
+                        }`}
+                    />
 
                     <button
                         type="button"

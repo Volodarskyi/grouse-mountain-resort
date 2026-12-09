@@ -389,7 +389,9 @@ export const ingredientSlideOrderByMenu = {
     ],
 } as const;
 
-export const getIngredientsByCodes = (codes: readonly string[]): Ingredient[] => {
+export const getIngredientsByCodes = (
+    codes: readonly string[],
+): Ingredient[] => {
     return codes.map(getIngredient);
 };
 

@@ -20,7 +20,10 @@ export default async function MenuModulePage({ params }: MenuModulePageProps) {
         notFound();
     }
 
-    const menuData = await getMenuItemsForLocation(organizationSlug, locationSlug);
+    const menuData = await getMenuItemsForLocation(
+        organizationSlug,
+        locationSlug,
+    );
     const basePath = `/org/${organizationSlug}/location/${locationSlug}/menu`;
 
     if (!menuData) {

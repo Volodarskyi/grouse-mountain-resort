@@ -4,13 +4,15 @@ import { locations, organizations } from "../model/tenancyData";
 export function getOrganizationBySlug(
     organizationSlug: string,
 ): Organization | undefined {
-    return organizations.find((organization) => organization.slug === organizationSlug);
+    return organizations.find(
+        (organization) => organization.slug === organizationSlug,
+    );
 }
 
-export function getLocationsByOrganization(
-    organizationId: string,
-): Location[] {
-    return locations.filter((location) => location.organizationId === organizationId);
+export function getLocationsByOrganization(organizationId: string): Location[] {
+    return locations.filter(
+        (location) => location.organizationId === organizationId,
+    );
 }
 
 export function getLocationBySlug(
@@ -19,7 +21,8 @@ export function getLocationBySlug(
 ): Location | undefined {
     return locations.find(
         (location) =>
-            location.organizationId === organizationId && location.slug === locationSlug,
+            location.organizationId === organizationId &&
+            location.slug === locationSlug,
     );
 }
 

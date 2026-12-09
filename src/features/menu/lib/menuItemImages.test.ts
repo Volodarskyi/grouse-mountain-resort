@@ -18,7 +18,9 @@ describe("sanitizeMenuItemImageFileName", () => {
     });
 
     it("falls back to a stable base name", () => {
-        expect(sanitizeMenuItemImageFileName("!!!.webp")).toBe("menu-item.webp");
+        expect(sanitizeMenuItemImageFileName("!!!.webp")).toBe(
+            "menu-item.webp",
+        );
     });
 });
 

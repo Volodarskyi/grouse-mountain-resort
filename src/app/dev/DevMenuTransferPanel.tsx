@@ -97,7 +97,9 @@ export function DevMenuTransferPanel() {
                 const result = await response.json();
 
                 if (!response.ok) {
-                    throw new Error(result.error ?? "Menu transfer options failed");
+                    throw new Error(
+                        result.error ?? "Menu transfer options failed",
+                    );
                 }
 
                 const loadedOptions = result.options as MenuTransferOptions;
@@ -163,7 +165,9 @@ export function DevMenuTransferPanel() {
                 organizationId,
                 locationId,
             });
-            const response = await fetch(`/api/dev/menu-transfer?${searchParams}`);
+            const response = await fetch(
+                `/api/dev/menu-transfer?${searchParams}`,
+            );
             const result = await response.json();
 
             if (!response.ok) {
@@ -184,7 +188,10 @@ export function DevMenuTransferPanel() {
         } catch (error) {
             setState({
                 type: "error",
-                title: error instanceof Error ? error.message : "Menu export failed",
+                title:
+                    error instanceof Error
+                        ? error.message
+                        : "Menu export failed",
             });
         } finally {
             setIsExporting(false);
@@ -232,7 +239,10 @@ export function DevMenuTransferPanel() {
         } catch (error) {
             setState({
                 type: "error",
-                title: error instanceof Error ? error.message : "Menu import failed",
+                title:
+                    error instanceof Error
+                        ? error.message
+                        : "Menu import failed",
             });
         } finally {
             setIsImporting(false);
@@ -253,7 +263,11 @@ export function DevMenuTransferPanel() {
                 <Typography.Title level={2}>Menu transfer</Typography.Title>
             </div>
 
-            <Form layout="vertical" requiredMark={false} className="dev-transfer">
+            <Form
+                layout="vertical"
+                requiredMark={false}
+                className="dev-transfer"
+            >
                 <Form.Item label="Organization">
                     <Select
                         value={organizationId || undefined}

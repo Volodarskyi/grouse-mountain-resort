@@ -135,7 +135,10 @@ export function DevCreateUserForm() {
                         { required: true, message: "Confirm password" },
                         ({ getFieldValue }) => ({
                             validator(_, value) {
-                                if (!value || getFieldValue("password") === value) {
+                                if (
+                                    !value ||
+                                    getFieldValue("password") === value
+                                ) {
                                     return Promise.resolve();
                                 }
 

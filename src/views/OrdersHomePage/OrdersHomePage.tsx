@@ -43,7 +43,10 @@ export function OrdersHomePage({ baseHref }: OrdersHomePageProps) {
                 <h1 className="orders-home-page__title">Order Workflow</h1>
             </section>
 
-            <section className="orders-home-page__grid" aria-label="Order tools">
+            <section
+                className="orders-home-page__grid"
+                aria-label="Order tools"
+            >
                 {orderModules.map((module) => (
                     <article
                         key={module.title}
@@ -83,7 +86,11 @@ export function OrdersHomePage({ baseHref }: OrdersHomePageProps) {
                         </div>
 
                         {module.disabled ? (
-                            <UiButton type="button" disabled variant="secondary">
+                            <UiButton
+                                type="button"
+                                disabled
+                                variant="secondary"
+                            >
                                 Disabled
                             </UiButton>
                         ) : (

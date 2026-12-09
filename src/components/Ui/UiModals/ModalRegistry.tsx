@@ -43,6 +43,12 @@ const TestModal = dynamic<ModalPropsMap["TEST_MODAL"]>(
 );
 
 export const MODAL_REGISTRY = {
+    RECIPE_VIDEO: {
+        Component: dynamic<ModalPropsMap["RECIPE_VIDEO"]>(
+            () => import("./bodies/RecipeVideo"),
+        ),
+        defaultOptions: { width: 900, hideConfirmButton: true },
+    },
     RECIPE_DETAIL: {
         Component: RecipeDetail,
         defaultOptions: {

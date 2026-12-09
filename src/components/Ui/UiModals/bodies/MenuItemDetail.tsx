@@ -31,14 +31,12 @@ export default function MenuItemDetail({
             ),
         [addOnIngredients],
     );
-    const [includedIngredientCounts, setIncludedIngredientCounts] =
-        useState<Record<string, number>>(
-            initialCustomization?.includedIngredientCounts ?? initialIncludedCounts,
-        );
-    const [addOnIngredientCounts, setAddOnIngredientCounts] =
-        useState<Record<string, number>>(
-            initialCustomization?.addOnIngredientCounts ?? initialAddOnCounts,
-        );
+    const [includedIngredientCounts, setIncludedIngredientCounts] = useState<
+        Record<string, number>
+    >(initialCustomization?.includedIngredientCounts ?? initialIncludedCounts);
+    const [addOnIngredientCounts, setAddOnIngredientCounts] = useState<
+        Record<string, number>
+    >(initialCustomization?.addOnIngredientCounts ?? initialAddOnCounts);
     const [quantity, setQuantity] = useState(
         initialCustomization?.quantity ?? 1,
     );
@@ -62,7 +60,10 @@ export default function MenuItemDetail({
         quantity,
     ]);
 
-    function updateIncludedIngredientCount(ingredientCode: string, delta: number) {
+    function updateIncludedIngredientCount(
+        ingredientCode: string,
+        delta: number,
+    ) {
         setIncludedIngredientCounts((currentCounts) => ({
             ...currentCounts,
             [ingredientCode]: Math.max(
@@ -148,10 +149,11 @@ export default function MenuItemDetail({
                                             includedIngredientCounts[
                                                 ingredient.code
                                             ] ?? 1;
-                                        const stateClass = getIngredientStateClass({
-                                            baseCount: 1,
-                                            count,
-                                        });
+                                        const stateClass =
+                                            getIngredientStateClass({
+                                                baseCount: 1,
+                                                count,
+                                            });
 
                                         return (
                                             <div
@@ -216,7 +218,9 @@ export default function MenuItemDetail({
                                 className="menu-item-detail-modal__section-toggle"
                                 aria-expanded={isAddOnsOpen}
                                 onClick={() =>
-                                    setIsAddOnsOpen((currentValue) => !currentValue)
+                                    setIsAddOnsOpen(
+                                        (currentValue) => !currentValue,
+                                    )
                                 }
                             >
                                 <span>Add-ons</span>
@@ -231,10 +235,11 @@ export default function MenuItemDetail({
                                             addOnIngredientCounts[
                                                 ingredient.code
                                             ] ?? 0;
-                                        const stateClass = getIngredientStateClass({
-                                            baseCount: 0,
-                                            count,
-                                        });
+                                        const stateClass =
+                                            getIngredientStateClass({
+                                                baseCount: 0,
+                                                count,
+                                            });
 
                                         return (
                                             <div
