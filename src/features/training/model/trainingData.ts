@@ -330,6 +330,146 @@ export const ingredients: Ingredient[] = [
         name: "Truffle Oil",
         imgUrl: "/assets/ingredients/Truffle%20Oil.png",
     },
+    {
+        code: "ING_BBQ_PULLED_PORK",
+        name: "BBQ Pulled Pork",
+        imgUrl: "/assets/ingredients/BBQPulledPork.png",
+    },
+    {
+        code: "ING_CRISPY_CHICKEN_TENDERS",
+        name: "Crispy Chicken Tenders",
+        imgUrl: "/assets/ingredients/CrispyChickenTenders.png",
+    },
+    {
+        code: "ING_ROASTED_PORK_SAUSAGE",
+        name: "Roasted Pork Sausage",
+        imgUrl: "/assets/ingredients/RoastedPorkSausage.png",
+    },
+    {
+        code: "ING_BUTTER_CHICKEN_CURRY",
+        name: "Butter Chicken Curry",
+        imgUrl: "/assets/ingredients/ButterChickenCurry.png",
+    },
+    {
+        code: "ING_CRISPY_TERIYAKI_CHICKEN",
+        name: "Crispy Teriyaki Chicken",
+        imgUrl: "/assets/ingredients/IngredientPlaceholder.svg",
+    },
+    {
+        code: "ING_CRISPY_TERIYAKI_TOFU",
+        name: "Crispy Teriyaki Tofu",
+        imgUrl: "/assets/ingredients/IngredientPlaceholder.svg",
+    },
+    {
+        code: "ING_COLESLAW",
+        name: "Coleslaw",
+        imgUrl: "/assets/ingredients/Coleslaw.png",
+    },
+    {
+        code: "ING_EDAMAME",
+        name: "Edamame",
+        imgUrl: "/assets/ingredients/Edamame.png",
+    },
+    {
+        code: "ING_ARTICHOKE",
+        name: "Artichoke",
+        imgUrl: "/assets/ingredients/Artichoke.png",
+    },
+    {
+        code: "ING_OLIVES",
+        name: "Olives",
+        imgUrl: "/assets/ingredients/Olives.png",
+    },
+    {
+        code: "ING_ZUCCHINI",
+        name: "Zucchini",
+        imgUrl: "/assets/ingredients/Zucchini.png",
+    },
+    {
+        code: "ING_SHREDDED_CHEDDAR_CHEESE",
+        name: "Shredded Cheddar Cheese",
+        imgUrl: "/assets/ingredients/ShreddedCheddarCheese.png",
+    },
+    {
+        code: "ING_MONTEREY_JACK_CHEESE",
+        name: "Monterey Jack Cheese",
+        imgUrl: "/assets/ingredients/MontereyJackCheese.png",
+    },
+    {
+        code: "ING_BRIOCHE_BUN",
+        name: "Brioche Bun",
+        imgUrl: "/assets/ingredients/IngredientPlaceholder.svg",
+    },
+    {
+        code: "ING_CORN_TORTILLA",
+        name: "Corn Tortilla",
+        imgUrl: "/assets/ingredients/CornTortilla.png",
+    },
+    {
+        code: "ING_NAAN_BREAD",
+        name: "Naan Bread",
+        imgUrl: "/assets/ingredients/NaanBread.png",
+    },
+    {
+        code: "ING_BREAD_ROLL",
+        name: "Bread Roll",
+        imgUrl: "/assets/ingredients/BreadRoll.png",
+    },
+    {
+        code: "ING_MASHED_POTATO",
+        name: "Mashed Potato",
+        imgUrl: "/assets/ingredients/MashedPotato.png",
+    },
+    {
+        code: "ING_COOKED_RICE",
+        name: "Cooked Rice",
+        imgUrl: "/assets/ingredients/CookedRice.png",
+    },
+    {
+        code: "ING_MOUNTAIN_SAUCE",
+        name: "Mountain Sauce",
+        imgUrl: "/assets/ingredients/MountainSauce.png",
+    },
+    {
+        code: "ING_ADOBO_SAUCE",
+        name: "Adobo Sauce",
+        imgUrl: "/assets/ingredients/AdoboSauce.png",
+    },
+    {
+        code: "ING_RAITA",
+        name: "Raita",
+        imgUrl: "/assets/ingredients/Raita.png",
+    },
+    {
+        code: "ING_SOUR_CREAM",
+        name: "Sour Cream",
+        imgUrl: "/assets/ingredients/SourCream.png",
+    },
+    {
+        code: "ING_BUTTER",
+        name: "Butter",
+        imgUrl: "/assets/ingredients/Butter.png",
+    },
+    {
+        code: "ING_ZESTY_HERB_RANCH",
+        name: "Zesty Herb Ranch",
+        imgUrl: "/assets/ingredients/ZestyHerbRanch.png",
+    },
+    {
+        code: "ING_CREAMY_GARLIC_PARMESAN",
+        name: "Creamy Garlic Parmesan",
+        imgUrl: "/assets/ingredients/CreamyGarlicParmesan.png",
+    },
+    {
+        code: "ING_SESAME_SEEDS",
+        name: "Sesame Seeds",
+        imgUrl: "/assets/ingredients/SesameSeeds.png",
+    },
+    {
+        code: "ING_TOFU",
+        name: "Tofu",
+        imgUrl: "/assets/ingredients/Tofu.png",
+    },
 ];
 
 const getIngredient = (code: string): Ingredient => {

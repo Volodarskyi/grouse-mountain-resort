@@ -18,6 +18,17 @@ import "./RecipesPage.Styles.scss";
 import { RecipePhotoUpload } from "./RecipePhotoUpload";
 import type { RecipeRecord } from "@/features/recipes/model/recipeTypes";
 
+const recipeSelectProps = {
+    size: "large" as const,
+    classNames: {
+        suffix: "recipes-page__filter-arrow",
+        popup: { root: "recipes-page__dropdown" },
+    },
+    suffixIcon: (
+        <span className="recipes-page__filter-triangle" aria-hidden="true" />
+    ),
+};
+
 export function RecipeCreatePage({
     baseHref,
     apiHref,
@@ -128,6 +139,7 @@ export function RecipeCreatePage({
                         ]}
                     >
                         <Select
+                            {...recipeSelectProps}
                             showSearch
                             optionFilterProp="label"
                             options={groups.map((value) => ({
@@ -189,6 +201,7 @@ export function RecipeCreatePage({
                                             ]}
                                         >
                                             <Select
+                                                {...recipeSelectProps}
                                                 showSearch
                                                 optionFilterProp="label"
                                                 options={ingredients.map(
@@ -226,6 +239,7 @@ export function RecipeCreatePage({
                                             ]}
                                         >
                                             <Select
+                                                {...recipeSelectProps}
                                                 options={recipeUnits.map(
                                                     (unit) => ({
                                                         value: unit,
@@ -237,7 +251,7 @@ export function RecipeCreatePage({
                                             />
                                         </Form.Item>
                                         <UiButton
-                                            variant="secondary"
+                                            className="recipe-form__remove-button"
                                             size="s"
                                             disabled={
                                                 busy || fields.length === 1
@@ -245,7 +259,10 @@ export function RecipeCreatePage({
                                             aria-label={`${t.remove}: ${t.ingredient} ${field.name + 1}`}
                                             onClick={() => remove(field.name)}
                                         >
-                                            {t.remove}
+                                            <span
+                                                className="recipe-form__trash-icon"
+                                                aria-hidden="true"
+                                            />
                                         </UiButton>
                                     </div>
                                 ))}
@@ -280,7 +297,7 @@ export function RecipeCreatePage({
                                                 {t.step} {field.name + 1}
                                             </h3>
                                             <UiButton
-                                                variant="secondary"
+                                                className="recipe-form__remove-button"
                                                 size="s"
                                                 disabled={
                                                     busy || fields.length === 1
@@ -290,7 +307,10 @@ export function RecipeCreatePage({
                                                     remove(field.name)
                                                 }
                                             >
-                                                {t.remove}
+                                                <span
+                                                    className="recipe-form__trash-icon"
+                                                    aria-hidden="true"
+                                                />
                                             </UiButton>
                                         </div>
                                         <Form.Item

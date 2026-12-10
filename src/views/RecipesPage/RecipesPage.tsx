@@ -80,7 +80,10 @@ export function RecipesPage({
                     />
                     <Select
                         className={`recipes-page__filters${group ? " recipes-page__filters--active" : ""}`}
-                        classNames={{ suffix: "recipes-page__filter-arrow" }}
+                        classNames={{
+                            suffix: "recipes-page__filter-arrow",
+                            popup: { root: "recipes-page__dropdown" },
+                        }}
                         suffixIcon={
                             <span
                                 className="recipes-page__filter-triangle"

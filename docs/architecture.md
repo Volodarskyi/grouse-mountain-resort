@@ -568,6 +568,22 @@ Current active features:
 - `features/training/model/trainingData.ts` stores ingredient and recipe data.
 - `features/training/lib/trainingRecipe.ts` stores training business helpers.
 
+The ingredient catalog is static shared application data, not a MongoDB collection.
+Recipes and menu modifiers resolve ingredient names and photos by its stable codes.
+It includes the 27 requested Lupin's ingredients checked against
+`ai/LupinsMenuBoard_November 2026.pdf`. Names preserve the supplied English menu
+terminology. The menu says only "shredded cheese" / "cheddar" and "rice";
+it does not independently confirm the more specific "Shredded Cheddar Cheese"
+or "Cooked Rice" labels. These retain the requested catalog names.
+New ingredient photos use product filenames under `/assets/ingredients/`.
+The supplied plain white tofu photo is `Tofu.png` (`ING_TOFU`), separate from
+`ING_CRISPY_TERIYAKI_TOFU`. Crispy Chicken Tenders and Sour Cream use the supplied
+`CrispyChickenTenders.png` and `SourCream.png` photos. Crispy Teriyaki Chicken,
+Crispy Teriyaki Tofu and Brioche Bun have no supplied photos and
+use the neutral `IngredientPlaceholder.svg` until matching photos are available.
+The existing Rusty Rail training recipes and slide selection remain independent
+of these catalog additions.
+
 ## Views
 
 Business page containers live in `src/views`.
