@@ -10,7 +10,10 @@ export async function POST(request: Request) {
         const locationSlug = formData.get("locationSlug");
 
         if (!(file instanceof File)) {
-            return Response.json({ error: "Image file is required" }, { status: 400 });
+            return Response.json(
+                { error: "Image file is required" },
+                { status: 400 },
+            );
         }
 
         if (typeof organizationSlug !== "string" || !organizationSlug) {

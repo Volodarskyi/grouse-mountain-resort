@@ -39,9 +39,7 @@ export default function ConfirmAction({
         <div className="app-modal-body">
             <p className="app-modal-body__title">{message}</p>
 
-            {details ? (
-                <p className="app-modal-body__text">{details}</p>
-            ) : null}
+            {details ? <p className="app-modal-body__text">{details}</p> : null}
 
             {summaryItems && summaryItems.length > 0 ? (
                 <dl className="app-modal-body__summary">

@@ -35,7 +35,10 @@ export async function GET(request: Request) {
     } catch (error) {
         if (error instanceof ZodError) {
             return Response.json(
-                { error: "Invalid menu transfer request", details: error.issues },
+                {
+                    error: "Invalid menu transfer request",
+                    details: error.issues,
+                },
                 { status: 400 },
             );
         }

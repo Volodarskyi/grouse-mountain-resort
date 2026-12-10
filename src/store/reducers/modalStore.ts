@@ -1,6 +1,7 @@
 import { makeAutoObservable } from "mobx";
 
 export type ModalType =
+    | "RECIPE_VIDEO"
     | "RECIPE_DETAIL"
     | "AI_CHAT_ASSISTANT"
     | "SHIFT_REPORT_PREVIEW"
@@ -82,6 +83,7 @@ export type IngredientSelectorModalProps = {
 };
 
 export type ModalPropsMap = {
+    RECIPE_VIDEO: { videoUrl: string; title: string };
     RECIPE_DETAIL: RecipeDetailModalProps;
     AI_CHAT_ASSISTANT: AiChatAssistantModalProps;
     SHIFT_REPORT_PREVIEW: ShiftReportPreviewModalProps;
@@ -92,6 +94,7 @@ export type ModalPropsMap = {
 };
 
 export type ModalOptions = {
+    hideConfirmButton?: boolean;
     title?: string;
     width?: number | string;
     centered?: boolean;
@@ -134,7 +137,9 @@ class ModalStore {
         this.modalOptions = {};
     }
 
-    setModalProps<TModal extends ModalType>(props: Partial<ModalPropsMap[TModal]>) {
+    setModalProps<TModal extends ModalType>(
+        props: Partial<ModalPropsMap[TModal]>,
+    ) {
         this.modalProps = {
             ...this.modalProps,
             ...props,

@@ -7,6 +7,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useRef, useState, type CSSProperties } from "react";
 
 import { UiButton } from "@/components/Ui/UiButton/UiButton";
+import { ModuleHeaderSubtitle } from "@/components/layout/Header/ModuleHeaderSubtitle";
 import { createOrder } from "@/features/orders/api/ordersApi";
 import {
     ingredients,
@@ -109,7 +110,9 @@ export function OrderMakePage({
     const groupsBarRef = useRef<HTMLElement>(null);
     const workAreaRef = useRef<HTMLDivElement>(null);
     const groupRefs = useRef<Record<string, HTMLElement | null>>({});
-    const groupButtonRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+    const groupButtonRefs = useRef<Record<string, HTMLButtonElement | null>>(
+        {},
+    );
     const [cartItems, setCartItems] = useState<CartItem[]>([]);
     const ingredientByCode = useMemo(
         () =>
@@ -123,12 +126,16 @@ export function OrderMakePage({
             menuGroups
                 .map((group) => ({
                     ...group,
-                    items: menuItems.filter((item) => item.groupId === group.id),
+                    items: menuItems.filter(
+                        (item) => item.groupId === group.id,
+                    ),
                 }))
                 .filter((group) => group.items.length > 0),
         [menuGroups, menuItems],
     );
-    const [activeGroupId, setActiveGroupId] = useState(groupedMenu[0]?.id ?? "");
+    const [activeGroupId, setActiveGroupId] = useState(
+        groupedMenu[0]?.id ?? "",
+    );
     const cartCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
     const createOrderMutation = useMutation({
         mutationFn: ({
@@ -168,7 +175,9 @@ export function OrderMakePage({
 
         workArea.scrollTo({
             top: Math.max(
-                groupElement.offsetTop - workArea.offsetTop - groupsOverlayHeight,
+                groupElement.offsetTop -
+                    workArea.offsetTop -
+                    groupsOverlayHeight,
                 0,
             ),
             behavior: "smooth",
@@ -209,7 +218,8 @@ export function OrderMakePage({
             return;
         }
 
-        const scrollPosition = workArea.scrollTop + getGroupsOverlayHeight() + 24;
+        const scrollPosition =
+            workArea.scrollTop + getGroupsOverlayHeight() + 24;
         const currentGroup = groupedMenu.reduce<string>(
             (currentGroupId, group) => {
                 const groupElement = groupRefs.current[group.id];
@@ -245,7 +255,9 @@ export function OrderMakePage({
     function getIngredientsByCodes(ingredientCodes: string[]): Ingredient[] {
         return ingredientCodes
             .map((ingredientCode) => ingredientByCode.get(ingredientCode))
-            .filter((ingredient): ingredient is Ingredient => Boolean(ingredient));
+            .filter((ingredient): ingredient is Ingredient =>
+                Boolean(ingredient),
+            );
     }
 
     function createCartKey(
@@ -260,10 +272,7 @@ export function OrderMakePage({
     }
 
     function getCartTotal(items: CartItem[]) {
-        return items.reduce(
-            (sum, item) => sum + item.price * item.quantity,
-            0,
-        );
+        return items.reduce((sum, item) => sum + item.price * item.quantity, 0);
     }
 
     function getCartItemModifications(
@@ -280,8 +289,9 @@ export function OrderMakePage({
             ...includedIngredients
                 .map<CartItemModification | null>((ingredient) => {
                     const count =
-                        customization.includedIngredientCounts[ingredient.code] ??
-                        1;
+                        customization.includedIngredientCounts[
+                            ingredient.code
+                        ] ?? 1;
 
                     if (count === 0) {
                         return {
@@ -306,7 +316,8 @@ export function OrderMakePage({
             ...addOnIngredients
                 .map<CartItemModification | null>((ingredient) => {
                     const count =
-                        customization.addOnIngredientCounts[ingredient.code] ?? 0;
+                        customization.addOnIngredientCounts[ingredient.code] ??
+                        0;
 
                     if (count < 1) {
                         return null;
@@ -401,7 +412,8 @@ export function OrderMakePage({
             );
         }
 
-        const safeIndex = itemIndex < 0 ? itemsWithoutCurrent.length : itemIndex;
+        const safeIndex =
+            itemIndex < 0 ? itemsWithoutCurrent.length : itemIndex;
 
         return [
             ...itemsWithoutCurrent.slice(0, safeIndex),
@@ -425,22 +437,18 @@ export function OrderMakePage({
             menuItem.addOnIngredientCodes,
         );
         const customizationRef: { current: MenuItemCustomization } = {
-            current:
-                options.initialCustomization ?? {
-                    addOnIngredientCounts: Object.fromEntries(
-                        addOnIngredients.map((ingredient) => [
-                            ingredient.code,
-                            0,
-                        ]),
-                    ),
-                    includedIngredientCounts: Object.fromEntries(
-                        includedIngredients.map((ingredient) => [
-                            ingredient.code,
-                            1,
-                        ]),
-                    ),
-                    quantity: 1,
-                },
+            current: options.initialCustomization ?? {
+                addOnIngredientCounts: Object.fromEntries(
+                    addOnIngredients.map((ingredient) => [ingredient.code, 0]),
+                ),
+                includedIngredientCounts: Object.fromEntries(
+                    includedIngredients.map((ingredient) => [
+                        ingredient.code,
+                        1,
+                    ]),
+                ),
+                quantity: 1,
+            },
         };
 
         modalStore.openModal(
@@ -461,7 +469,7 @@ export function OrderMakePage({
             },
             {
                 title: menuItem.name,
-                confirmText: options.confirmText ?? "Add to Order",
+                confirmText: options.confirmText ?? "Add To Order",
                 cancelText: "Cancel",
                 onConfirm: () => {
                     if (options.onConfirm) {
@@ -567,7 +575,7 @@ export function OrderMakePage({
                             },
                             summaryItems: [
                                 {
-                                    label: "Order number",
+                                    label: "Order Number",
                                     value: "Assigned on send",
                                 },
                                 {
@@ -600,7 +608,8 @@ export function OrderMakePage({
                                     locationSlug,
                                     organizationSlug,
                                     payload: {
-                                        clientRequestId: createClientRequestId(),
+                                        clientRequestId:
+                                            createClientRequestId(),
                                         customerName: customerNameRef.current,
                                         items: itemsForDrawer.map((item) => ({
                                             menuItemId: item.id,
@@ -645,19 +654,19 @@ export function OrderMakePage({
 
                     <div className="order-make-page__header-content">
                         <h1 className="order-make-page__title">Make Order</h1>
-                        <p className="order-make-page__subtitle">
-                            <Link href={organizationHref}>
-                                {organizationName}
-                            </Link>
-                            <span> / </span>
-                            <Link href={locationHref}>{locationName}</Link>
-                        </p>
+                        <ModuleHeaderSubtitle
+                            className="order-make-page__subtitle"
+                            organizationName={organizationName}
+                            organizationHref={organizationHref}
+                            locationName={locationName}
+                            locationHref={locationHref}
+                        />
                     </div>
 
                     <button
                         type="button"
                         className="order-make-page__menu-button"
-                        aria-label="Open order menu"
+                        aria-label="Open Order Menu"
                         onClick={openMenuDrawer}
                     >
                         <span />
@@ -757,7 +766,9 @@ export function OrderMakePage({
                                         </span>
                                         <span className="order-make-page__menu-item-meta">
                                             price: ${menuItem.price.toFixed(2)}
-                                            <span>cal: {menuItem.calories}</span>
+                                            <span>
+                                                cal: {menuItem.calories}
+                                            </span>
                                         </span>
                                     </span>
                                 </button>

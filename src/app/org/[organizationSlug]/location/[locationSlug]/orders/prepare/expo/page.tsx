@@ -10,7 +10,9 @@ type ExpoStationPageProps = {
     }>;
 };
 
-export default async function ExpoStationPage({ params }: ExpoStationPageProps) {
+export default async function ExpoStationPage({
+    params,
+}: ExpoStationPageProps) {
     const { organizationSlug, locationSlug } = await params;
     const tenant = resolveTenantContext(organizationSlug, locationSlug);
 

@@ -57,8 +57,8 @@ body:has(.order-prepare-page) .header {
   text-decoration: none;
 
   transition:
-          background-color 0.2s ease,
-          transform 0.2s ease;
+    background-color 0.2s ease,
+    transform 0.2s ease;
 
   &:hover,
   &:focus-visible {
@@ -228,7 +228,10 @@ body:has(.order-prepare-page) .header {
   padding: 0 6px;
 
   display: grid;
-  grid-template-columns: minmax(128px, 1.3fr) minmax(86px, 0.9fr) minmax(70px, 0.7fr);
+  grid-template-columns: minmax(128px, 1.3fr) minmax(86px, 0.9fr) minmax(
+      70px,
+      0.7fr
+    );
   align-items: center;
   column-gap: 10px;
 
@@ -302,7 +305,10 @@ body:has(.order-prepare-page) .header {
   }
 
   .order-prepare-page__order-row {
-    grid-template-columns: minmax(116px, 1.25fr) minmax(76px, 0.85fr) minmax(60px, 0.65fr);
+    grid-template-columns: minmax(116px, 1.25fr) minmax(76px, 0.85fr) minmax(
+        60px,
+        0.65fr
+      );
     column-gap: 6px;
     font-size: 12px;
   }

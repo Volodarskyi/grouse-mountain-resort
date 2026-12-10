@@ -1,9 +1,7 @@
 import { notFound } from "next/navigation";
 import { Alert } from "antd";
 
-import {
-    getMenuItemsForLocation,
-} from "@/features/menu/lib/menuItems";
+import { getMenuItemsForLocation } from "@/features/menu/lib/menuItems";
 import { getMenuItemPhotoOptions } from "@/features/menu/lib/menuItemPhotos";
 import { resolveTenantContext } from "@/features/tenancy/lib/tenancy";
 import { MenuCreatePage } from "@/views/MenuCreatePage/MenuCreatePage";

@@ -56,6 +56,11 @@ This version has breaking changes - APIs, conventions, and file structure may al
 - Prefer the existing global CSS/SCSS patterns before introducing another styling approach. The active Header styling is `Header.Styles.scss`; `Header.module.css` is legacy/unused unless a component imports it.
 - Static assets in `public` must be referenced with root-relative URLs, for example `/assets/logo/GMR_logo_white.png` or `/assets/ingredients/BeefPatty.png`.
 - Use the shared `UiModalRoot` / `modalStore` flow for confirmations and app dialogs. Do not use `window.confirm`, `window.alert`, or direct Ant Design `Modal` calls for new app UI unless the shared modal cannot support the case.
+- When a modal footer has only one button, center that button horizontally. Apply this through the shared modal footer styles.
+- For all buttons in every language, labels with two or three words capitalize the first letter of each word (for example, `Add Recipe`, `Back To Recipes`). Other labels use sentence case (for example, `Save`, `Reset search and filters`). Remaining letters are lowercase. The shared `UiButton` enforces this for plain and nested text; native button labels must follow the same rule. Do not force all-uppercase text through CSS or an uppercase option.
+- Keep module headers consistent with order entry: module title above organization / location, matching typography, spacing, and back-button sizing. Reuse `src/styles/moduleHeader.scss` instead of introducing different header text styles.
+- On mobile, if the full organization / location subtitle does not fit the header, show only the final segment (location). Use the shared `ModuleHeaderSubtitle` component so this responds to actual text overflow and available width.
+- Dish photos are always square (1:1) across the app. Design image containers and previews as squares and fill them without empty side bands; do not place square dish photos in wide landscape frames. This does not apply to preparation-step photos or video.
 - When adding user-facing localized text, update both `src/i18n/dictionaries/en.ts` and `src/i18n/dictionaries/fr.ts`.
 
 ## Verification

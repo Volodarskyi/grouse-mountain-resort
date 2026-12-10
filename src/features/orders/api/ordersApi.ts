@@ -1,5 +1,8 @@
 import { apiClient } from "@/api/apiClient";
-import type { OrderItemStatus, OrderStatus } from "@/features/orders/model/Order";
+import type {
+    OrderItemStatus,
+    OrderStatus,
+} from "@/features/orders/model/Order";
 import type { ProductionArea } from "@/features/workstations/model/workstationConstants";
 
 export type OrderModificationDto = {

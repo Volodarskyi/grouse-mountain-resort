@@ -33,6 +33,9 @@ export default async function LocationLayout({
                 lang={defaultLocale}
                 dictionary={dictionary}
                 homeHref={organizationLocationsPath}
+                locationName={tenant.location.name}
+                organizationName={tenant.organization.name}
+                locationHref={`/org/${organizationSlug}/location/${locationSlug}`}
             />
             {children}
         </>

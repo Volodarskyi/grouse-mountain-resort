@@ -60,7 +60,9 @@ export function MenuPage({
             }
 
             setVisibleMenuItems((currentItems) =>
-                currentItems.filter((currentItem) => currentItem.id !== menuItem.id),
+                currentItems.filter(
+                    (currentItem) => currentItem.id !== menuItem.id,
+                ),
             );
         } catch (error) {
             setDeleteError(
@@ -78,7 +80,8 @@ export function MenuPage({
             "CONFIRM_ACTION",
             {
                 message: `Delete ${menuItem.name}?`,
-                details: "This menu item will be removed from the current location menu.",
+                details:
+                    "This menu item will be removed from the current location menu.",
             },
             {
                 title: "Delete menu item",
@@ -119,7 +122,7 @@ export function MenuPage({
                         size="s"
                         variant="secondary"
                         className="menu-page__icon-button"
-                        title="Edit menu item"
+                        title="Edit Menu Item"
                     >
                         <Image
                             src="/assets/icons/icon-edit.svg"
@@ -136,7 +139,7 @@ export function MenuPage({
                         variant="secondary"
                         className="menu-page__icon-button"
                         disabled={deletingMenuItemId === menuItem.id}
-                        title="Delete menu item"
+                        title="Delete Menu Item"
                         onClick={() => {
                             openDeleteMenuItemModal(menuItem);
                         }}

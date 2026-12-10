@@ -6,6 +6,22 @@ This document describes the current architecture of the Horecan AI application.
 
 The app is a Next.js `16.2.6` project using the App Router, React `19.2.4`, TypeScript, React Query, MobX, Axios, Ant Design, global CSS, and SCSS.
 
+Button labels with two or three words capitalize each word in every language;
+other labels use sentence case. `UiButton` applies `formatButtonLabel` to plain and nested text while
+preserving markup, icons and numeric badges. Shared modal action buttons use
+the same formatter. Native button captions follow this convention in their source;
+button styles must not force all-uppercase text.
+
+Action button typography uses shared CSS variables from `globals.css`: 1.375rem
+(22px at the default root size) for all button sizes, CSS weight 600 and
+line-height 1.25, as explicitly requested by the user. The loaded Lato faces
+are 300/400/700/900, so browsers resolve 600 to the available 700 face.
+Shared buttons, modal/drawer actions, training controls and kitchen
+actions use these tokens. Footer actions inherit the shared button typography
+instead of overriding it with heading-sized text. Button heights stay independent
+from text size. Reference: [Carbon button specifications](https://www.carbondesignsystem.com/building-blocks/core/components/button/specifications)
+(updated October 15, 2026).
+
 The project uses one routing standard:
 
 ```txt
@@ -147,7 +163,139 @@ the returned root-relative `imageUrl`, for example
 adapter; production file storage can replace the upload implementation later
 without changing the `MenuItem.imageUrl` contract.
 
-Recipe documents are prepared for a later recipe/ingredients sprint:
+The recipes module reads and creates MongoDB recipes within the current
+organization and location. Routes:
+
+```txt
+/org/[organizationSlug]/location/[locationSlug]/recipes
+/org/[organizationSlug]/location/[locationSlug]/recipes/create
+/org/[organizationSlug]/location/[locationSlug]/recipes/[recipeCode]
+/org/[organizationSlug]/location/[locationSlug]/recipes/[recipeCode]/edit
+POST /api/org/[organizationSlug]/location/[locationSlug]/recipes
+PATCH /api/org/[organizationSlug]/location/[locationSlug]/recipes/[recipeCode]
+DELETE /api/org/[organizationSlug]/location/[locationSlug]/recipes/[recipeCode]
+```
+
+Recipe detail URLs use portable recipe codes, never Mongo ObjectIds. New codes
+are generated from the dish name with a random suffix. The API resolves slugs
+server-side and assigns organization/location references itself. The list
+supports immediate name search and one group filter; `q` and `group` preserve
+the search when returning from a recipe. Recipes reuse the existing `MenuGroup`
+catalog used by menu and orders in the current organization/location, loaded
+through the shared `getMenuGroups` helper. The list's single-value dropdown
+also receives each group's existing icon from that catalog and renders it in
+the same neutral gray as order-entry group icons. Its arrow is a filled red
+triangle; All remains the default option. The creation dropdown and list filters
+include that catalog even before any recipes exist. Existing legacy recipe
+group names also remain available as filters to keep old recipes discoverable.
+Recipe creation checks the selected name against the scoped menu groups on the
+server and returns 403 for unknown names, even if submitted directly to the
+API; the menu group's canonical spelling is stored in `Recipe.groupName`.
+Recipes do not create groups. Group administration is reserved for the
+application owner or application-level administrator, not a location manager.
+There is no trusted user session or privileged group-management screen/API yet,
+so no role-based exception is currently enabled. A future group-management
+flow must verify those application-level roles server-side. Existing menu groups
+can be selected immediately without provisioning a separate recipe catalog.
+
+On recipe module routes the shared Header replaces the brand logo/text with
+the module name, organization / location subtitle and a circular back button matching order
+entry. The list does not repeat that heading in its body. The back button goes back
+one browser-history step, falling back to the parent workspace/list for direct
+entry with no prior history. The recipe title and group stay in the page body.
+Recipe and order-entry header titles, subtitles and back buttons use shared
+SCSS mixins from `src/styles/moduleHeader.scss` to keep their typography and
+responsive sizing identical: 28px/16px desktop and 20px/13px up to 640px.
+Both use `ModuleHeaderSubtitle` to measure the complete organization/location
+text. On mobile only, if it overflows the available width, the organization
+prefix is hidden and only the location remains. ResizeObserver rechecks this
+when text or available width changes; the full path remains in the tooltip.
+Video playback uses a circular play icon over the top-right of the dish photo;
+without a photo the same control sits at the top-right of a compact media row.
+It remains disabled without a valid YouTube link.
+
+Dish images use square (1:1) frames throughout the app, including recipe detail,
+upload preview and menu-item detail dialogs, without landscape letterboxing.
+Recipe detail on desktop (>900px) places the square photo on the left and
+ingredients on the right in equal columns. The ingredient panel uses compact
+rows sized for 12 typical ingredients beside a 448px photo at the 920px content
+width. Long names wrap and additional rows remain visible without clipping.
+Preparation spans both columns below. Smaller screens stack photo, ingredients
+and preparation. Step photos and video retain their own aspect ratios.
+
+Edit and Delete actions appear in a compact full-width footer outside the
+constrained recipe content, at the end of the page in normal document flow,
+with the order footer's primary background and short button labels.
+It is not fixed or sticky. Actions follow
+their separate permissions. Delete uses the
+shared confirmation modal. The edit
+route reuses `RecipeCreatePage` with initial values and PATCH submission. Both
+mutation endpoints verify permissions on the server before accessing data.
+Delete is refused with 409 if a MenuItem references the recipe; image files
+are not deleted. Data mutations filter by organization, location and recipe
+code. `recipePermissions.ts` is the server authorization adapter. At the user's
+explicit request it temporarily grants both capabilities before authentication
+is implemented, making the buttons, edit route and mutation endpoints available
+in all environments. When token authentication is introduced, replace the
+temporary grants with `recipes:edit` and/or `recipes:delete` from a verified token
+with the appropriate tenant scope, never from client-provided flags.
+
+Views live under `src/views/RecipesPage`, persistence under
+`src/features/recipes/lib/recipes.ts`, and shared validation/search/media
+helpers under `recipeUtils.ts`. Ingredient codes come from the training
+catalog; creation rejects unknown or duplicate codes. Ingredient units use a
+shared dropdown/validation catalog (`recipeUnits.ts`): each (default), g, kg,
+oz, lb, ml, l, tsp, tbsp, cup, fl oz, pt, qt, gal. Labels show abbreviations only,
+without explanations or regional suffixes. Legacy `pcs` input
+is normalized to `each`; missing units default to `each`. No automatic quantity
+conversion is performed. Photo URLs are optional
+HTTPS URLs or root-relative asset paths. New dish and step photos are uploaded
+directly from the browser to a public Vercel Blob store via `@vercel/blob/client`.
+`POST /api/org/[organizationSlug]/location/[locationSlug]/recipes/images`
+issues a short-lived upload token after validating the organization/location
+and a UUID filename under `recipes/{organizationSlug}/{locationSlug}/`.
+The token limits uploads to JPEG, PNG, or WebP, up to 5 MiB, with unique suffixes
+and no overwrites. Files bypass the Vercel Function request-body size limit.
+The form previews the uploaded photo and blocks submission and step removal
+while uploading. Removing a photo clears the form reference; it does not delete
+the Blob object. Abandoned/replaced uploads are not automatically cleaned up yet.
+MongoDB stores the resulting HTTPS URL, never the image bytes.
+
+Setup: in Vercel Project > Storage, create/connect a **public** Blob store and
+enable its read-write token environment variable. Set `BLOB_READ_WRITE_TOKEN`
+for Production/Preview and in `.env.local` for local development, then redeploy
+or restart the dev server. Never prefix this secret with `NEXT_PUBLIC_`.
+In `next dev`, when the token is absent, the form uses multipart uploads to
+the same endpoint and stores photos under
+`public/assets/photo/recipes/{organizationSlug}/{locationSlug}/`.
+This development-only adapter checks file signatures, type, size and tenant
+scope. Local uploaded files are ignored by Git and are not transferred to
+Vercel on deployment. With a token, development uses Blob as well.
+In production without the token the server disables upload controls and shows
+a form warning; recipes without photos can still be created. The API returns
+503 if called directly without storage configuration. Production never writes
+uploads to the filesystem. The upload
+completion callback does not update the recipe and is not required for saving
+the URL, so local development does not require a public callback tunnel.
+The current app has no authentication; the upload-token callback must be wired
+to manager authorization alongside recipe creation before exposing staff roles.
+Videos accept YouTube watch, short, share, and embed links and play through the
+shared `RECIPE_VIDEO` modal using a validated youtube-nocookie iframe URL.
+Without a valid video URL, the video button is disabled. New UI text is in both
+English and French dictionaries, using the app's existing default locale.
+
+The recipe list places Add Recipe in a fixed bottom footer matching the order-entry
+footer: 96px high (72px up to 640px), primary background, top shadow and a 48px
+button capped at 720px on desktop. The list reserves space below its results so
+the footer does not cover them.
+
+`RecipesPage.canManage` controls the Add button and its footer, defaulting to visible during
+the current pre-authentication development phase. There is no authenticated
+user session or server-side role enforcement yet. Before introducing cook
+accounts, connect this prop, the create route, and the POST endpoint to the
+same trusted manager authorization check.
+
+Recipe documents:
 
 ```txt
 Recipe
@@ -155,6 +303,8 @@ Recipe
   locationIds[]
   code
   name
+  groupName
+  imageUrl?
   videoUrl
   steps[] = stepNumber, description, durationSeconds, imageUrl?
   ingredients[] = ingredientCode, quantity, unit
@@ -164,7 +314,8 @@ Recipe
 ```
 
 Recipe ingredients reference the existing training ingredient codes. Unknown
-ingredient codes should be skipped by future recipe import/management logic.
+codes in legacy documents are shown with an explicit fallback; new recipes
+must reference known codes. Future import logic should skip unknown codes.
 
 ## Order Workflow
 
@@ -416,6 +567,22 @@ Current active features:
 - `features/tenancy/lib/tenancy.ts` stores organization/location lookup helpers.
 - `features/training/model/trainingData.ts` stores ingredient and recipe data.
 - `features/training/lib/trainingRecipe.ts` stores training business helpers.
+
+The ingredient catalog is static shared application data, not a MongoDB collection.
+Recipes and menu modifiers resolve ingredient names and photos by its stable codes.
+It includes the 27 requested Lupin's ingredients checked against
+`ai/LupinsMenuBoard_November 2026.pdf`. Names preserve the supplied English menu
+terminology. The menu says only "shredded cheese" / "cheddar" and "rice";
+it does not independently confirm the more specific "Shredded Cheddar Cheese"
+or "Cooked Rice" labels. These retain the requested catalog names.
+New ingredient photos use product filenames under `/assets/ingredients/`.
+The supplied plain white tofu photo is `Tofu.png` (`ING_TOFU`), separate from
+`ING_CRISPY_TERIYAKI_TOFU`. Crispy Chicken Tenders and Sour Cream use the supplied
+`CrispyChickenTenders.png` and `SourCream.png` photos. Crispy Teriyaki Chicken,
+Crispy Teriyaki Tofu and Brioche Bun have no supplied photos and
+use the neutral `IngredientPlaceholder.svg` until matching photos are available.
+The existing Rusty Rail training recipes and slide selection remain independent
+of these catalog additions.
 
 ## Views
 

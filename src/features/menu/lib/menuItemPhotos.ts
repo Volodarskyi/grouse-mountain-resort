@@ -45,7 +45,9 @@ export async function getMenuItemPhotoOptions(locationSlug: string) {
             .filter((file) => file.isFile())
             .map((file) => file.name)
             .filter((fileName) =>
-                menuItemPhotoExtensions.has(path.extname(fileName).toLowerCase()),
+                menuItemPhotoExtensions.has(
+                    path.extname(fileName).toLowerCase(),
+                ),
             )
             .sort((left, right) => left.localeCompare(right))
             .map((fileName) =>

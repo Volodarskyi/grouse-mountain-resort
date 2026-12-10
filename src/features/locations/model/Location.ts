@@ -1,6 +1,11 @@
 import { model, models, Schema, type InferSchemaType } from "mongoose";
 
-export const locationTypes = ["restaurant", "fast_food", "cafe", "bar"] as const;
+export const locationTypes = [
+    "restaurant",
+    "fast_food",
+    "cafe",
+    "bar",
+] as const;
 export const locationStatuses = ["active", "inactive"] as const;
 
 const locationSchema = new Schema(
