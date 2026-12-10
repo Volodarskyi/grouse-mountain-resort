@@ -44,7 +44,7 @@ export function MenuCreatePage({
         <main className="menu-create-page">
             <div className="menu-create-page__header">
                 <h1 className="menu-create-page__title">
-                    {mode === "edit" ? "Edit menu item" : "Create menu item"}
+                    {mode === "edit" ? "Edit menu item" : "Create Menu Item"}
                 </h1>
                 <p className="menu-create-page__subtitle">
                     {organizationName} / {locationName}

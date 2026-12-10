@@ -4,7 +4,7 @@ import type { RecipeRouteParams } from "@/features/recipes/model/recipeTypes";
 import { recipeTexts as t } from "@/features/recipes/lib/recipeTexts";
 import {
     getRecipes,
-    getRecipeGroupNames,
+    getRecipeMenuGroups,
 } from "@/features/recipes/lib/recipes";
 import "./RecipesPage.Styles.scss";
 
@@ -17,7 +17,7 @@ export async function loadRecipePageData({
     try {
         const [recipes, groups] = await Promise.all([
             getRecipes(organizationSlug, locationSlug),
-            getRecipeGroupNames(organizationSlug, locationSlug),
+            getRecipeMenuGroups(organizationSlug, locationSlug),
         ]);
         if (!recipes)
             return {
@@ -29,7 +29,10 @@ export async function loadRecipePageData({
             };
         return {
             recipes,
-            groups,
+            groups: groups.map((group) => group.name),
+            groupIcons: Object.fromEntries(
+                groups.map((group) => [group.name, group.icon]),
+            ),
             locationName: tenant.location.name,
             baseHref: `/org/${organizationSlug}/location/${locationSlug}/recipes`,
         };

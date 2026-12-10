@@ -64,8 +64,9 @@
     cursor: pointer;
 
     font-family: inherit;
-    font-size: 18px;
-    font-weight: 800;
+    font-size: var(--button-font-size);
+    font-weight: var(--button-font-weight);
+    line-height: var(--button-line-height);
 
     &:active {
       opacity: 0.85;

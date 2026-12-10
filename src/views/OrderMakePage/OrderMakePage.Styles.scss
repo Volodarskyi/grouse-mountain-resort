@@ -1,3 +1,5 @@
+@use "../../styles/moduleHeader" as moduleHeader;
+
 .order-make-page {
   height: 100vh;
   height: 100svh;
@@ -39,35 +41,7 @@
 }
 
 .order-make-page__back-button {
-  width: 48px;
-  height: 48px;
-  flex: 0 0 auto;
-
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-
-  border-radius: var(--radius-full);
-  background: rgba(255, 255, 255, 0.15);
-  text-decoration: none;
-
-  transition:
-    background-color 0.2s ease,
-    transform 0.2s ease;
-
-  &:hover,
-  &:focus-visible {
-    background: rgba(255, 255, 255, 0.24);
-  }
-
-  &:active {
-    transform: scale(0.96);
-  }
-
-  img {
-    width: 28px;
-    height: 28px;
-  }
+  @include moduleHeader.back-button;
 }
 
 .order-make-page__header-content {
@@ -76,33 +50,11 @@
 }
 
 .order-make-page__title {
-  margin: 0 0 6px;
-  color: var(--color-white);
-  font-size: 28px;
-  font-weight: 700;
-  line-height: 1.1;
+  @include moduleHeader.title;
 }
 
 .order-make-page__subtitle {
-  margin: 0;
-  color: var(--color-white);
-  font-size: 16px;
-  font-weight: 700;
-  line-height: 1.2;
-
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-
-  a {
-    color: inherit;
-    text-decoration: none;
-
-    &:hover,
-    &:focus-visible {
-      text-decoration: underline;
-    }
-  }
+  @include moduleHeader.subtitle;
 }
 
 .order-make-page__menu-button {
@@ -323,8 +275,6 @@
   min-height: 48px;
   height: 48px;
   position: relative;
-  font-size: 22px;
-  text-transform: uppercase;
 }
 
 .order-make-page__order-count {
@@ -368,25 +318,6 @@
     height: 72px;
     padding: 0 20px;
     gap: 10px;
-  }
-
-  .order-make-page__back-button {
-    width: 40px;
-    height: 40px;
-
-    img {
-      width: 24px;
-      height: 24px;
-    }
-  }
-
-  .order-make-page__title {
-    margin-bottom: 3px;
-    font-size: 20px;
-  }
-
-  .order-make-page__subtitle {
-    font-size: 13px;
   }
 
   .order-make-page__menu-button {

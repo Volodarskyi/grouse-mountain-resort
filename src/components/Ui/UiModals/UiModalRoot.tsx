@@ -2,6 +2,7 @@
 
 import { Modal } from "antd";
 import { observer } from "mobx-react-lite";
+import { formatButtonLabel } from "@/components/Ui/UiButton/formatButtonLabel";
 
 import { useStores } from "@/store/hooks/useStores";
 
@@ -66,7 +67,7 @@ const UiModalRoot = observer(() => {
                         className="app-modal__button app-modal__button--secondary"
                         onClick={handleCancel}
                     >
-                        {options.cancelText ?? "Cancel"}
+                        {formatButtonLabel(options.cancelText ?? "Cancel")}
                     </button>
                     {!options.hideConfirmButton && (
                         <button
@@ -74,7 +75,9 @@ const UiModalRoot = observer(() => {
                             className="app-modal__button"
                             onClick={handleConfirm}
                         >
-                            {options.confirmText ?? "Confirm"}
+                            {formatButtonLabel(
+                                options.confirmText ?? "Confirm",
+                            )}
                         </button>
                     )}
                 </footer>

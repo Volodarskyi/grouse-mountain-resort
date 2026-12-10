@@ -13,6 +13,7 @@ import {
 } from "@/features/recipes/lib/recipeImagePolicy";
 
 type RecipePhotoUploadProps = {
+    square?: boolean;
     mode: "local" | "blob";
     id?: string;
     value?: string;
@@ -24,6 +25,7 @@ type RecipePhotoUploadProps = {
 };
 
 export function RecipePhotoUpload({
+    square = false,
     mode,
     id,
     value,
@@ -88,9 +90,9 @@ export function RecipePhotoUpload({
             {value && (
                 <Image
                     width={320}
-                    height={220}
+                    height={square ? 320 : 220}
                     unoptimized
-                    className="recipe-photo-upload__preview"
+                    className={`recipe-photo-upload__preview${square ? " recipe-photo-upload__preview--square" : ""}`}
                     src={value}
                     alt={t.photoPreview}
                 />

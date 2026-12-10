@@ -7,6 +7,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useRef, useState, type CSSProperties } from "react";
 
 import { UiButton } from "@/components/Ui/UiButton/UiButton";
+import { ModuleHeaderSubtitle } from "@/components/layout/Header/ModuleHeaderSubtitle";
 import { createOrder } from "@/features/orders/api/ordersApi";
 import {
     ingredients,
@@ -468,7 +469,7 @@ export function OrderMakePage({
             },
             {
                 title: menuItem.name,
-                confirmText: options.confirmText ?? "Add to Order",
+                confirmText: options.confirmText ?? "Add To Order",
                 cancelText: "Cancel",
                 onConfirm: () => {
                     if (options.onConfirm) {
@@ -574,7 +575,7 @@ export function OrderMakePage({
                             },
                             summaryItems: [
                                 {
-                                    label: "Order number",
+                                    label: "Order Number",
                                     value: "Assigned on send",
                                 },
                                 {
@@ -653,19 +654,19 @@ export function OrderMakePage({
 
                     <div className="order-make-page__header-content">
                         <h1 className="order-make-page__title">Make Order</h1>
-                        <p className="order-make-page__subtitle">
-                            <Link href={organizationHref}>
-                                {organizationName}
-                            </Link>
-                            <span> / </span>
-                            <Link href={locationHref}>{locationName}</Link>
-                        </p>
+                        <ModuleHeaderSubtitle
+                            className="order-make-page__subtitle"
+                            organizationName={organizationName}
+                            organizationHref={organizationHref}
+                            locationName={locationName}
+                            locationHref={locationHref}
+                        />
                     </div>
 
                     <button
                         type="button"
                         className="order-make-page__menu-button"
-                        aria-label="Open order menu"
+                        aria-label="Open Order Menu"
                         onClick={openMenuDrawer}
                     >
                         <span />

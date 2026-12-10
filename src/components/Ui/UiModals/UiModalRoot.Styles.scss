@@ -69,6 +69,12 @@
 
     padding: 16px 20px;
     background: var(--color-primary);
+
+    > :only-child {
+      grid-column: 1 / -1;
+      justify-self: center;
+      width: calc((100% - 16px) / 2);
+    }
   }
 
   &__button {
@@ -83,8 +89,9 @@
     cursor: pointer;
 
     font-family: inherit;
-    font-size: 18px;
-    font-weight: 700;
+    font-size: var(--button-font-size);
+    font-weight: var(--button-font-weight);
+    line-height: var(--button-line-height);
 
     transition:
       opacity 0.2s ease,
@@ -257,14 +264,15 @@
   display: flex;
   font-size: 13px;
   font-weight: 700;
-  height: 220px;
+  aspect-ratio: 1;
+  height: auto;
   justify-content: center;
   overflow: visible;
   position: relative;
   width: min(100%, 320px);
 
   img {
-    object-fit: contain;
+    object-fit: cover;
   }
 }
 

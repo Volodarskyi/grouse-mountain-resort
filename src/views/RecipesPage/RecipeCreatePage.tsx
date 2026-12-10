@@ -16,6 +16,7 @@ import {
 } from "@/features/recipes/model/recipeUnits";
 import "./RecipesPage.Styles.scss";
 import { RecipePhotoUpload } from "./RecipePhotoUpload";
+import type { RecipeRecord } from "@/features/recipes/model/recipeTypes";
 
 export function RecipeCreatePage({
     baseHref,
@@ -24,6 +25,7 @@ export function RecipeCreatePage({
     imagePathPrefix,
     photoUploadsAvailable,
     photoUploadMode,
+    initialRecipe,
 }: {
     baseHref: string;
     apiHref: string;
@@ -31,6 +33,7 @@ export function RecipeCreatePage({
     imagePathPrefix: string;
     photoUploadsAvailable: boolean;
     photoUploadMode: "local" | "blob";
+    initialRecipe?: RecipeRecord;
 }) {
     const router = useRouter();
     const [saving, setSaving] = useState(false);
@@ -47,11 +50,16 @@ export function RecipeCreatePage({
         setError("");
         setSaving(true);
         try {
-            const response = await fetch(apiHref, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(parsed.data),
-            });
+            const response = await fetch(
+                initialRecipe
+                    ? `${apiHref}/${encodeURIComponent(initialRecipe.code)}`
+                    : apiHref,
+                {
+                    method: initialRecipe ? "PATCH" : "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(parsed.data),
+                },
+            );
             if (!response.ok) {
                 setError(
                     response.status === 403
@@ -76,23 +84,22 @@ export function RecipeCreatePage({
     return (
         <main className="recipes-page">
             <header className="recipe-page__header">
-                <UiButton href={baseHref} variant="secondary">
-                    ← {t.back}
-                </UiButton>
-                <h1>{t.add}</h1>
+                <h1>{initialRecipe ? t.edit : t.add}</h1>
             </header>
             <Form
                 className="recipe-form"
                 layout="vertical"
                 onFinish={submit}
-                initialValues={{
-                    name: "",
-                    groupName: "",
-                    imageUrl: "",
-                    videoUrl: "",
-                    ingredients: [{ quantity: 1, unit: defaultRecipeUnit }],
-                    steps: [{ description: "", imageUrl: "" }],
-                }}
+                initialValues={
+                    initialRecipe ?? {
+                        name: "",
+                        groupName: "",
+                        imageUrl: "",
+                        videoUrl: "",
+                        ingredients: [{ quantity: 1, unit: defaultRecipeUnit }],
+                        steps: [{ description: "", imageUrl: "" }],
+                    }
+                }
                 disabled={busy}
             >
                 <section className="recipe-page__panel">
@@ -135,6 +142,7 @@ export function RecipeCreatePage({
                     </Form.Item>
                     <Form.Item name="imageUrl" label={t.photo}>
                         <RecipePhotoUpload
+                            square
                             mode={photoUploadMode}
                             apiHref={apiHref}
                             imagePathPrefix={imagePathPrefix}

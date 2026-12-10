@@ -122,7 +122,7 @@ export function MenuPage({
                         size="s"
                         variant="secondary"
                         className="menu-page__icon-button"
-                        title="Edit menu item"
+                        title="Edit Menu Item"
                     >
                         <Image
                             src="/assets/icons/icon-edit.svg"
@@ -139,7 +139,7 @@ export function MenuPage({
                         variant="secondary"
                         className="menu-page__icon-button"
                         disabled={deletingMenuItemId === menuItem.id}
-                        title="Delete menu item"
+                        title="Delete Menu Item"
                         onClick={() => {
                             openDeleteMenuItemModal(menuItem);
                         }}

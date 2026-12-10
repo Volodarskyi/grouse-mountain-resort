@@ -19,8 +19,8 @@ export default async function RecipesModulePage({
         <RecipesPage
             recipes={data.recipes}
             groups={data.groups}
+            groupIcons={data.groupIcons}
             baseHref={data.baseHref}
-            locationName={data.locationName}
             initialQuery={typeof search.q === "string" ? search.q : ""}
             initialGroup={typeof search.group === "string" ? search.group : ""}
         />

@@ -382,7 +382,7 @@ export function MenuCreateForm({
                             icon: group.icon,
                         })),
                         {
-                            label: "Add group",
+                            label: "Add Group",
                             value: addGroupValue,
                             icon: "",
                         },
@@ -409,7 +409,7 @@ export function MenuCreateForm({
                     optionRender={(option) =>
                         option.value === addGroupValue ? (
                             <span className="menu-create-page__group-add">
-                                Add group
+                                Add Group
                             </span>
                         ) : (
                             <span className="menu-create-page__group-option">
@@ -601,8 +601,8 @@ export function MenuCreateForm({
                     {isSubmitting
                         ? "Saving..."
                         : mode === "edit"
-                          ? "Save menu item"
-                          : "Create menu item"}
+                          ? "Save Menu Item"
+                          : "Create Menu Item"}
                 </UiButton>
                 <UiButton href={menuHref} variant="secondary">
                     Cancel
@@ -610,7 +610,7 @@ export function MenuCreateForm({
             </div>
 
             <Modal
-                title="Add group"
+                title="Add Group"
                 open={isGroupModalOpen}
                 onCancel={() => setIsGroupModalOpen(false)}
                 footer={null}
@@ -661,7 +661,7 @@ export function MenuCreateForm({
                     </Form.Item>
 
                     <UiButton type="submit" disabled={isCreatingGroup}>
-                        {isCreatingGroup ? "Adding..." : "Add group"}
+                        {isCreatingGroup ? "Adding..." : "Add Group"}
                     </UiButton>
                 </Form>
             </Modal>

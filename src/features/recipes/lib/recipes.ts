@@ -7,6 +7,7 @@ import type { RecipeRecord } from "../model/recipeTypes";
 import { recipeInputSchema } from "./recipeUtils";
 import { resolveExistingRecipeGroup } from "./recipeGroups";
 import { getMenuGroups } from "@/features/menu/lib/menuGroups";
+import MenuItemModel from "@/features/menu/model/MenuItem";
 
 export async function getRecipeScope(
     organizationSlug: string,
@@ -30,13 +31,20 @@ export async function getRecipeGroupNames(
     organizationSlug: string,
     locationSlug: string,
 ): Promise<string[]> {
+    const groups = await getRecipeMenuGroups(organizationSlug, locationSlug);
+    return groups.map((group) => group.name);
+}
+
+export async function getRecipeMenuGroups(
+    organizationSlug: string,
+    locationSlug: string,
+) {
     const scope = await getRecipeScope(organizationSlug, locationSlug);
     if (!scope) return [];
-    const groups = await getMenuGroups(
+    return getMenuGroups(
         scope.organizationId.toString(),
         scope.locationId.toString(),
     );
-    return groups.map((group) => group.name);
 }
 
 export async function getRecipes(
@@ -116,4 +124,71 @@ export async function createRecipe(
         })),
     });
     return { code };
+}
+
+export async function updateRecipe(
+    organizationSlug: string,
+    locationSlug: string,
+    code: string,
+    input: unknown,
+) {
+    const parsed = recipeInputSchema.parse(input);
+    const scope = await getRecipeScope(organizationSlug, locationSlug);
+    if (!scope) return null;
+    const groups = await getMenuGroups(
+        scope.organizationId.toString(),
+        scope.locationId.toString(),
+    );
+    const groupName = resolveExistingRecipeGroup(
+        parsed.groupName,
+        groups.map((group) => group.name),
+    );
+    const recipe = await RecipeModel.findOneAndUpdate(
+        {
+            organizationId: scope.organizationId,
+            locationIds: scope.locationId,
+            code,
+        },
+        {
+            $set: {
+                ...parsed,
+                groupName,
+                steps: parsed.steps.map((step, index) => ({
+                    ...step,
+                    stepNumber: index + 1,
+                })),
+            },
+        },
+        { new: true, runValidators: true },
+    ).lean();
+    return recipe ? { code: recipe.code } : null;
+}
+
+export class RecipeInUseError extends Error {}
+
+export async function deleteRecipe(
+    organizationSlug: string,
+    locationSlug: string,
+    code: string,
+) {
+    const scope = await getRecipeScope(organizationSlug, locationSlug);
+    if (!scope) return false;
+    const filter = {
+        organizationId: scope.organizationId,
+        locationIds: scope.locationId,
+        code,
+    };
+    const recipe = await RecipeModel.findOne(filter).lean();
+    if (!recipe) return false;
+    if (
+        await MenuItemModel.exists({
+            organizationId: scope.organizationId,
+            recipeId: recipe._id,
+        })
+    )
+        throw new RecipeInUseError();
+    return (
+        (await RecipeModel.deleteOne({ ...filter, _id: recipe._id }))
+            .deletedCount === 1
+    );
 }

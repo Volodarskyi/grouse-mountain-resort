@@ -85,7 +85,7 @@ export const MODAL_REGISTRY = {
             title: "Menu item",
             width: 480,
             cancelText: "Cancel",
-            confirmText: "Add to Order",
+            confirmText: "Add To Order",
         },
     },
     INGREDIENT_SELECTOR: {

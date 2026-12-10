@@ -262,9 +262,9 @@ body:has(.kitchen-station-page) .header {
   cursor: pointer;
 
   font-family: inherit;
-  font-size: 24px;
-  font-weight: 600;
-  text-transform: uppercase;
+  font-size: var(--button-font-size);
+  font-weight: var(--button-font-weight);
+  line-height: var(--button-line-height);
 }
 
 .kitchen-station-page__done-button--complete {
@@ -364,10 +364,9 @@ body:has(.kitchen-station-page) .header {
   cursor: pointer;
 
   font-family: inherit;
-  font-size: 26px;
-  font-weight: 800;
-  line-height: 1;
-  text-transform: uppercase;
+  font-size: var(--button-font-size);
+  font-weight: var(--button-font-weight);
+  line-height: var(--button-line-height);
 
   &:disabled {
     cursor: wait;
@@ -439,7 +438,7 @@ body:has(.kitchen-station-page) .header {
     .kitchen-station-page__done-button {
       width: 140px;
       height: 48px;
-      font-size: 24px;
+      font-size: var(--button-font-size);
     }
 
     .kitchen-station-page__item-status {

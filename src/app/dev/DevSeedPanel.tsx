@@ -59,7 +59,7 @@ export function DevSeedPanel() {
                     onClick={handleSeed}
                     disabled={isSeeding}
                 >
-                    {isSeeding ? "Seeding..." : "Seed Organization & Locations"}
+                    {isSeeding ? "Seeding..." : "Seed organization & locations"}
                 </UiButton>
             </div>
 

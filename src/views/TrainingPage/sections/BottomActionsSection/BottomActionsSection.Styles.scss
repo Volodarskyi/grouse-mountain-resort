@@ -20,8 +20,9 @@
     cursor: pointer;
 
     font-family: inherit;
-    font-size: 18px;
-    font-weight: 800;
+    font-size: var(--button-font-size);
+    font-weight: var(--button-font-weight);
+    line-height: var(--button-line-height);
 
     transition:
       opacity 0.2s ease,
@@ -47,7 +48,7 @@
 
     &__button {
       height: 54px;
-      font-size: 17px;
+      font-size: var(--button-font-size);
     }
   }
 }

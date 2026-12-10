@@ -19,7 +19,8 @@
     border: 0;
     border-radius: var(--border-radius_8);
     font: inherit;
-    font-weight: 700;
+    font-weight: var(--button-font-weight);
+    line-height: var(--button-line-height);
     cursor: pointer;
 
     transition:

@@ -323,7 +323,7 @@ export function KitchenStationPage({
                 <button
                     type="button"
                     className="kitchen-station-page__menu-button"
-                    aria-label="Open kitchen menu"
+                    aria-label="Open Kitchen Menu"
                     onClick={openMenuDrawer}
                 >
                     <span />
@@ -345,7 +345,7 @@ export function KitchenStationPage({
                 <button
                     type="button"
                     className="kitchen-station-page__order-nav kitchen-station-page__order-nav--left"
-                    aria-label="Previous order"
+                    aria-label="Previous Order"
                     onClick={showPreviousOrder}
                 />
 
@@ -503,7 +503,7 @@ export function KitchenStationPage({
                 <button
                     type="button"
                     className="kitchen-station-page__order-nav kitchen-station-page__order-nav--right"
-                    aria-label="Next order"
+                    aria-label="Next Order"
                     onClick={showNextOrder}
                 />
             </section>

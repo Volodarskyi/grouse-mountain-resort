@@ -298,7 +298,7 @@ export function DevMenuTransferPanel() {
                         onClick={handleExport}
                         disabled={isExporting || !organizationId || !locationId}
                     >
-                        {isExporting ? "Exporting..." : "Export menu JSON"}
+                        {isExporting ? "Exporting..." : "Export Menu Json"}
                     </UiButton>
                 </div>
 
@@ -330,7 +330,7 @@ export function DevMenuTransferPanel() {
                             !importJson.trim()
                         }
                     >
-                        {isImporting ? "Importing..." : "Import menu JSON"}
+                        {isImporting ? "Importing..." : "Import Menu Json"}
                     </UiButton>
                 </div>
 

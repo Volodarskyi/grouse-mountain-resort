@@ -211,7 +211,7 @@ export function OrderPreparePage({
                     <button
                         type="button"
                         className="order-prepare-page__menu-button"
-                        aria-label="Open order menu"
+                        aria-label="Open Order Menu"
                         onClick={openMenuDrawer}
                     >
                         <span />

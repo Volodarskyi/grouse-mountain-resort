@@ -75,7 +75,7 @@ export function DevCreateUserForm() {
 
     return (
         <section className="dev-section">
-            <Typography.Title level={2}>Create user</Typography.Title>
+            <Typography.Title level={2}>Create User</Typography.Title>
 
             <Form
                 form={form}
@@ -161,7 +161,7 @@ export function DevCreateUserForm() {
                 ) : null}
 
                 <UiButton type="submit" disabled={isSubmitting}>
-                    {isSubmitting ? "Creating..." : "Create user"}
+                    {isSubmitting ? "Creating..." : "Create User"}
                 </UiButton>
             </Form>
         </section>

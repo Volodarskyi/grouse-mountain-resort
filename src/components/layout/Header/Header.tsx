@@ -9,17 +9,29 @@ import type { Dictionary } from "@/i18n/getDictionary";
 import { Locale } from "@/i18n/config";
 
 import "./Header.Styles.scss";
+import { ModuleHeaderSubtitle } from "./ModuleHeaderSubtitle";
 
 type HeaderProps = {
     lang: Locale;
     dictionary: Dictionary;
     homeHref?: string;
+    locationName?: string;
+    organizationName?: string;
+    locationHref?: string;
 };
 
-export function Header({ lang, homeHref = "/org" }: HeaderProps) {
+export function Header({
+    lang,
+    dictionary,
+    homeHref = "/org",
+    locationName,
+    organizationName,
+    locationHref,
+}: HeaderProps) {
     const pathname = usePathname();
     const router = useRouter();
     const [activeLang, setActiveLang] = useState(lang);
+    const recipeModule = pathname?.match(/^(.*)\/recipes(?:\/|$)/);
 
     if (pathname?.includes("/orders/make")) {
         return null;
@@ -38,25 +50,66 @@ export function Header({ lang, homeHref = "/org" }: HeaderProps) {
     }
 
     return (
-        <header className="header">
-            <Link
-                href={homeHref}
-                className="header__logo"
-                aria-label="Grouse Mountain Resort"
-            >
-                <Image
-                    src="/assets/logo/GMR_logo_white.png"
-                    alt="Grouse Mountain Resort"
-                    width={280}
-                    height={90}
-                    priority
-                    className="header__logo-image"
-                />
-                <div className="header__logo-text">
-                    <span>Grouse</span>
-                    <span>Mountain</span>
+        <header className={`header${recipeModule ? " header--module" : ""}`}>
+            {recipeModule ? (
+                <div className="header__module">
+                    <button
+                        type="button"
+                        className="header__back-button"
+                        aria-label={dictionary.recipes.goBack}
+                        onClick={() => {
+                            if (window.history.length > 1) router.back();
+                            else
+                                router.replace(
+                                    pathname === `${recipeModule[1]}/recipes`
+                                        ? recipeModule[1]
+                                        : `${recipeModule[1]}/recipes`,
+                                );
+                        }}
+                    >
+                        <Image
+                            src="/assets/icons/icon-back.svg"
+                            alt=""
+                            width={28}
+                            height={28}
+                            aria-hidden="true"
+                        />
+                    </button>
+                    <div className="header__module-content">
+                        <span className="header__module-title">
+                            {dictionary.recipes.title}
+                        </span>
+                        {locationName && (
+                            <ModuleHeaderSubtitle
+                                className="header__module-subtitle"
+                                organizationName={organizationName}
+                                organizationHref={homeHref}
+                                locationName={locationName}
+                                locationHref={locationHref}
+                            />
+                        )}
+                    </div>
                 </div>
-            </Link>
+            ) : (
+                <Link
+                    href={homeHref}
+                    className="header__logo"
+                    aria-label="Grouse Mountain Resort"
+                >
+                    <Image
+                        src="/assets/logo/GMR_logo_white.png"
+                        alt="Grouse Mountain Resort"
+                        width={280}
+                        height={90}
+                        priority
+                        className="header__logo-image"
+                    />
+                    <div className="header__logo-text">
+                        <span>Grouse</span>
+                        <span>Mountain</span>
+                    </div>
+                </Link>
+            )}
 
             <div className="header__actions">
                 <div className="header__language-switcher">

@@ -1,4 +1,26 @@
+@use "../../../styles/moduleHeader" as moduleHeader;
+
 .header {
+  &__module {
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-width: 0;
+  }
+  &__module-title {
+    @include moduleHeader.title;
+  }
+  &__module-content {
+    display: grid;
+    min-width: 0;
+  }
+  &__module-subtitle {
+    @include moduleHeader.subtitle;
+  }
+  &__back-button {
+    @include moduleHeader.back-button;
+  }
   height: 96px;
   padding: 0 48px;
 
@@ -101,6 +123,25 @@
 
     &__logo-image {
       height: 46px;
+    }
+  }
+}
+
+.header--module {
+  height: 96px;
+  padding: 0 48px;
+  gap: 16px;
+  border-bottom: 0;
+  box-shadow: 0 6px 8px rgba(0, 0, 0, 0.32);
+  .header__actions {
+    flex-shrink: 0;
+  }
+  @media (max-width: 640px) {
+    height: 72px;
+    padding: 0 20px;
+    gap: 10px;
+    .header__module {
+      gap: 10px;
     }
   }
 }
