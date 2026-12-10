@@ -26,7 +26,7 @@ export function OrdersPlaceholderPage({
             </section>
 
             <UiButton href={backHref} variant="secondary">
-                Back to Orders
+                Back To Orders
             </UiButton>
         </main>
     );

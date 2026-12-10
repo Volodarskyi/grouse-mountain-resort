@@ -53,7 +53,11 @@ workstationSchema.index(
     { organizationId: 1, locationId: 1, slug: 1 },
     { unique: true },
 );
-workstationSchema.index({ organizationId: 1, locationId: 1, productionArea: 1 });
+workstationSchema.index({
+    organizationId: 1,
+    locationId: 1,
+    productionArea: 1,
+});
 
 export type WorkstationDocument = InferSchemaType<typeof workstationSchema>;
 

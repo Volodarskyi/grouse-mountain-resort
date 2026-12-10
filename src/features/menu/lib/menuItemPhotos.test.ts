@@ -11,7 +11,8 @@ describe("createMenuItemPhotoOption", () => {
             }),
         ).toEqual({
             fileName: "GMR_Lupins_BaconCheeseburger.png",
-            imageUrl: "/assets/photo/menu/lupins/GMR_Lupins_BaconCheeseburger.png",
+            imageUrl:
+                "/assets/photo/menu/lupins/GMR_Lupins_BaconCheeseburger.png",
         });
     });
 });

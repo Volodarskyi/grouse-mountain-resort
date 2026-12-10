@@ -79,6 +79,8 @@ const recipeSchema = new Schema(
             trim: true,
             default: "",
         },
+        groupName: { type: String, trim: true, default: "" },
+        imageUrl: { type: String, trim: true, default: "" },
         steps: {
             type: [recipeStepSchema],
             default: [],

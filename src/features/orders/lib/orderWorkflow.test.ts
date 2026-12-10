@@ -100,7 +100,9 @@ describe("canTransitionOrderStatus", () => {
     it("allows the front desk assembler flow", () => {
         expect(canTransitionOrderStatus("submitted", "accepted")).toBe(true);
         expect(canTransitionOrderStatus("accepted", "in_progress")).toBe(true);
-        expect(canTransitionOrderStatus("in_progress", "assembling")).toBe(true);
+        expect(canTransitionOrderStatus("in_progress", "assembling")).toBe(
+            true,
+        );
         expect(canTransitionOrderStatus("assembling", "ready_for_pickup")).toBe(
             true,
         );
@@ -110,17 +112,21 @@ describe("canTransitionOrderStatus", () => {
     });
 
     it("rejects reopening completed orders", () => {
-        expect(canTransitionOrderStatus("completed", "in_progress")).toBe(false);
-    });
-
-    it("moves a submitted order to in progress when some items are done", () => {
-        expect(getNextOrderStatusForItems("submitted", ["ready", "queued"])).toBe(
-            "in_progress",
+        expect(canTransitionOrderStatus("completed", "in_progress")).toBe(
+            false,
         );
     });
 
+    it("moves a submitted order to in progress when some items are done", () => {
+        expect(
+            getNextOrderStatusForItems("submitted", ["ready", "queued"]),
+        ).toBe("in_progress");
+    });
+
     it("moves an order to ready when every active item is done", () => {
-        expect(getNextOrderStatusForItems("submitted", ["ready"])).toBe("ready");
+        expect(getNextOrderStatusForItems("submitted", ["ready"])).toBe(
+            "ready",
+        );
         expect(
             getNextOrderStatusForItems("in_progress", ["ready", "packed"]),
         ).toBe("ready");

@@ -26,7 +26,9 @@ const INGREDIENTS_PER_SLIDE = 8;
 
 export const TrainingPage = () => {
     const [recipe, setRecipe] = useState<Recipe>(recipes[0]);
-    const [selectedIngredients, setSelectedIngredients] = useState<Ingredient[]>([]);
+    const [selectedIngredients, setSelectedIngredients] = useState<
+        Ingredient[]
+    >([]);
     const [result, setResult] = useState("");
     const [showAnswer, setShowAnswer] = useState(false);
     const [missingIngredients, setMissingIngredients] = useState<string[]>([]);
@@ -57,7 +59,9 @@ export const TrainingPage = () => {
 
     const handleIngredientClick = (ingredient: Ingredient) => {
         setSelectedIngredients((prev) => {
-            const isSelected = prev.some((item) => item.code === ingredient.code);
+            const isSelected = prev.some(
+                (item) => item.code === ingredient.code,
+            );
 
             if (isSelected) {
                 return prev.filter((item) => item.code !== ingredient.code);
@@ -83,7 +87,11 @@ export const TrainingPage = () => {
 
         setMissingIngredients(missing);
         setExtraIngredients(extra);
-        setResult(missing.length === 0 && extra.length === 0 ? "Correct" : "Incorrect");
+        setResult(
+            missing.length === 0 && extra.length === 0
+                ? "Correct"
+                : "Incorrect",
+        );
         setIsCheckModalOpen(true);
     };
 
@@ -128,8 +136,12 @@ export const TrainingPage = () => {
                 open={isCheckModalOpen}
                 title={
                     <div className="training-page__modal-title">
-                        <span className="training-page__modal-label">Check:</span>
-                        <span className="training-page__modal-recipe-name">{recipe.title}</span>
+                        <span className="training-page__modal-label">
+                            Check:
+                        </span>
+                        <span className="training-page__modal-recipe-name">
+                            {recipe.title}
+                        </span>
                     </div>
                 }
                 footer={null}

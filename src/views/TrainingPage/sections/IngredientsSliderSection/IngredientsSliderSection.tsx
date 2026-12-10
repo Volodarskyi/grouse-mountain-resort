@@ -35,13 +35,17 @@ export const IngredientsSliderSection = ({
                     >
                         <div className="training-ingredients-slider-section__grid">
                             {slide.map((ingredient) => {
-                                const isSelected = selectedCodes.includes(ingredient.code);
+                                const isSelected = selectedCodes.includes(
+                                    ingredient.code,
+                                );
 
                                 return (
                                     <button
                                         key={ingredient.code}
                                         type="button"
-                                        onClick={() => onIngredientClick(ingredient)}
+                                        onClick={() =>
+                                            onIngredientClick(ingredient)
+                                        }
                                         className={`training-ingredients-slider-section__ingredient ${
                                             isSelected
                                                 ? "training-ingredients-slider-section__ingredient--active"

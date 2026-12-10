@@ -13,6 +13,9 @@
 # testing
 /coverage
 
+# Local development recipe uploads
+/public/assets/photo/recipes/
+
 # next.js
 /.next/
 /out/

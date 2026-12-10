@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
+import { formatButtonLabel } from "./formatButtonLabel";
 
 import "./UiButton.Styles.scss";
 
@@ -11,7 +12,6 @@ type UiButtonProps = {
     className?: string;
     href?: string;
     size?: UiButtonSize;
-    uppercase?: boolean;
     variant?: UiButtonVariant;
 } & ButtonHTMLAttributes<HTMLButtonElement>;
 
@@ -21,7 +21,6 @@ export function UiButton({
     href,
     size = "m",
     type = "button",
-    uppercase = false,
     variant = "primary",
     ...buttonProps
 }: UiButtonProps) {
@@ -29,23 +28,23 @@ export function UiButton({
         "ui-button",
         `ui-button--${variant}`,
         `ui-button--${size}`,
-        uppercase ? "ui-button--uppercase" : "",
         className,
     ]
         .filter(Boolean)
         .join(" ");
+    const label = formatButtonLabel(children);
 
     if (href) {
         return (
             <Link href={href} className={classes}>
-                {children}
+                {label}
             </Link>
         );
     }
 
     return (
         <button type={type} className={classes} {...buttonProps}>
-            {children}
+            {label}
         </button>
     );
 }

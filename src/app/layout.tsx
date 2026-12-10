@@ -44,17 +44,17 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({
-                                       children,
-                                   }: {
+    children,
+}: {
     children: React.ReactNode;
 }) {
     return (
         <html lang="en" className={lato.variable} suppressHydrationWarning>
-        <body suppressHydrationWarning>
-        <AntdRegistry>
-            <Providers>{children}</Providers>
-        </AntdRegistry>
-        </body>
+            <body suppressHydrationWarning>
+                <AntdRegistry>
+                    <Providers>{children}</Providers>
+                </AntdRegistry>
+            </body>
         </html>
     );
 }

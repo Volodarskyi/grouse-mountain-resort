@@ -46,7 +46,8 @@ function getErrorResponse(error: unknown) {
 
 export async function PATCH(request: Request, context: OrderRouteContext) {
     try {
-        const { locationSlug, orderId, organizationSlug } = await context.params;
+        const { locationSlug, orderId, organizationSlug } =
+            await context.params;
         const body = await request.json();
         const order = await updateOrderStatusForLocation(
             organizationSlug,

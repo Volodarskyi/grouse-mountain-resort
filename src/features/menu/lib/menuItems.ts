@@ -97,7 +97,8 @@ export async function getMenuItemsForLocation(
             groupId: menuItem.groupId?.toString() ?? "",
             station: menuItem.station,
             productionArea: menuItem.productionArea,
-            defaultWorkstationId: menuItem.defaultWorkstationId?.toString() ?? "",
+            defaultWorkstationId:
+                menuItem.defaultWorkstationId?.toString() ?? "",
             recipeId: menuItem.recipeId?.toString() ?? "",
             price: menuItem.price,
             calories: menuItem.calories ?? 0,
@@ -130,7 +131,8 @@ export async function getMenuItemForEdit(menuItemId: string) {
     }
 
     const locationIds =
-        (menuItem.locationIds as Array<{ toString(): string }> | undefined) ?? [];
+        (menuItem.locationIds as Array<{ toString(): string }> | undefined) ??
+        [];
 
     return {
         id: menuItem._id.toString(),

@@ -33,7 +33,6 @@ const menuGroupSchema = new Schema(
 export type MenuGroupDocument = InferSchemaType<typeof menuGroupSchema>;
 export type { MenuGroupIcon };
 
-const MenuGroupModel =
-    models.MenuGroup || model("MenuGroup", menuGroupSchema);
+const MenuGroupModel = models.MenuGroup || model("MenuGroup", menuGroupSchema);
 
 export default MenuGroupModel;

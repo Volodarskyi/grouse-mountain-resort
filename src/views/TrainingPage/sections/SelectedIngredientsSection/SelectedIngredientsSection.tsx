@@ -28,7 +28,9 @@ export const SelectedIngredientsSection = ({
             <section className="training-selected-section training-selected-section--modal">
                 <div className="training-selected-section__check-list">
                     {selectedIngredients.map((ingredient) => {
-                        const isExtra = extraIngredients.includes(ingredient.name);
+                        const isExtra = extraIngredients.includes(
+                            ingredient.name,
+                        );
 
                         return (
                             <div
@@ -79,7 +81,9 @@ export const SelectedIngredientsSection = ({
                 <div className="training-selected-section__selection-tray">
                     {selectedIngredients.length === 0 ? (
                         <div className="training-selected-section__placeholder">
-                            <div className="training-selected-section__placeholder-icon">+</div>
+                            <div className="training-selected-section__placeholder-icon">
+                                +
+                            </div>
 
                             <div className="training-selected-section__placeholder-content">
                                 <p className="training-selected-section__empty">
@@ -96,7 +100,9 @@ export const SelectedIngredientsSection = ({
                     ) : (
                         <div className="training-selected-section__burger-stack">
                             {selectedIngredients.map((ingredient, index) => {
-                                const isExtra = extraIngredients.includes(ingredient.name);
+                                const isExtra = extraIngredients.includes(
+                                    ingredient.name,
+                                );
 
                                 return (
                                     <div
@@ -106,7 +112,11 @@ export const SelectedIngredientsSection = ({
                                                 ? "training-selected-section__selected-layer--wrong"
                                                 : ""
                                         }`}
-                                        style={{ zIndex: selectedIngredients.length - index }}
+                                        style={{
+                                            zIndex:
+                                                selectedIngredients.length -
+                                                index,
+                                        }}
                                     >
                                         <Image
                                             src={ingredient.imgUrl}
@@ -144,7 +154,11 @@ export const SelectedIngredientsSection = ({
                 )}
             </div>
 
-            {result && <div className="training-selected-section__result">{result}</div>}
+            {result && (
+                <div className="training-selected-section__result">
+                    {result}
+                </div>
+            )}
 
             {showAnswer && (
                 <section className="training-selected-section__answer">

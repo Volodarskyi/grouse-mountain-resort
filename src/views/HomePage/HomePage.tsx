@@ -13,7 +13,11 @@ type HomePageProps = {
     title?: string;
 };
 
-export const HomePage = ({ lang, basePath, title = "Home Page" }: HomePageProps) => {
+export const HomePage = ({
+    lang,
+    basePath,
+    title = "Home Page",
+}: HomePageProps) => {
     const { modalStore } = useStores();
 
     const handleOpenTestModal = () => {

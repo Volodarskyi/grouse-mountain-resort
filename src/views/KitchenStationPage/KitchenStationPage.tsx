@@ -69,7 +69,10 @@ function formatElapsedWaitTime(createdAt: string, now: number) {
         return "00:00";
     }
 
-    const elapsedSeconds = Math.max(0, Math.floor((now - createdAtTime) / 1000));
+    const elapsedSeconds = Math.max(
+        0,
+        Math.floor((now - createdAtTime) / 1000),
+    );
     const minutes = Math.floor(elapsedSeconds / 60);
     const seconds = elapsedSeconds % 60;
 
@@ -131,7 +134,9 @@ function getStationOrders(
                 viewMode === "expo"
                     ? order.items.map((item) => mapKitchenItem(item))
                     : order.items
-                          .filter((item) => item.productionArea === productionArea)
+                          .filter(
+                              (item) => item.productionArea === productionArea,
+                          )
                           .map((item) => mapKitchenItem(item));
 
             return {
@@ -179,7 +184,7 @@ export function KitchenStationPage({
 }: KitchenStationPageProps) {
     const { drawerStore } = useStores();
     const queryClient = useQueryClient();
-    const [currentOrderIndex, setCurrentOrderIndex] = useState(0);
+    const [requestedOrderIndex, setCurrentOrderIndex] = useState(0);
     const [now, setNow] = useState(() => Date.now());
     const { data: orders = [] } = useQuery({
         queryFn: () => getActiveOrders(organizationSlug, locationSlug),
@@ -190,6 +195,10 @@ export function KitchenStationPage({
     const stationOrders = useMemo(
         () => getStationOrders(orders, productionArea, viewMode),
         [orders, productionArea, viewMode],
+    );
+    const currentOrderIndex = Math.min(
+        requestedOrderIndex,
+        Math.max(stationOrders.length - 1, 0),
     );
     const currentOrder = stationOrders[currentOrderIndex];
     const updateItemMutation = useMutation({
@@ -215,7 +224,9 @@ export function KitchenStationPage({
             });
         },
         onError: () => {
-            void message.error("Item was not marked as done. Please try again.");
+            void message.error(
+                "Item was not marked as done. Please try again.",
+            );
         },
     });
     const completeOrderMutation = useMutation({
@@ -236,12 +247,6 @@ export function KitchenStationPage({
             void message.error("Order was not completed. Please try again.");
         },
     });
-
-    useEffect(() => {
-        if (currentOrderIndex > 0 && currentOrderIndex >= stationOrders.length) {
-            setCurrentOrderIndex(Math.max(stationOrders.length - 1, 0));
-        }
-    }, [currentOrderIndex, stationOrders.length]);
 
     useEffect(() => {
         const intervalId = window.setInterval(() => {
@@ -268,16 +273,18 @@ export function KitchenStationPage({
     }
 
     function showPreviousOrder() {
-        setCurrentOrderIndex((currentIndex) =>
-            currentIndex === 0
+        setCurrentOrderIndex(
+            currentOrderIndex === 0
                 ? Math.max(stationOrders.length - 1, 0)
-                : currentIndex - 1,
+                : currentOrderIndex - 1,
         );
     }
 
     function showNextOrder() {
-        setCurrentOrderIndex((currentIndex) =>
-            currentIndex >= stationOrders.length - 1 ? 0 : currentIndex + 1,
+        setCurrentOrderIndex(
+            currentOrderIndex >= stationOrders.length - 1
+                ? 0
+                : currentOrderIndex + 1,
         );
     }
 
@@ -316,7 +323,7 @@ export function KitchenStationPage({
                 <button
                     type="button"
                     className="kitchen-station-page__menu-button"
-                    aria-label="Open kitchen menu"
+                    aria-label="Open Kitchen Menu"
                     onClick={openMenuDrawer}
                 >
                     <span />
@@ -338,7 +345,7 @@ export function KitchenStationPage({
                 <button
                     type="button"
                     className="kitchen-station-page__order-nav kitchen-station-page__order-nav--left"
-                    aria-label="Previous order"
+                    aria-label="Previous Order"
                     onClick={showPreviousOrder}
                 />
 
@@ -372,7 +379,9 @@ export function KitchenStationPage({
                                 <span className="kitchen-station-page__meta-label">
                                     Status
                                 </span>
-                                <strong>{formatStatus(currentOrder.status)}</strong>
+                                <strong>
+                                    {formatStatus(currentOrder.status)}
+                                </strong>
                             </span>
                         </div>
 
@@ -411,7 +420,8 @@ export function KitchenStationPage({
                                                         {modification.label}
                                                     </span>
                                                     {modification.quantity &&
-                                                    modification.quantity > 1 ? (
+                                                    modification.quantity >
+                                                        1 ? (
                                                         <strong>
                                                             x
                                                             {
@@ -493,7 +503,7 @@ export function KitchenStationPage({
                 <button
                     type="button"
                     className="kitchen-station-page__order-nav kitchen-station-page__order-nav--right"
-                    aria-label="Next order"
+                    aria-label="Next Order"
                     onClick={showNextOrder}
                 />
             </section>

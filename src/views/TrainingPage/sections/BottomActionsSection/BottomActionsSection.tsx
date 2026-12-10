@@ -24,7 +24,7 @@ export const BottomActionsSection = ({
                 onClick={onDone}
                 className="training-bottom-actions-section__button"
             >
-                DONE
+                Done
             </button>
         </section>
     );

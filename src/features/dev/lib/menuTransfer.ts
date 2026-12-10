@@ -155,7 +155,8 @@ export async function exportRestaurantMenu(
             icon: group.icon,
         })),
         menuItems: menuItems.map((menuItem) => ({
-            groupName: groupNameById.get(menuItem.groupId?.toString() ?? "") ?? "",
+            groupName:
+                groupNameById.get(menuItem.groupId?.toString() ?? "") ?? "",
             name: menuItem.name,
             code: menuItem.code,
             description: menuItem.description ?? "",
@@ -164,7 +165,8 @@ export async function exportRestaurantMenu(
             productionArea: menuItem.productionArea,
             price: menuItem.price,
             calories: menuItem.calories ?? 0,
-            recipeCode: recipeCodeById.get(menuItem.recipeId?.toString() ?? "") ?? null,
+            recipeCode:
+                recipeCodeById.get(menuItem.recipeId?.toString() ?? "") ?? null,
             isModifiable: menuItem.isModifiable ?? false,
             includedIngredientCodes: menuItem.includedIngredientCodes ?? [],
             addOnIngredientCodes: menuItem.addOnIngredientCodes ?? [],
@@ -195,7 +197,9 @@ export async function importRestaurantMenu(input: ImportMenuTransferInput) {
     let groupsUpdated = 0;
 
     for (const group of parsedInput.data.groups) {
-        const icon = menuGroupIcons.includes(group.icon as (typeof menuGroupIcons)[number])
+        const icon = menuGroupIcons.includes(
+            group.icon as (typeof menuGroupIcons)[number],
+        )
             ? group.icon
             : menuGroupIcons[0];
         const existingGroup = await MenuGroupModel.findOneAndUpdate(
