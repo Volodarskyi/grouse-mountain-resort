@@ -1,0 +1,52 @@
+.ui-photo-upload {
+  width: 100%;
+  max-width: 320px;
+
+  &__placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+    aspect-ratio: 1;
+    padding: 24px;
+    border: 2px dashed var(--color_neutral-300);
+    border-radius: var(--border-radius_8);
+    background: #fafafa;
+    color: var(--color_primary-300);
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: var(--button-line-height);
+    text-align: center;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+    transition:
+      border-color 0.2s ease,
+      background-color 0.2s ease;
+
+    &:hover:not(:disabled) {
+      border-color: var(--color_primary-300);
+      background: rgba(214, 36, 87, 0.04);
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--color_primary-300);
+      outline-offset: 4px;
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+  }
+
+  &__icon {
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    background: currentColor;
+    mask: url("/assets/icons/icon-add-image.svg") center / contain no-repeat;
+  }
+}

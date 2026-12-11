@@ -1,3 +1,19 @@
+.recipe-form__save {
+  gap: 8px;
+}
+
+.recipe-form .ui-button:has(.ui-plus-icon) {
+  gap: 8px;
+}
+
+.recipe-form__save-icon {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  background: currentColor;
+  mask: url("/assets/icons/icon-save.svg") center / contain no-repeat;
+}
+
 .recipe-photo-upload {
   display: grid;
   gap: 12px;
@@ -363,7 +379,7 @@
   li {
     display: flex;
     justify-content: space-between;
-    align-items: baseline;
+    align-items: center;
     gap: 12px;
     padding: 0;
     min-height: 29px;
@@ -381,6 +397,17 @@
     min-width: 0;
     overflow-wrap: anywhere;
   }
+}
+.recipe-page__ingredient-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.recipe-page__ingredient-icon {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  object-fit: contain;
 }
 .recipe-page__steps {
   list-style: none;

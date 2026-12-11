@@ -4,8 +4,9 @@ import Image from "next/image";
 
 import { Alert } from "antd";
 import { upload as uploadBlob } from "@vercel/blob/client";
-import { useRef, useState, type ChangeEvent } from "react";
+import { useRef, useState } from "react";
 import { UiButton } from "@/components/Ui/UiButton/UiButton";
+import { UiPhotoUpload } from "@/components/Ui/UiPhotoUpload/UiPhotoUpload";
 import { recipeTexts as t } from "@/features/recipes/lib/recipeTexts";
 import {
     getRecipeImageExtension,
@@ -38,10 +39,8 @@ export function RecipePhotoUpload({
     const inputRef = useRef<HTMLInputElement>(null);
     const [uploading, setUploading] = useState(false);
     const [error, setError] = useState("");
-    async function upload(event: ChangeEvent<HTMLInputElement>) {
-        const file = event.target.files?.[0];
-        event.target.value = "";
-        if (!file || uploading || disabled) return;
+    async function upload(file: File) {
+        if (uploading || disabled) return;
         setError("");
         const extension = getRecipeImageExtension(file.type);
         if (!extension || !file.size || file.size > maxRecipeImageBytes) {
@@ -97,44 +96,58 @@ export function RecipePhotoUpload({
                     alt={t.photoPreview}
                 />
             )}
-            <input
-                ref={inputRef}
-                id={id}
-                className="recipe-photo-upload__input"
-                type="file"
-                hidden
-                style={{ display: "none" }}
-                accept="image/jpeg,image/png,image/webp"
-                disabled={disabled || uploading}
-                aria-label={t.uploadPhoto}
-                onChange={upload}
-            />
-            <div className="recipe-photo-upload__actions">
-                <UiButton
-                    variant="secondary"
+            {!value && (
+                <UiPhotoUpload
+                    id={id}
+                    label={t.uploadPhoto}
+                    loadingLabel={t.uploadingPhoto}
+                    disabled={disabled}
+                    loading={uploading}
+                    onFileSelect={upload}
+                />
+            )}
+            {value && (
+                <input
+                    ref={inputRef}
+                    id={id}
+                    className="recipe-photo-upload__input"
+                    type="file"
+                    hidden
+                    style={{ display: "none" }}
+                    accept="image/jpeg,image/png,image/webp"
                     disabled={disabled || uploading}
-                    onClick={() => inputRef.current?.click()}
-                >
-                    {uploading
-                        ? t.uploadingPhoto
-                        : value
-                          ? t.replacePhoto
-                          : t.uploadPhoto}
-                </UiButton>
-                {value && (
+                    aria-label={t.uploadPhoto}
+                    onChange={(event) => {
+                        const file = event.currentTarget.files?.[0];
+                        event.currentTarget.value = "";
+                        if (file) void upload(file);
+                    }}
+                />
+            )}
+            {value && (
+                <div className="recipe-photo-upload__actions">
                     <UiButton
                         variant="secondary"
-                        size="s"
                         disabled={disabled || uploading}
-                        onClick={() => {
-                            onChange?.("");
-                            setError("");
-                        }}
+                        onClick={() => inputRef.current?.click()}
                     >
-                        {t.removePhoto}
+                        {uploading ? t.uploadingPhoto : t.replacePhoto}
                     </UiButton>
-                )}
-            </div>
+                    {value && (
+                        <UiButton
+                            variant="secondary"
+                            size="s"
+                            disabled={disabled || uploading}
+                            onClick={() => {
+                                onChange?.("");
+                                setError("");
+                            }}
+                        >
+                            {t.removePhoto}
+                        </UiButton>
+                    )}
+                </div>
+            )}
             <p className="recipe-photo-upload__hint">{t.photoRequirements}</p>
             {error && (
                 <Alert type="error" title={error} role="alert" showIcon />

@@ -1,0 +1,9 @@
+.ui-plus-icon {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  flex-shrink: 0;
+  vertical-align: middle;
+  background: currentColor;
+  mask: url("/assets/icons/icon-plus.svg") center / contain no-repeat;
+}

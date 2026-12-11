@@ -586,6 +586,23 @@ of these catalog additions.
 
 ## Views
 
+UI icons under `public/assets/icons` use lowercase kebab-case filenames with
+the `icon-` prefix, including imported SVGs and the `icon-grouse-logo.svg` logo.
+Horecan illustrations retain the `icon-horecan-` prefix. PWA icons retain their
+size-based `horecan-pwa-{size}.png` filenames. References use root-relative URLs.
+
+The `/org` organization picker delegates to `src/views/OrganizationsPage`.
+Organizations appear as responsive rectangular link tiles with their name;
+Grouse Mountain uses the supplied Grouse SVG logo under `public/assets/icons`.
+Each tile opens `/org/{organizationSlug}`.
+
+Shared `UiPhotoUpload` lives under `src/components/Ui/UiPhotoUpload`. It renders
+a responsive square file picker with a dashed border, neutral background and
+the existing `/assets/icons/icon-add-image.svg` icon. Consumers supply localized
+labels and receive the selected File; validation and upload storage stay in
+the feature. Recipe photo fields use it for their empty state and reuse the
+existing English/French recipe labels, loading state and upload handlers.
+
 Business page containers live in `src/views`.
 
 Do not put business page containers in `src/pages`; Next.js treats `src/pages` as Pages Router.

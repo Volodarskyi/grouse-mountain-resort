@@ -20,7 +20,7 @@ const orderModules = [
     {
         title: "Prepare Order",
         description: "Front Desk, Kitchen, Bar, and Expo production board.",
-        icon: "/assets/icons/horecan/icon-horecan-meal.png",
+        icon: "/assets/icons/horecan/icon-horecan-prepare-order.png",
         status: "",
         href: "prepare",
         disabled: false,
@@ -28,7 +28,7 @@ const orderModules = [
     {
         title: "Public",
         description: "Guest phone ordering will be added later.",
-        icon: "/assets/icons/horecan/icon-horecan-app.png",
+        icon: "/assets/icons/horecan/icon-horecan-public.png",
         status: "Coming soon",
         href: "",
         disabled: true,
