@@ -4,6 +4,7 @@ import { Alert, Form, Input, InputNumber, Select } from "antd";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { UiButton } from "@/components/Ui/UiButton/UiButton";
+import { UiPlusIcon } from "@/components/Ui/UiPlusIcon/UiPlusIcon";
 import {
     recipeInputSchema,
     type RecipeInput,
@@ -276,7 +277,7 @@ export function RecipeCreatePage({
                                         })
                                     }
                                 >
-                                    + {t.addIngredient}
+                                    <UiPlusIcon /> {t.addIngredient}
                                 </UiButton>
                             </>
                         )}
@@ -355,7 +356,7 @@ export function RecipeCreatePage({
                                         add({ description: "", imageUrl: "" })
                                     }
                                 >
-                                    + {t.addStep}
+                                    <UiPlusIcon /> {t.addStep}
                                 </UiButton>
                             </>
                         )}
@@ -364,7 +365,13 @@ export function RecipeCreatePage({
                 {error && (
                     <Alert type="error" title={error} showIcon role="alert" />
                 )}
-                <UiButton type="submit" disabled={busy} aria-busy={busy}>
+                <UiButton
+                    className="recipe-form__save"
+                    type="submit"
+                    disabled={busy}
+                    aria-busy={busy}
+                >
+                    <span className="recipe-form__save-icon" aria-hidden="true" />
                     {saving ? t.saving : t.save}
                 </UiButton>
             </Form>

@@ -36,6 +36,17 @@ describe("ingredient catalog", () => {
         }
     });
 
+    it("includes mozzarella cheese with its own photo and preserves mozzarella", () => {
+        expect(getIngredientsByCodes(["ING_MOZZARELLA_CHEESE"])[0]).toEqual({
+            code: "ING_MOZZARELLA_CHEESE",
+            name: "Mozzarella Cheese",
+            imgUrl: "/assets/ingredients/MozzarellaCheese.png",
+        });
+        expect(getIngredientsByCodes(["ING_MOZZARELLA"])[0].imgUrl).toBe(
+            "/assets/ingredients/Mozzarella.png",
+        );
+    });
+
     it("includes the 27 requested Lupins ingredients", () => {
         const names = ingredients.map((item) => item.name);
         for (const name of [

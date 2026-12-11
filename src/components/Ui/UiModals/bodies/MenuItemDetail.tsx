@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { UiPlusIcon } from "@/components/Ui/UiPlusIcon/UiPlusIcon";
 import { useEffect, useMemo, useState } from "react";
 
 import type { MenuItemDetailModalProps } from "@/store/reducers/modalStore";
@@ -200,7 +201,7 @@ export default function MenuItemDetail({
                                                             )
                                                         }
                                                     >
-                                                        +
+                                                        <UiPlusIcon />
                                                     </button>
                                                 </div>
                                             </div>
@@ -287,7 +288,7 @@ export default function MenuItemDetail({
                                                             )
                                                         }
                                                     >
-                                                        +
+                                                        <UiPlusIcon />
                                                     </button>
                                                 </div>
                                             </div>
@@ -321,7 +322,7 @@ export default function MenuItemDetail({
                         setQuantity((currentQuantity) => currentQuantity + 1)
                     }
                 >
-                    <span>+</span>
+                    <UiPlusIcon />
                 </button>
             </div>
         </div>

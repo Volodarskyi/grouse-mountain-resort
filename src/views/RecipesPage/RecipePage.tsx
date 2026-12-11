@@ -107,21 +107,38 @@ export function RecipePage({
                         <h2>{t.ingredients}</h2>
                         {recipe.ingredients.length ? (
                             <ul className="recipe-page__ingredients">
-                                {recipe.ingredients.map((item, index) => (
-                                    <li key={`${item.ingredientCode}-${index}`}>
-                                        <span>
-                                            {ingredients.find(
-                                                (ingredient) =>
-                                                    ingredient.code ===
-                                                    item.ingredientCode,
-                                            )?.name ??
-                                                `${t.unknownIngredient} (${item.ingredientCode})`}
-                                        </span>
-                                        <strong>
-                                            {item.quantity} {item.unit}
-                                        </strong>
-                                    </li>
-                                ))}
+                                {recipe.ingredients.map((item, index) => {
+                                    const ingredient = ingredients.find(
+                                        (ingredient) =>
+                                            ingredient.code ===
+                                            item.ingredientCode,
+                                    );
+                                    return (
+                                        <li
+                                            key={`${item.ingredientCode}-${index}`}
+                                        >
+                                            <span className="recipe-page__ingredient-label">
+                                                <Image
+                                                    className="recipe-page__ingredient-icon"
+                                                    src={
+                                                        ingredient?.imgUrl ??
+                                                        "/assets/ingredients/IngredientPlaceholder.svg"
+                                                    }
+                                                    alt=""
+                                                    width={24}
+                                                    height={24}
+                                                />
+                                                <span>
+                                                    {ingredient?.name ??
+                                                        `${t.unknownIngredient} (${item.ingredientCode})`}
+                                                </span>
+                                            </span>
+                                            <strong>
+                                                {item.quantity} {item.unit}
+                                            </strong>
+                                        </li>
+                                    );
+                                })}
                             </ul>
                         ) : (
                             <p>{t.noIngredients}</p>

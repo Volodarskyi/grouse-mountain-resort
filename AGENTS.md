@@ -46,6 +46,7 @@ This version has breaking changes - APIs, conventions, and file structure may al
 - `public` contains favicons, default Next SVG template assets, Grouse Mountain logo PNGs, icon images, and ingredient PNG assets.
 
 ## Repository Conventions
+- Commit titles follow the existing Git history: `[TYPE]:description.` (for example, `[FEAT]:add photo upload component.`). Use uppercase types, an English description, no space after the colon, and a final period. Check recent commit titles before suggesting a title; do not use `feat(scope): ...`.
 - Use the `@/*` TypeScript path alias for imports from `src`.
 - Keep routes in `src/app`; add localized pages under `src/app/[lang]` when locale-aware routing is restored.
 - Supported locales are defined in `src/i18n/config.ts`; currently `en` and `fr`, with `en` as `defaultLocale`.
@@ -55,6 +56,7 @@ This version has breaking changes - APIs, conventions, and file structure may al
 - Keep shared API clients under `src/api` and shared types under `src/types`.
 - Prefer the existing global CSS/SCSS patterns before introducing another styling approach. The active Header styling is `Header.Styles.scss`; `Header.module.css` is legacy/unused unless a component imports it.
 - Static assets in `public` must be referenced with root-relative URLs, for example `/assets/logo/GMR_logo_white.png` or `/assets/ingredients/BeefPatty.png`.
+- UI icon filenames use `icon-<name>` in lowercase kebab-case (for example, `icon-add-image.svg` and `icon-save.svg`). Do not keep download prefixes, hashes, or spaces in icon filenames. Update all source and documentation references when renaming an icon. PWA icons keep their existing size-based names.
 - Use the shared `UiModalRoot` / `modalStore` flow for confirmations and app dialogs. Do not use `window.confirm`, `window.alert`, or direct Ant Design `Modal` calls for new app UI unless the shared modal cannot support the case.
 - When a modal footer has only one button, center that button horizontally. Apply this through the shared modal footer styles.
 - For all buttons in every language, labels with two or three words capitalize the first letter of each word (for example, `Add Recipe`, `Back To Recipes`). Other labels use sentence case (for example, `Save`, `Reset search and filters`). Remaining letters are lowercase. The shared `UiButton` enforces this for plain and nested text; native button labels must follow the same rule. Do not force all-uppercase text through CSS or an uppercase option.
