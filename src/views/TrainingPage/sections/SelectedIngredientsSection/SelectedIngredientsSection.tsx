@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { UiPlusIcon } from "@/components/Ui/UiPlusIcon/UiPlusIcon";
 
 import { Ingredient } from "@/features/training/model/trainingData";
 
@@ -82,7 +83,7 @@ export const SelectedIngredientsSection = ({
                     {selectedIngredients.length === 0 ? (
                         <div className="training-selected-section__placeholder">
                             <div className="training-selected-section__placeholder-icon">
-                                +
+                                <UiPlusIcon />
                             </div>
 
                             <div className="training-selected-section__placeholder-content">

@@ -276,6 +276,11 @@ export const ingredients: Ingredient[] = [
         imgUrl: "/assets/ingredients/Mozzarella.png",
     },
     {
+        code: "ING_MOZZARELLA_CHEESE",
+        name: "Mozzarella Cheese",
+        imgUrl: "/assets/ingredients/MozzarellaCheese.png",
+    },
+    {
         code: "ING_MUSTARD",
         name: "Mustard",
         imgUrl: "/assets/ingredients/Mustard.png",
