@@ -6,6 +6,22 @@ This document describes the current architecture of the Horecan AI application.
 
 The app is a Next.js `16.2.6` project using the App Router, React `19.2.4`, TypeScript, React Query, MobX, Axios, Ant Design, global CSS, and SCSS.
 
+Safe areas are configured centrally in the root layout with Next.js `viewport`
+(`viewportFit: "cover"`, device width and initial scale 1) and iOS standalone
+`appleWebApp.statusBarStyle: "black-translucent"` for white status text.
+`globals.css` exposes all four `env(safe-area-inset-*, 0px)` values as CSS
+variables and paints a noninteractive primary-color strip behind the status
+bar, including during scrolling. `src/styles/safeArea.scss` owns reusable
+header/footer sizing and padding: fixed heights grow by the relevant inset,
+preserving their original content height and background. Shared Header, order
+entry, kitchen, recipe footers, training actions and shared drawers use these
+rules. The headerless organization picker reserves its own top inset. Training's
+sticky heading sits below the top inset. Fixed-footer content reservations grow
+by the same bottom inset; do not add safe-area padding to body or route layouts,
+which would duplicate the spacing and break viewport-height order-entry grids.
+Bottom cart actions own their bottom inset, while navigation drawers reserve it
+in the body. Side insets protect header and footer controls in landscape.
+
 Button labels with two or three words capitalize each word in every language;
 other labels use sentence case. `UiButton` applies `formatButtonLabel` to plain and nested text while
 preserving markup, icons and numeric badges. Shared modal action buttons use

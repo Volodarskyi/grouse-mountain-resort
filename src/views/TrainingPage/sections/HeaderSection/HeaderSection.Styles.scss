@@ -1,6 +1,6 @@
 .training-header-section {
   position: sticky;
-  top: 0;
+  top: var(--safe-area-top);
   z-index: 20;
 
   margin-bottom: 8px;

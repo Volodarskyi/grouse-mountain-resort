@@ -1,3 +1,5 @@
+@use "../../styles/safeArea";
+
 .recipe-form__save {
   gap: 8px;
 }
@@ -84,7 +86,7 @@
   }
 }
 .recipes-page--with-footer {
-  padding-bottom: 144px;
+  padding-bottom: calc(144px + var(--safe-area-bottom));
 }
 .recipes-page__footer {
   position: fixed;
@@ -92,8 +94,7 @@
   bottom: 0;
   left: 0;
   width: 100%;
-  height: 96px;
-  padding: 0 28px;
+  @include safeArea.footer(96px, 28px);
   display: flex;
   align-items: center;
   background: var(--color-primary);
@@ -107,15 +108,15 @@
 }
 @media (max-width: 640px) {
   .recipes-page--with-footer {
-    padding-bottom: 120px;
+    padding-bottom: calc(120px + var(--safe-area-bottom));
   }
   .recipes-page__footer {
-    height: 72px;
+    height: calc(72px + var(--safe-area-bottom));
   }
 }
 @media (min-width: 768px) {
   .recipes-page__footer {
-    padding: 0 36px;
+    @include safeArea.bottom-padding(0px, 36px);
   }
   .recipes-page__add-button {
     display: flex;
@@ -319,7 +320,7 @@
 }
 .recipe-page__actions {
   width: 100%;
-  padding: 10px 16px;
+  @include safeArea.bottom-padding(10px, 16px);
   background: var(--color-primary);
 }
 .recipe-page__actions-content {

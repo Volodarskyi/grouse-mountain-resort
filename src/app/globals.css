@@ -1,6 +1,11 @@
 @import "../styles/tokens.css";
 
 :root {
+  --safe-area-top: env(safe-area-inset-top, 0px);
+  --safe-area-right: env(safe-area-inset-right, 0px);
+  --safe-area-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-area-left: env(safe-area-inset-left, 0px);
+
   --color-primary: var(--color_primary-500);
   --color-secondary: var(--color_secondary-500);
   --color-accent: #f2b90c;
@@ -39,4 +44,18 @@ body {
   background: var(--color-background);
   color: var(--color-text-primary);
   font-family: var(--font-primary), sans-serif;
+}
+
+/* Keep white standalone status text readable, including while pages scroll.
+   This paints the inset only; headers own the corresponding content spacing. */
+body::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--safe-area-top);
+  background: var(--color-primary);
+  pointer-events: none;
+  z-index: 1000;
 }
