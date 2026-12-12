@@ -1,4 +1,5 @@
 @use "../../../styles/moduleHeader" as moduleHeader;
+@use "../../../styles/safeArea";
 
 .header {
   &__module {
@@ -21,8 +22,7 @@
   &__back-button {
     @include moduleHeader.back-button;
   }
-  height: 96px;
-  padding: 0 48px;
+  @include safeArea.header(96px, 48px);
 
   display: flex;
   align-items: center;
@@ -118,8 +118,7 @@
 
 @media (max-width: 768px) {
   .header {
-    height: 72px;
-    padding: 0 20px;
+    @include safeArea.header(72px, 20px);
 
     &__logo-image {
       height: 46px;
@@ -128,8 +127,7 @@
 }
 
 .header--module {
-  height: 96px;
-  padding: 0 48px;
+  @include safeArea.header(96px, 48px);
   gap: 16px;
   border-bottom: 0;
   box-shadow: 0 6px 8px rgba(0, 0, 0, 0.32);
@@ -137,8 +135,7 @@
     flex-shrink: 0;
   }
   @media (max-width: 640px) {
-    height: 72px;
-    padding: 0 20px;
+    @include safeArea.header(72px, 20px);
     gap: 10px;
     .header__module {
       gap: 10px;

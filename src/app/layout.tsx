@@ -30,6 +30,7 @@ export const metadata: Metadata = {
     appleWebApp: {
         capable: true,
         title: "Horecan AI",
+        // White status text over the header background painted into the top inset.
         statusBarStyle: "black-translucent",
     },
     icons: {
@@ -39,6 +40,8 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
+    width: "device-width",
+    initialScale: 1,
     themeColor: "#820024",
     viewportFit: "cover",
 };
