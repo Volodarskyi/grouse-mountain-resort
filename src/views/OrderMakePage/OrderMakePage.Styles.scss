@@ -1,4 +1,5 @@
 @use "../../styles/moduleHeader" as moduleHeader;
+@use "../../styles/safeArea";
 
 .order-make-page {
   height: 100vh;
@@ -27,8 +28,7 @@
 .order-make-page__header {
   position: relative;
   z-index: 2;
-  height: 96px;
-  padding: 0 48px;
+  @include safeArea.header(96px, 48px);
 
   display: flex;
   align-items: center;
@@ -260,8 +260,7 @@
 .order-make-page__footer {
   position: relative;
   z-index: 2;
-  height: 96px;
-  padding: 0 28px;
+  @include safeArea.footer(96px, 28px);
 
   display: flex;
   align-items: center;
@@ -315,8 +314,7 @@
   }
 
   .order-make-page__header {
-    height: 72px;
-    padding: 0 20px;
+    @include safeArea.header(72px, 20px);
     gap: 10px;
   }
 
@@ -384,8 +382,7 @@
   }
 
   .order-make-page__footer {
-    height: 72px;
-    padding: 0 28px;
+    @include safeArea.footer(72px, 28px);
   }
 }
 
@@ -400,8 +397,7 @@
   .order-make-page__header {
     grid-column: 1 / -1;
     grid-row: 1;
-    height: 96px;
-    padding: 0 48px;
+    @include safeArea.header(96px, 48px);
   }
 
   .order-make-page__groups-shell {
@@ -459,8 +455,7 @@
   .order-make-page__footer {
     grid-column: 1 / -1;
     grid-row: 3;
-    height: 96px;
-    padding: 0 36px;
+    @include safeArea.footer(96px, 36px);
   }
 
   .order-make-page__order-button {

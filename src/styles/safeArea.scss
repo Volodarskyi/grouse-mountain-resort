@@ -1,0 +1,23 @@
+// Each viewport edge has one owner. Add insets inside the painted surface,
+// and increase fixed heights so the original content area stays unchanged.
+@mixin top-padding($vertical, $horizontal) {
+  padding: calc(#{$vertical} + var(--safe-area-top))
+    calc(#{$horizontal} + var(--safe-area-right)) #{$vertical}
+    calc(#{$horizontal} + var(--safe-area-left));
+}
+
+@mixin bottom-padding($vertical, $horizontal) {
+  padding: #{$vertical} calc(#{$horizontal} + var(--safe-area-right))
+    calc(#{$vertical} + var(--safe-area-bottom))
+    calc(#{$horizontal} + var(--safe-area-left));
+}
+
+@mixin header($height, $horizontal) {
+  height: calc(#{$height} + var(--safe-area-top));
+  @include top-padding(0px, $horizontal);
+}
+
+@mixin footer($height, $horizontal) {
+  height: calc(#{$height} + var(--safe-area-bottom));
+  @include bottom-padding(0px, $horizontal);
+}

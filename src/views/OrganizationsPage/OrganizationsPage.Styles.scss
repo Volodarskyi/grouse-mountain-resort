@@ -1,7 +1,10 @@
+@use "../../styles/safeArea";
+
 .organizations-page {
   max-width: 1184px;
   margin: 0 auto;
-  padding: 56px 32px;
+  @include safeArea.top-padding(56px, 32px);
+  padding-bottom: calc(56px + var(--safe-area-bottom));
 
   h1 {
     margin: 0 0 32px;
@@ -69,7 +72,8 @@
 
 @media (max-width: 640px) {
   .organizations-page {
-    padding: 32px 20px;
+    @include safeArea.top-padding(32px, 20px);
+    padding-bottom: calc(32px + var(--safe-area-bottom));
 
     h1 {
       font-size: 32px;

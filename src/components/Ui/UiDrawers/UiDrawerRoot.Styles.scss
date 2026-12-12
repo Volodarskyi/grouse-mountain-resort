@@ -1,3 +1,5 @@
+@use "../../../styles/safeArea";
+
 .app-drawer {
   .ant-drawer-content {
     background: var(--color-background);
@@ -22,7 +24,17 @@
 
   .ant-drawer-body {
     padding: 20px;
+    padding-left: calc(20px + var(--safe-area-left));
+    padding-right: calc(20px + var(--safe-area-right));
+    &:not(:has(.app-drawer-cart)) {
+      padding-bottom: calc(20px + var(--safe-area-bottom));
+    }
   }
+}
+
+.app-drawer:not(.app-drawer--bottom) .ant-drawer-header {
+  min-height: calc(72px + var(--safe-area-top));
+  @include safeArea.top-padding(18px, 24px);
 }
 
 .app-drawer--bottom {
@@ -189,8 +201,9 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 14px;
-  margin: 0 -20px -20px;
-  padding: 16px 20px;
+  margin: 0 calc(-20px - var(--safe-area-right)) -20px
+    calc(-20px - var(--safe-area-left));
+  @include safeArea.bottom-padding(16px, 20px);
   background: var(--color-primary);
 }
 

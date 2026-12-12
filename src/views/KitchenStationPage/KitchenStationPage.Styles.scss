@@ -1,7 +1,9 @@
+@use "../../styles/safeArea";
+
 .kitchen-station-page {
   height: 100vh;
   min-height: 700px;
-  padding: 0 20px 20px;
+  padding: 0 20px calc(20px + var(--safe-area-bottom));
 
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
@@ -16,9 +18,9 @@ body:has(.kitchen-station-page) .header {
 }
 
 .kitchen-station-page__header {
-  min-height: 104px;
+  min-height: calc(104px + var(--safe-area-top));
   margin: 0 -20px;
-  padding: 24px 28px;
+  @include safeArea.top-padding(24px, 28px);
 
   display: flex;
   align-items: center;
@@ -408,13 +410,13 @@ body:has(.kitchen-station-page) .header {
 
 @media (min-width: 1180px) {
   .kitchen-station-page {
-    padding: 0 28px 28px;
+    padding: 0 28px calc(28px + var(--safe-area-bottom));
     gap: 38px;
   }
 
   .kitchen-station-page__header {
     margin: 0 -28px;
-    padding: 28px 38px;
+    @include safeArea.top-padding(28px, 38px);
   }
 
   .kitchen-station-page__orders {
