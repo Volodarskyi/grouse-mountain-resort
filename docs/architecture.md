@@ -8,7 +8,8 @@ The app is a Next.js `16.2.6` project using the App Router, React `19.2.4`, Type
 
 Safe areas are configured centrally in the root layout with Next.js `viewport`
 (`viewportFit: "cover"`, device width and initial scale 1) and iOS standalone
-`appleWebApp.statusBarStyle: "black-translucent"` for white status text.
+`appleWebApp.statusBarStyle: "default"`. Recent iOS versions can apply a native
+scroll-edge blur with `black-translucent`, including over header controls.
 `globals.css` exposes all four `env(safe-area-inset-*, 0px)` values as CSS
 variables and paints a noninteractive primary-color strip behind the status
 bar, including during scrolling. `src/styles/safeArea.scss` owns reusable
@@ -21,6 +22,26 @@ by the same bottom inset; do not add safe-area padding to body or route layouts,
 which would duplicate the spacing and break viewport-height order-entry grids.
 Bottom cart actions own their bottom inset, while navigation drawers reserve it
 in the body. Side insets protect header and footer controls in landscape.
+
+The root HTML includes an empty, aria-hidden `.ios-pwa-status-bar-tint` surface.
+Only iOS standalone mode enables it (`-webkit-touch-callout` support plus
+`display-mode: standalone`). It is fixed, full width, and declares the same
+opaque `--color-primary` as Header, without any gradient or filters. WebKit
+samples this colour to extend the burgundy background behind the system status
+bar and select contrasting (white on burgundy) system text/icons. Empty-text
+background clipping prevents the element from painting over app content. Its
+11px minimum satisfies WebKit's greater-than-10px colour-sampling threshold
+when the native status bar reserves its own space and the top safe inset is
+zero; this is not a layout offset. Insets and header/footer sizes are unchanged.
+Android and browser tabs keep the element hidden. This is a WebKit compatibility
+workaround, not a supported API for disabling native blur or forcing icon colour;
+verify on target iPhones in light/dark appearance and after scrolling.
+
+Evidence and WebKit source references:
+[iOS PWA top blur investigation](https://github.com/rexdotsh/ios-pwa-top-blur)
+and [WebKit issue 301994](https://bugs.webkit.org/show_bug.cgi?id=301994#c20).
+When testing a metadata change, remove the old Home Screen icon and reinstall
+from Safari: an existing installation may retain its old status-bar mode.
 
 Button labels with two or three words capitalize each word in every language;
 other labels use sentence case. `UiButton` applies `formatButtonLabel` to plain and nested text while

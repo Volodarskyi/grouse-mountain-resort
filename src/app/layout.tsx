@@ -30,8 +30,9 @@ export const metadata: Metadata = {
     appleWebApp: {
         capable: true,
         title: "Horecan AI",
-        // White status text over the header background painted into the top inset.
-        statusBarStyle: "black-translucent",
+        // iOS samples the opaque top-edge colour for system-icon contrast.
+        // black-translucent triggers a native scroll-edge blur on recent iOS.
+        statusBarStyle: "default",
     },
     icons: {
         icon: "/assets/icons/pwa/horecan-pwa-192.png",
@@ -54,6 +55,7 @@ export default function RootLayout({
     return (
         <html lang="en" className={lato.variable} suppressHydrationWarning>
             <body suppressHydrationWarning>
+                <div className="ios-pwa-status-bar-tint" aria-hidden="true" />
                 <AntdRegistry>
                     <Providers>{children}</Providers>
                 </AntdRegistry>

@@ -59,3 +59,40 @@ body::before {
   pointer-events: none;
   z-index: 1000;
 }
+
+.ios-pwa-status-bar-tint {
+  display: none;
+}
+
+/* iOS WebKit only, installed Home Screen apps only. */
+@supports (-webkit-touch-callout: none) {
+  @media (display-mode: standalone) {
+    html {
+      background-color: var(--color-primary);
+    }
+
+    .ios-pwa-status-bar-tint {
+      display: block;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      /* WebKit's colour-sampling box must exceed 10px even when the system
+         reserves the status bar itself and safe-area-inset-top becomes zero.
+         This is a sampling surface, not a layout spacer or a safe-area offset. */
+      height: max(11px, var(--safe-area-top));
+      background-color: var(--color-primary);
+      background-image: none;
+      opacity: 1;
+      filter: none;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      /* WebKit reads the computed opaque colour. Clipping to empty text keeps
+         the sampling box from painting over header controls or page content. */
+      -webkit-background-clip: text;
+      background-clip: text;
+      pointer-events: none;
+      z-index: 2147483647;
+    }
+  }
+}
