@@ -1,5 +1,7 @@
 "use client";
 
+import { Footer } from "@/components/layout/Footer/Footer";
+
 import Image from "next/image";
 import { Alert } from "antd";
 import { useState } from "react";
@@ -182,38 +184,36 @@ export function RecipePage({
                 )}
             </main>
             {(permissions.canEdit || permissions.canDelete) && (
-                <footer className="recipe-page__actions">
-                    <div className="recipe-page__actions-content">
-                        {permissions.canEdit && (
-                            <UiButton href={editHref} variant="secondary">
-                                {t.editAction}
-                            </UiButton>
-                        )}
-                        {permissions.canDelete && (
-                            <UiButton
-                                disabled={deleting}
-                                onClick={() =>
-                                    modalStore.openModal(
-                                        "CONFIRM_ACTION",
-                                        {
-                                            message: `${t.deleteQuestion} ${recipe.name}?`,
+                <Footer>
+                    {permissions.canEdit && (
+                        <UiButton href={editHref} variant="secondary">
+                            {t.editAction}
+                        </UiButton>
+                    )}
+                    {permissions.canDelete && (
+                        <UiButton
+                            disabled={deleting}
+                            onClick={() =>
+                                modalStore.openModal(
+                                    "CONFIRM_ACTION",
+                                    {
+                                        message: `${t.deleteQuestion} ${recipe.name}?`,
+                                    },
+                                    {
+                                        title: t.delete,
+                                        cancelText: t.cancel,
+                                        confirmText: t.delete,
+                                        onConfirm: () => {
+                                            void deleteRecipe();
                                         },
-                                        {
-                                            title: t.delete,
-                                            cancelText: t.cancel,
-                                            confirmText: t.delete,
-                                            onConfirm: () => {
-                                                void deleteRecipe();
-                                            },
-                                        },
-                                    )
-                                }
-                            >
-                                {deleting ? t.deleting : t.deleteAction}
-                            </UiButton>
-                        )}
-                    </div>
-                </footer>
+                                    },
+                                )
+                            }
+                        >
+                            {deleting ? t.deleting : t.deleteAction}
+                        </UiButton>
+                    )}
+                </Footer>
             )}
         </>
     );

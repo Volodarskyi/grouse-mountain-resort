@@ -13,10 +13,17 @@ scroll-edge blur with `black-translucent`, including over header controls.
 `globals.css` exposes all four `env(safe-area-inset-*, 0px)` values as CSS
 variables and paints a noninteractive primary-color strip behind the status
 bar, including during scrolling. `src/styles/safeArea.scss` owns reusable
-header/footer sizing and padding: fixed heights grow by the relevant inset,
-preserving their original content height and background. Shared Header, order
-entry, kitchen, recipe footers, training actions and shared drawers use these
-rules. The headerless organization picker reserves its own top inset. Training's
+header sizing and edge padding. `src/components/layout/Footer/Footer.tsx`
+owns the shared action footer used by recipe list/detail, order entry, training
+actions and the cart drawer. Its action area is 96px high (72px up to 640px),
+with 48px buttons, and the bottom safe inset is added exactly once. Height,
+min-height and max-height prevent flex/grid stretching or shrinking. The
+`position` prop accepts `flow` (default), `fixed`, or `sticky`; fixed mode
+renders an equal-height spacer so callers do not duplicate reservations.
+Children supply page-specific buttons and handlers. Order entry stays in its
+viewport grid, the recipe list is fixed, recipe detail stays in document flow,
+and training actions stay inside their existing fixed ingredient panel.
+The headerless organization picker reserves its own top inset. Training's
 sticky heading sits below the top inset. Fixed-footer content reservations grow
 by the same bottom inset; do not add safe-area padding to body or route layouts,
 which would duplicate the spacing and break viewport-height order-entry grids.
@@ -33,6 +40,11 @@ background clipping prevents the element from painting over app content. Its
 11px minimum satisfies WebKit's greater-than-10px colour-sampling threshold
 when the native status bar reserves its own space and the top safe inset is
 zero; this is not a layout offset. Insets and header/footer sizes are unchanged.
+The HTML canvas and body keep the neutral page background, and body has a
+viewport minimum height. Do not paint the entire HTML canvas burgundy for the
+status bar: iOS standalone scrolling can expose that canvas behind page content,
+creating a large area that looks like an expanded footer even on pages without
+one. Only the dedicated top surfaces own the status-bar tint.
 Android and browser tabs keep the element hidden. This is a WebKit compatibility
 workaround, not a supported API for disabling native blur or forcing icon colour;
 verify on target iPhones in light/dark appearance and after scrolling.
@@ -262,7 +274,7 @@ and preparation. Step photos and video retain their own aspect ratios.
 
 Edit and Delete actions appear in a compact full-width footer outside the
 constrained recipe content, at the end of the page in normal document flow,
-with the order footer's primary background and short button labels.
+with the shared Footer's primary background, standard height and short button labels.
 It is not fixed or sticky. Actions follow
 their separate permissions. Delete uses the
 shared confirmation modal. The edit
@@ -321,10 +333,10 @@ shared `RECIPE_VIDEO` modal using a validated youtube-nocookie iframe URL.
 Without a valid video URL, the video button is disabled. New UI text is in both
 English and French dictionaries, using the app's existing default locale.
 
-The recipe list places Add Recipe in a fixed bottom footer matching the order-entry
-footer: 96px high (72px up to 640px), primary background, top shadow and a 48px
-button capped at 720px on desktop. The list reserves space below its results so
-the footer does not cover them.
+The recipe list places Add Recipe in the shared fixed Footer matching order entry:
+96px high (72px up to 640px) plus the bottom safe inset, primary background,
+top shadow and a 48px button capped at 720px. Footer reserves its own space
+below the results so it does not cover them.
 
 `RecipesPage.canManage` controls the Add button and its footer, defaulting to visible during
 the current pre-authentication development phase. There is no authenticated

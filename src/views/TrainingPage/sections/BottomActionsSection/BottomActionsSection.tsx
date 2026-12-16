@@ -1,3 +1,4 @@
+import { Footer } from "@/components/layout/Footer/Footer";
 import "./BottomActionsSection.Styles.scss";
 
 type BottomActionsSectionProps = {
@@ -10,7 +11,7 @@ export const BottomActionsSection = ({
     onDone,
 }: BottomActionsSectionProps) => {
     return (
-        <section className="training-bottom-actions-section">
+        <Footer>
             <button
                 type="button"
                 onClick={onNextRecipe}
@@ -26,6 +27,6 @@ export const BottomActionsSection = ({
             >
                 Done
             </button>
-        </section>
+        </Footer>
     );
 };

@@ -1,5 +1,7 @@
 "use client";
 
+import { Footer } from "@/components/layout/Footer/Footer";
+
 import Link from "next/link";
 import Image from "next/image";
 import { message } from "antd";
@@ -777,7 +779,7 @@ export function OrderMakePage({
                     ))}
                 </section>
 
-                <footer className="order-make-page__footer">
+                <Footer className="order-make-page__footer">
                     <UiButton
                         type="button"
                         className="order-make-page__order-button"
@@ -789,7 +791,7 @@ export function OrderMakePage({
                             {cartCount}
                         </span>
                     </UiButton>
-                </footer>
+                </Footer>
             </section>
         </main>
     );
