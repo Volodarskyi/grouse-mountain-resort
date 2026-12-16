@@ -8,7 +8,7 @@ export default function manifest(): MetadataRoute.Manifest {
         start_url: "/org/grouse-mountain",
         scope: "/",
         display: "standalone",
-        orientation: "landscape",
+        orientation: "portrait",
         background_color: "#ffffff",
         theme_color: "#820024",
         icons: [
