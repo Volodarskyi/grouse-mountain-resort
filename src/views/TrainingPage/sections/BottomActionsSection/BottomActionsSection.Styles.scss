@@ -1,17 +1,5 @@
-@use "../../../../styles/safeArea";
-
 .training-bottom-actions-section {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-
-  @include safeArea.bottom-padding(16px, 20px);
-
-  background: var(--color-primary);
-
   &__button {
-    height: 56px;
-
     border: 2px solid white;
     border-radius: var(--radius-full);
 
@@ -38,17 +26,6 @@
       background: var(--color-white);
       color: var(--color-text-secondary);
       border: 2px solid var(--color-text-secondary);
-    }
-  }
-}
-
-@media (max-width: 480px) {
-  .training-bottom-actions-section {
-    @include safeArea.bottom-padding(16px, 16px);
-
-    &__button {
-      height: 54px;
-      font-size: var(--button-font-size);
     }
   }
 }

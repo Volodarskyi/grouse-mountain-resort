@@ -197,19 +197,13 @@
   font-weight: 800;
 }
 
-.app-drawer-cart__footer {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px;
+.app-footer.app-drawer-cart__footer {
+  width: auto;
   margin: 0 calc(-20px - var(--safe-area-right)) -20px
     calc(-20px - var(--safe-area-left));
-  @include safeArea.bottom-padding(16px, 20px);
-  background: var(--color-primary);
 }
 
 .app-drawer-cart__button {
-  height: 52px;
-
   border: 2px solid var(--color_primary-300);
   border-radius: var(--radius-full);
 

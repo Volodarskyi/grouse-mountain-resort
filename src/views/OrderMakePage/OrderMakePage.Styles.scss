@@ -257,25 +257,6 @@
   line-height: 1.25;
 }
 
-.order-make-page__footer {
-  position: relative;
-  z-index: 2;
-  @include safeArea.footer(96px, 28px);
-
-  display: flex;
-  align-items: center;
-
-  background: var(--color-primary);
-  box-shadow: 0 -6px 8px rgba(0, 0, 0, 0.32);
-}
-
-.order-make-page__order-button {
-  width: 100%;
-  min-height: 48px;
-  height: 48px;
-  position: relative;
-}
-
 .order-make-page__order-count {
   position: absolute;
   right: 12px;
@@ -380,10 +361,6 @@
   .order-make-page__menu-item {
     padding: 12px 26px;
   }
-
-  .order-make-page__footer {
-    @include safeArea.footer(72px, 28px);
-  }
 }
 
 @media (min-width: 768px) {
@@ -455,12 +432,5 @@
   .order-make-page__footer {
     grid-column: 1 / -1;
     grid-row: 3;
-    @include safeArea.footer(96px, 36px);
-  }
-
-  .order-make-page__order-button {
-    display: flex;
-    max-width: 720px;
-    margin: 0 auto;
   }
 }
