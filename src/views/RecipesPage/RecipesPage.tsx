@@ -1,5 +1,7 @@
 "use client";
 
+import { Footer } from "@/components/layout/Footer/Footer";
+
 import { Input, Select } from "antd";
 import Link from "next/link";
 import { useRef, useState, type CSSProperties } from "react";
@@ -62,10 +64,7 @@ export function RecipesPage({
 
     return (
         <>
-            <main
-                className={`recipes-page${canManage ? " recipes-page--with-footer" : ""}`}
-                aria-label={t.title}
-            >
+            <main className="recipes-page" aria-label={t.title}>
                 <div className="recipes-page__tools" ref={toolsRef}>
                     <Input
                         size="large"
@@ -191,14 +190,14 @@ export function RecipesPage({
                 )}
             </main>
             {canManage && (
-                <footer className="recipes-page__footer">
+                <Footer position="fixed">
                     <UiButton
                         className="recipes-page__add-button"
                         href={`${baseHref}/create`}
                     >
                         {t.add}
                     </UiButton>
-                </footer>
+                </Footer>
             )}
         </>
     );

@@ -1,3 +1,4 @@
+import { Footer } from "@/components/layout/Footer/Footer";
 import type { OrderCartDrawerProps } from "@/store/reducers/drawerStore";
 
 export default function OrderCartDrawer({
@@ -75,7 +76,7 @@ export default function OrderCartDrawer({
                 <span>${total.toFixed(2)}</span>
             </div>
 
-            <footer className="app-drawer-cart__footer">
+            <Footer className="app-drawer-cart__footer">
                 <button
                     type="button"
                     className="app-drawer-cart__button app-drawer-cart__button--secondary"
@@ -92,7 +93,7 @@ export default function OrderCartDrawer({
                 >
                     Send Order
                 </button>
-            </footer>
+            </Footer>
         </div>
     );
 }
