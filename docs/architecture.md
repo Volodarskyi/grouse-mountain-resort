@@ -497,8 +497,9 @@ imported without `recipeId`.
 The app exposes install metadata through `src/app/manifest.ts` and iPad/iOS
 standalone metadata through `src/app/layout.tsx`. PWA icons live under
 `public/assets/icons/pwa` and use the Grouse Mountain white logo on the primary
-red background. The app is configured for `display: standalone` and landscape
-orientation so iPad users can install it from the browser share menu, with
+red background. The app is configured for `display: standalone` and portrait
+orientation so installed Android PWAs open vertically. iPad users can install
+it from the browser share menu, with
 Safari "Add to Home Screen" as the most reliable path.
 
 No service worker cache strategy is enabled yet. Add one only after defining
