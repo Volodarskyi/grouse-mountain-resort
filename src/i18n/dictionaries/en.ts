@@ -1,4 +1,26 @@
 const en = {
+    devEmail: {
+        title: "Email test",
+        description: "Send a plain-text test email to a configured test recipient.",
+        to: "Recipient email",
+        text: "Message",
+        submit: "Submit",
+        sending: "Sending...",
+        key: "Email test key",
+        requiredKey: "Enter the email test key",
+        invalidEmail: "Enter a valid email address",
+        requiredText: "Enter a message",
+        success: "SMTP accepted the email. Check the recipient inbox and spam folder to confirm delivery.",
+        errors: {
+            disabled: "Email testing is disabled or not configured.",
+            unauthorized: "Access denied. Check the test key and use this application's form.",
+            invalid: "Enter a valid email and a message of up to 10,000 characters.",
+            recipient: "This address is not in the configured test recipient list.",
+            rateLimit: "Wait 30 seconds before sending another email.",
+            configuration: "SMTP settings are incomplete or invalid. Check the server configuration.",
+            sendFailed: "Unable to confirm sending. Check SMTP settings and the inbox before trying again.",
+        },
+    },
     recipes: {
         goBack: "Go Back",
         edit: "Edit Recipe",
