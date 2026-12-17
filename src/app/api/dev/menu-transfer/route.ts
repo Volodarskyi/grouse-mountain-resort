@@ -1,3 +1,8 @@
+import { requireSuperAdmin } from "@/features/auth/lib/session";
+import {
+    invitationFailure,
+    requireInvitationOrigin,
+} from "@/features/auth/lib/invitationHttp";
 import { ZodError } from "zod";
 
 import {
@@ -6,7 +11,7 @@ import {
     importRestaurantMenu,
 } from "@/features/dev/lib/menuTransfer";
 
-export async function GET(request: Request) {
+async function handleGET(request: Request) {
     try {
         const url = new URL(request.url);
         const action = url.searchParams.get("action");
@@ -54,7 +59,7 @@ export async function GET(request: Request) {
     }
 }
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
     try {
         const body = await request.json();
         const result = await importRestaurantMenu(body);
@@ -83,5 +88,24 @@ export async function POST(request: Request) {
             },
             { status: 500 },
         );
+    }
+}
+
+export async function GET(...args: Parameters<typeof handleGET>) {
+    try {
+        await requireSuperAdmin();
+        return await handleGET(...args);
+    } catch (error) {
+        return invitationFailure(error);
+    }
+}
+
+export async function POST(...args: Parameters<typeof handlePOST>) {
+    try {
+        await requireSuperAdmin();
+        requireInvitationOrigin(args[0]);
+        return await handlePOST(...args);
+    } catch (error) {
+        return invitationFailure(error);
     }
 }

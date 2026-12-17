@@ -1,9 +1,10 @@
 import { notFound } from "next/navigation";
+import { getCurrentUser } from "@/features/auth/lib/session";
 import { Alert } from "antd";
 
 import { getMenuItemsForLocation } from "@/features/menu/lib/menuItems";
 import { getMenuItemPhotoOptions } from "@/features/menu/lib/menuItemPhotos";
-import { resolveTenantContext } from "@/features/tenancy/lib/tenancy";
+import { resolveTenantContext } from "@/features/tenancy/lib/tenancyServer";
 import { MenuCreatePage } from "@/views/MenuCreatePage/MenuCreatePage";
 
 type MenuCreateModulePageProps = {
@@ -17,7 +18,8 @@ export default async function MenuCreateModulePage({
     params,
 }: MenuCreateModulePageProps) {
     const { organizationSlug, locationSlug } = await params;
-    const tenant = resolveTenantContext(organizationSlug, locationSlug);
+    if ((await getCurrentUser())?.accessLevel !== "super_admin") notFound();
+    const tenant = await resolveTenantContext(organizationSlug, locationSlug);
 
     if (!tenant) {
         notFound();

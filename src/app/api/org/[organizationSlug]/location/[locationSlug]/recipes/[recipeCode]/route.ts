@@ -1,3 +1,8 @@
+import { requireSuperAdmin } from "@/features/auth/lib/session";
+import {
+    invitationFailure,
+    requireInvitationOrigin,
+} from "@/features/auth/lib/invitationHttp";
 import { z } from "zod";
 import {
     deleteRecipe,
@@ -10,7 +15,7 @@ import type { RecipeRouteParams } from "@/features/recipes/model/recipeTypes";
 
 type Context = { params: Promise<RecipeRouteParams & { recipeCode: string }> };
 
-export async function PATCH(request: Request, { params }: Context) {
+async function handlePATCH(request: Request, { params }: Context) {
     if (!(await getRecipePermissions()).canEdit)
         return Response.json({ error: "Forbidden" }, { status: 403 });
     let input: unknown;
@@ -42,7 +47,7 @@ export async function PATCH(request: Request, { params }: Context) {
     }
 }
 
-export async function DELETE(_request: Request, { params }: Context) {
+async function handleDELETE(_request: Request, { params }: Context) {
     if (!(await getRecipePermissions()).canDelete)
         return Response.json({ error: "Forbidden" }, { status: 403 });
     const { organizationSlug, locationSlug, recipeCode } = await params;
@@ -60,5 +65,25 @@ export async function DELETE(_request: Request, { params }: Context) {
             { error: "Unable to delete recipe" },
             { status: 500 },
         );
+    }
+}
+
+export async function PATCH(...args: Parameters<typeof handlePATCH>) {
+    try {
+        await requireSuperAdmin();
+        requireInvitationOrigin(args[0]);
+        return await handlePATCH(...args);
+    } catch (error) {
+        return invitationFailure(error);
+    }
+}
+
+export async function DELETE(...args: Parameters<typeof handleDELETE>) {
+    try {
+        await requireSuperAdmin();
+        requireInvitationOrigin(args[0]);
+        return await handleDELETE(...args);
+    } catch (error) {
+        return invitationFailure(error);
     }
 }

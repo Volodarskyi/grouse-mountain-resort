@@ -1,3 +1,8 @@
+import { requireLocationAccess } from "@/features/auth/lib/tenantAccess";
+import {
+    invitationFailure,
+    requireInvitationOrigin,
+} from "@/features/auth/lib/invitationHttp";
 import { z } from "zod";
 
 import {
@@ -45,7 +50,7 @@ function getErrorResponse(error: unknown) {
     );
 }
 
-export async function PATCH(request: Request, context: OrderItemRouteContext) {
+async function handlePATCH(request: Request, context: OrderItemRouteContext) {
     try {
         const { itemId, locationSlug, orderId, organizationSlug } =
             await context.params;
@@ -61,5 +66,16 @@ export async function PATCH(request: Request, context: OrderItemRouteContext) {
         return Response.json({ order });
     } catch (error) {
         return getErrorResponse(error);
+    }
+}
+
+export async function PATCH(...args: Parameters<typeof handlePATCH>) {
+    try {
+        const { organizationSlug, locationSlug } = await args[1].params;
+        await requireLocationAccess(organizationSlug, locationSlug);
+        requireInvitationOrigin(args[0]);
+        return await handlePATCH(...args);
+    } catch (error) {
+        return invitationFailure(error);
     }
 }

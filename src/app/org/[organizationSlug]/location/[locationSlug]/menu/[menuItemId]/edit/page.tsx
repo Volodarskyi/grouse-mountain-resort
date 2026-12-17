@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { getCurrentUser } from "@/features/auth/lib/session";
 import { Alert } from "antd";
 
 import {
@@ -6,7 +7,7 @@ import {
     getMenuItemsForLocation,
 } from "@/features/menu/lib/menuItems";
 import { getMenuItemPhotoOptions } from "@/features/menu/lib/menuItemPhotos";
-import { resolveTenantContext } from "@/features/tenancy/lib/tenancy";
+import { resolveTenantContext } from "@/features/tenancy/lib/tenancyServer";
 import { MenuCreatePage } from "@/views/MenuCreatePage/MenuCreatePage";
 
 type MenuEditModulePageProps = {
@@ -21,7 +22,8 @@ export default async function MenuEditModulePage({
     params,
 }: MenuEditModulePageProps) {
     const { organizationSlug, locationSlug, menuItemId } = await params;
-    const tenant = resolveTenantContext(organizationSlug, locationSlug);
+    if ((await getCurrentUser())?.accessLevel !== "super_admin") notFound();
+    const tenant = await resolveTenantContext(organizationSlug, locationSlug);
 
     if (!tenant) {
         notFound();

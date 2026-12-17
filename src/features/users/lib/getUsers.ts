@@ -4,7 +4,7 @@ import { User } from "../model/User";
 export async function getUsers() {
     await connectToMongoDB();
 
-    const users = await User.find()
+    const users = await User.find({ deletedAt: { $exists: false } })
         .select("-password")
         .sort({ createdAt: -1 })
         .lean();

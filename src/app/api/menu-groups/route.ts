@@ -1,8 +1,14 @@
+import { requireSuperAdmin } from "@/features/auth/lib/session";
+import { requireLocationAccessByIds } from "@/features/auth/lib/tenantAccess";
+import {
+    invitationFailure,
+    requireInvitationOrigin,
+} from "@/features/auth/lib/invitationHttp";
 import { z } from "zod";
 
 import { createMenuGroup, getMenuGroups } from "@/features/menu/lib/menuGroups";
 
-export async function GET(request: Request) {
+async function handleGET(request: Request) {
     const url = new URL(request.url);
     const organizationId = url.searchParams.get("organizationId") ?? "";
     const locationId = url.searchParams.get("locationId") ?? "";
@@ -12,7 +18,7 @@ export async function GET(request: Request) {
     return Response.json({ groups });
 }
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
     try {
         const body = await request.json();
         const group = await createMenuGroup(body);
@@ -37,5 +43,28 @@ export async function POST(request: Request) {
             },
             { status: 500 },
         );
+    }
+}
+
+export async function GET(...args: Parameters<typeof handleGET>) {
+    try {
+        const url = new URL(args[0].url);
+        await requireLocationAccessByIds(
+            url.searchParams.get("organizationId") ?? "",
+            url.searchParams.get("locationId") ?? "",
+        );
+        return await handleGET(...args);
+    } catch (error) {
+        return invitationFailure(error);
+    }
+}
+
+export async function POST(...args: Parameters<typeof handlePOST>) {
+    try {
+        await requireSuperAdmin();
+        requireInvitationOrigin(args[0]);
+        return await handlePOST(...args);
+    } catch (error) {
+        return invitationFailure(error);
     }
 }
