@@ -494,6 +494,56 @@ menu items by `code` within that location. Transfer JSON uses portable
 target database `Recipe`; if the recipe does not exist yet, the menu item is
 imported without `recipeId`.
 
+## Email service and development testing
+
+Server SMTP delivery is implemented in `src/lib/email/sendEmail.ts` with
+Nodemailer. `emailConfig.ts` validates server-only settings: `SMTP_HOST`,
+`SMTP_PORT` (465 for implicit TLS, 587 for STARTTLS), `SMTP_USER`,
+`SMTP_PASSWORD`, and `MAIL_FROM_NAME`. For Gmail use a dedicated service
+account with two-step verification and an app password, never the ordinary
+account password. Do not commit credentials or prefix them with `NEXT_PUBLIC_`.
+An app password disclosed in chat or screenshots must be revoked and replaced.
+
+The sender is fixed by server configuration. The shared service accepts a
+recipient, subject and plain text, awaits SMTP acceptance, and returns a message
+ID. It has bounded SMTP timeouts, no connection pooling, no automatic retries,
+and disables Nodemailer's filesystem and URL content access. SMTP acceptance
+does not prove inbox delivery; verify the recipient inbox, spam and bounces.
+
+`/dev` includes `DevEmailPanel`: recipient email, message and Submit, plus an
+email test key field outside development. Labels are in both dictionaries.
+The server reads configuration per request using Next.js `connection()`.
+`POST /api/dev/email` uses the Node.js runtime and sends a fixed test subject.
+It requires all of:
+
+- `EMAIL_TEST_ENABLED=true` (otherwise the panel is hidden and the API is 404).
+- `EMAIL_TEST_RECIPIENTS`: a comma-separated, nonempty list of allowed emails.
+- Outside `next dev`, `EMAIL_TEST_KEY` with at least 32 characters; enter this
+  secret into the form. It is never rendered in HTML or stored by the app in
+  browser storage. Its request header is compared server-side.
+- A same-origin JSON request with one valid recipient and 1–10,000 characters
+  of plain text. Request bodies are capped at 64 KiB.
+
+The test endpoint allows one send attempt per 30 seconds per process. This is
+not a distributed quota across serverless instances. Remote testing also needs
+the secret and recipient allowlist; preferably use deployment access protection.
+Disable this diagnostic tool after testing with `EMAIL_TEST_ENABLED=false`.
+The rest of the existing dev tools are not secured by this email-specific key.
+
+Local setup: add the SMTP settings and email test flag/allowlist to `.env.local`,
+restart `npm run dev`, open `/dev`, send to an allowed address and confirm
+delivery manually. The test subject is `Grouse Mountain Resort — Email test`.
+For Vercel, set server secrets separately in the intended Preview/Production
+environment, set a random test key, and redeploy. Test delivery from the deployed
+function as well as localhost. No credentials are supplied by the client.
+For a larger production rollout, reassess an HTTP transactional-email provider;
+Gmail quotas and SMTP reliability are not delivery guarantees.
+
+Tests mock SMTP (no real messages): config validation, safe transport options,
+recipient normalization, access restrictions, bounded input, cooldown, SMTP
+rejection and sanitized error responses. `vitest.config.ts` resolves `@/` to
+`src/` for route tests. Authentication and invitation tokens are a later phase.
+
 ## PWA
 
 The app exposes install metadata through `src/app/manifest.ts` and iPad/iOS

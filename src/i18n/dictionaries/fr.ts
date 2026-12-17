@@ -1,4 +1,26 @@
 const fr = {
+    devEmail: {
+        title: "Test email",
+        description: "Envoyez un email de test en texte brut à un destinataire de test configuré.",
+        to: "Email du destinataire",
+        text: "Message",
+        submit: "Envoyer",
+        sending: "Envoi...",
+        key: "Clé de test email",
+        requiredKey: "Saisissez la clé de test email",
+        invalidEmail: "Saisissez une adresse email valide",
+        requiredText: "Saisissez un message",
+        success: "Le serveur SMTP a accepté l’email. Vérifiez la boîte de réception et les indésirables pour confirmer la livraison.",
+        errors: {
+            disabled: "Le test email est désactivé ou non configuré.",
+            unauthorized: "Accès refusé. Vérifiez la clé de test et utilisez le formulaire de cette application.",
+            invalid: "Saisissez un email valide et un message de 10 000 caractères maximum.",
+            recipient: "Cette adresse ne figure pas dans la liste des destinataires de test autorisés.",
+            rateLimit: "Patientez 30 secondes avant un nouvel envoi.",
+            configuration: "Les paramètres SMTP sont incomplets ou invalides. Vérifiez la configuration du serveur.",
+            sendFailed: "Impossible de confirmer l’envoi. Vérifiez les paramètres SMTP et la boîte de réception avant de réessayer.",
+        },
+    },
     recipes: {
         goBack: "Retour",
         edit: "Modifier La Recette",
