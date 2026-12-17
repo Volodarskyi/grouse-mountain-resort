@@ -520,6 +520,22 @@
     grid-template-columns: 1fr;
   }
 }
+@media (max-width: 1366px) {
+  .recipe-page__media:not(.recipe-page__media--empty) {
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius_16);
+    background: var(--color-white);
+  }
+  .recipe-page__photo {
+    position: absolute;
+    top: 12.5%;
+    left: 12.5%;
+    width: 75%;
+    height: 75%;
+    border: 0;
+    background: var(--color-white);
+  }
+}
 @media (max-width: 700px) {
   .recipe-page__header {
     flex-direction: column;

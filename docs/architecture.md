@@ -270,7 +270,9 @@ ingredients on the right in equal columns. The ingredient panel uses compact
 rows sized for 12 typical ingredients beside a 448px photo at the 920px content
 width. Long names wrap and additional rows remain visible without clipping.
 Preparation spans both columns below. Smaller screens stack photo, ingredients
-and preparation. Step photos and video retain their own aspect ratios.
+and preparation. At widths up to 1366px (including large tablets in landscape), the recipe detail photo is centered at
+75% of the square frame's width and height on a white background; the frame
+keeps its existing size. Step photos and video retain their own aspect ratios.
 
 Edit and Delete actions appear in a compact full-width footer outside the
 constrained recipe content, at the end of the page in normal document flow,
