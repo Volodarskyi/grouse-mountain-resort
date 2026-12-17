@@ -1,9 +1,14 @@
+import { requireSuperAdmin } from "@/features/auth/lib/session";
+import {
+    invitationFailure,
+    requireInvitationOrigin,
+} from "@/features/auth/lib/invitationHttp";
 import { z } from "zod";
 import { createRecipe } from "@/features/recipes/lib/recipes";
 import { RecipeGroupCreationForbiddenError } from "@/features/recipes/lib/recipeGroups";
 import type { RecipeRouteParams } from "@/features/recipes/model/recipeTypes";
 
-export async function POST(
+async function handlePOST(
     request: Request,
     { params }: { params: Promise<RecipeRouteParams> },
 ) {
@@ -41,5 +46,15 @@ export async function POST(
             { error: "Unable to save recipe" },
             { status: 500 },
         );
+    }
+}
+
+export async function POST(...args: Parameters<typeof handlePOST>) {
+    try {
+        await requireSuperAdmin();
+        requireInvitationOrigin(args[0]);
+        return await handlePOST(...args);
+    } catch (error) {
+        return invitationFailure(error);
     }
 }

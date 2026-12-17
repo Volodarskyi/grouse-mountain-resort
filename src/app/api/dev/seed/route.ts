@@ -1,6 +1,11 @@
+import { requireSuperAdmin } from "@/features/auth/lib/session";
+import {
+    invitationFailure,
+    requireInvitationOrigin,
+} from "@/features/auth/lib/invitationHttp";
 import { seedGrouseMountain } from "@/features/dev/lib/seedGrouseMountain";
 
-export async function POST() {
+async function handlePOST() {
     try {
         const seed = await seedGrouseMountain();
 
@@ -14,5 +19,15 @@ export async function POST() {
             },
             { status: 500 },
         );
+    }
+}
+
+export async function POST(request: Request) {
+    try {
+        await requireSuperAdmin();
+        requireInvitationOrigin(request);
+        return await handlePOST();
+    } catch (error) {
+        return invitationFailure(error);
     }
 }

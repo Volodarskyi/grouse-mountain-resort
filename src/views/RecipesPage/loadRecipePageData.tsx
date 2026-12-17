@@ -1,5 +1,5 @@
 import { Alert } from "antd";
-import { resolveTenantContext } from "@/features/tenancy/lib/tenancy";
+import { resolveTenantContext } from "@/features/tenancy/lib/tenancyServer";
 import type { RecipeRouteParams } from "@/features/recipes/model/recipeTypes";
 import { recipeTexts as t } from "@/features/recipes/lib/recipeTexts";
 import {
@@ -12,7 +12,7 @@ export async function loadRecipePageData({
     organizationSlug,
     locationSlug,
 }: RecipeRouteParams) {
-    const tenant = resolveTenantContext(organizationSlug, locationSlug);
+    const tenant = await resolveTenantContext(organizationSlug, locationSlug);
     if (!tenant) return null;
     try {
         const [recipes, groups] = await Promise.all([

@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 
-import { resolveTenantContext } from "@/features/tenancy/lib/tenancy";
+import { resolveTenantContext } from "@/features/tenancy/lib/tenancyServer";
 import { OrderPreparePage } from "@/views/OrderPreparePage/OrderPreparePage";
 
 type PrepareOrderPageProps = {
@@ -14,7 +14,7 @@ export default async function PrepareOrderPage({
     params,
 }: PrepareOrderPageProps) {
     const { organizationSlug, locationSlug } = await params;
-    const tenant = resolveTenantContext(organizationSlug, locationSlug);
+    const tenant = await resolveTenantContext(organizationSlug, locationSlug);
 
     if (!tenant) {
         notFound();

@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { Alert } from "antd";
 
 import { getMenuItemsForLocation } from "@/features/menu/lib/menuItems";
-import { resolveTenantContext } from "@/features/tenancy/lib/tenancy";
+import { resolveTenantContext } from "@/features/tenancy/lib/tenancyServer";
 import { OrderMakePage } from "@/views/OrderMakePage/OrderMakePage";
 
 type MakeOrderPageProps = {
@@ -14,7 +14,7 @@ type MakeOrderPageProps = {
 
 export default async function MakeOrderPage({ params }: MakeOrderPageProps) {
     const { organizationSlug, locationSlug } = await params;
-    const tenant = resolveTenantContext(organizationSlug, locationSlug);
+    const tenant = await resolveTenantContext(organizationSlug, locationSlug);
 
     if (!tenant) {
         notFound();

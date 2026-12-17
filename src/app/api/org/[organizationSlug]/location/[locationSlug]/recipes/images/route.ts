@@ -1,3 +1,8 @@
+import { requireSuperAdmin } from "@/features/auth/lib/session";
+import {
+    invitationFailure,
+    requireInvitationOrigin,
+} from "@/features/auth/lib/invitationHttp";
 import { handleUpload, type HandleUploadBody } from "@vercel/blob/client";
 import { getRecipeScope } from "@/features/recipes/lib/recipes";
 import {
@@ -30,6 +35,12 @@ export async function POST(
                 { error: "Image is too large" },
                 { status: 413 },
             );
+        try {
+            await requireSuperAdmin();
+            requireInvitationOrigin(request);
+        } catch (error) {
+            return invitationFailure(error);
+        }
         let formData: FormData;
         try {
             formData = await request.formData();
@@ -91,6 +102,8 @@ export async function POST(
             request,
             body,
             onBeforeGenerateToken: async (pathname) => {
+                await requireSuperAdmin();
+                requireInvitationOrigin(request);
                 if (
                     !isRecipeImageUploadPath(
                         pathname,
@@ -99,7 +112,6 @@ export async function POST(
                     )
                 )
                     throw new Error("Invalid image path");
-                // Connect this to the same trusted manager session as recipe creation when auth is introduced.
                 if (!(await getRecipeScope(organizationSlug, locationSlug)))
                     throw new Error("Location not found");
                 return {

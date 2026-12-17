@@ -1,0 +1,27 @@
+.owner-setup {
+  width: min(100%, 560px);
+  margin: 0 auto;
+  padding: calc(32px + var(--safe-area-top)) max(20px, var(--safe-area-right))
+    calc(32px + var(--safe-area-bottom)) max(20px, var(--safe-area-left));
+
+  h1 {
+    margin-bottom: 12px;
+    color: var(--color-primary);
+  }
+  > p {
+    margin-bottom: 24px;
+    line-height: 1.5;
+  }
+  .ant-input,
+  .ant-input-affix-wrapper,
+  .ant-select {
+    min-height: 44px;
+  }
+  .ant-alert {
+    margin-bottom: 20px;
+  }
+  .ui-button {
+    width: 100%;
+    margin-top: 8px;
+  }
+}

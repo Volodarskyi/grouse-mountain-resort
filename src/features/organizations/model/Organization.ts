@@ -17,7 +17,7 @@ const organizationSchema = new Schema(
         },
         defaultLocationSlug: {
             type: String,
-            required: true,
+            default: "",
             trim: true,
         },
         status: {

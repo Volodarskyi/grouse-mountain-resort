@@ -1,3 +1,8 @@
+import { requireSuperAdmin } from "@/features/auth/lib/session";
+import {
+    invitationFailure,
+    requireInvitationOrigin,
+} from "@/features/auth/lib/invitationHttp";
 import {
     emailTestSchema,
     getEmailTestSettings,
@@ -16,7 +21,7 @@ function reply(body: object, status: number) {
     });
 }
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
     const settings = getEmailTestSettings();
     if (!settings.enabled) return reply({ error: "disabled" }, 404);
     if (
@@ -86,5 +91,15 @@ export async function POST(request: Request) {
             { error: configuration ? "configuration" : "sendFailed" },
             configuration ? 503 : 502,
         );
+    }
+}
+
+export async function POST(request: Request) {
+    try {
+        await requireSuperAdmin();
+        requireInvitationOrigin(request);
+        return await handlePOST(request);
+    } catch (error) {
+        return invitationFailure(error);
     }
 }

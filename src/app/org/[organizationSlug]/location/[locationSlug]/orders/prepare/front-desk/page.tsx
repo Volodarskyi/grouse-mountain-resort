@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 
-import { resolveTenantContext } from "@/features/tenancy/lib/tenancy";
+import { resolveTenantContext } from "@/features/tenancy/lib/tenancyServer";
 import { KitchenStationPage } from "@/views/KitchenStationPage/KitchenStationPage";
 
 type FrontDeskStationPageProps = {
@@ -14,7 +14,7 @@ export default async function FrontDeskStationPage({
     params,
 }: FrontDeskStationPageProps) {
     const { organizationSlug, locationSlug } = await params;
-    const tenant = resolveTenantContext(organizationSlug, locationSlug);
+    const tenant = await resolveTenantContext(organizationSlug, locationSlug);
 
     if (!tenant) {
         notFound();

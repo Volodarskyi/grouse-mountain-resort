@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 
-import { resolveTenantContext } from "@/features/tenancy/lib/tenancy";
+import { resolveTenantContext } from "@/features/tenancy/lib/tenancyServer";
 import { HomePage } from "@/views/HomePage/HomePage";
 import { defaultLocale } from "@/i18n/config";
 
@@ -13,7 +13,7 @@ type LocationPageProps = {
 
 export default async function LocationPage({ params }: LocationPageProps) {
     const { organizationSlug, locationSlug } = await params;
-    const tenant = resolveTenantContext(organizationSlug, locationSlug);
+    const tenant = await resolveTenantContext(organizationSlug, locationSlug);
 
     if (!tenant) {
         notFound();

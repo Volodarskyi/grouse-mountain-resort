@@ -53,9 +53,26 @@ const userSchema = new Schema(
         },
         password: {
             type: String,
-            required: true,
+            required: function (this: {
+                bootstrapOwnerKey?: string;
+                status?: string;
+                invitationHash?: string;
+            }) {
+                return (
+                    this.status !== "pending" ||
+                    (!this.invitationHash && this.bootstrapOwnerKey !== "owner")
+                );
+            },
             select: false,
         },
+        // Only the keyed bootstrap service can assign these fields.
+        accessLevel: { type: String, enum: ["super_admin", "employee"] },
+        authVersion: { type: Number, default: 0, select: false },
+        deletedAt: { type: Date, select: false },
+        bootstrapOwnerKey: { type: String, enum: ["owner"], select: false },
+        invitationHash: { type: String, select: false },
+        invitationExpiresAt: { type: Date, select: false },
+        invitationSentAt: { type: Date, select: false },
         role: {
             type: String,
             trim: true,
@@ -86,6 +103,14 @@ const userSchema = new Schema(
     },
     {
         timestamps: true,
+    },
+);
+
+userSchema.index(
+    { bootstrapOwnerKey: 1 },
+    {
+        unique: true,
+        partialFilterExpression: { bootstrapOwnerKey: { $type: "string" } },
     },
 );
 

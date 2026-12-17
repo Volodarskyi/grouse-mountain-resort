@@ -1,3 +1,5 @@
+import { getCurrentUser } from "@/features/auth/lib/session";
+
 export type RecipePermissions = { canEdit: boolean; canDelete: boolean };
 
 export function resolveRecipePermissions(
@@ -10,7 +12,10 @@ export function resolveRecipePermissions(
 }
 
 export async function getRecipePermissions(): Promise<RecipePermissions> {
-    // Temporary pre-authentication access, explicitly enabled for the current phase.
-    // Replace these capabilities with verified token permissions when authentication is implemented.
-    return resolveRecipePermissions(["recipes:edit", "recipes:delete"]);
+    const user = await getCurrentUser();
+    return resolveRecipePermissions(
+        user?.accessLevel === "super_admin"
+            ? ["recipes:edit", "recipes:delete"]
+            : null,
+    );
 }

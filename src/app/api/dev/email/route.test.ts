@@ -4,6 +4,7 @@ import { sendEmail } from "@/lib/email/sendEmail";
 import { EmailConfigurationError } from "@/lib/email/emailConfig";
 
 vi.mock("@/lib/email/sendEmail", () => ({ sendEmail: vi.fn() }));
+vi.mock("@/features/auth/lib/session", () => ({ requireSuperAdmin: vi.fn() }));
 beforeEach(() => {
     vi.stubEnv("NODE_ENV", "production");
     vi.stubEnv("EMAIL_TEST_ENABLED", "true");
@@ -39,6 +40,7 @@ function request(
 
 describe("POST /api/dev/email", () => {
     it("accepts the browser host when Next normalizes the internal URL", async () => {
+        vi.stubEnv("NODE_ENV", "development");
         const response = await POST(
             request(
                 { to: "invalid", text: "" },

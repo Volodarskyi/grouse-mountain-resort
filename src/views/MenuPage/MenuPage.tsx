@@ -24,6 +24,7 @@ type MenuPageGroup = {
 };
 
 type MenuPageProps = {
+    canManage: boolean;
     addHref: string;
     baseHref: string;
     locationName: string;
@@ -33,6 +34,7 @@ type MenuPageProps = {
 };
 
 export function MenuPage({
+    canManage,
     addHref,
     baseHref,
     locationName,
@@ -211,7 +213,14 @@ export function MenuPage({
                             </div>
 
                             <Table
-                                columns={columns}
+                                columns={
+                                    canManage
+                                        ? columns
+                                        : columns.filter(
+                                              (column) =>
+                                                  column.key !== "actions",
+                                          )
+                                }
                                 dataSource={group.items}
                                 rowKey="id"
                                 pagination={false}
@@ -226,9 +235,11 @@ export function MenuPage({
                 </div>
             )}
 
-            <UiButton href={addHref} className="menu-page__add-button">
-                Add
-            </UiButton>
+            {canManage && (
+                <UiButton href={addHref} className="menu-page__add-button">
+                    Add
+                </UiButton>
+            )}
         </main>
     );
 }

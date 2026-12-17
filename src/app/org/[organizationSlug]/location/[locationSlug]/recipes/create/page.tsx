@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { loadRecipePageData } from "@/views/RecipesPage/loadRecipePageData";
 import type { RecipeRouteParams } from "@/features/recipes/model/recipeTypes";
 import { RecipeCreatePage } from "@/views/RecipesPage/RecipeCreatePage";
+import { getRecipePermissions } from "@/features/recipes/lib/recipePermissions";
 
 export default async function CreateRecipeRoute({
     params,
@@ -9,6 +10,7 @@ export default async function CreateRecipeRoute({
     params: Promise<RecipeRouteParams>;
 }) {
     const route = await params;
+    if (!(await getRecipePermissions()).canEdit) notFound();
     const data = await loadRecipePageData(route);
     if (!data) notFound();
     if ("error" in data) return data.error;
