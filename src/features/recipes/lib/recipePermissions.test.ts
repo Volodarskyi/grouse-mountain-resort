@@ -1,14 +1,30 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { getCurrentUser } from "@/features/auth/lib/session";
+vi.mock("@/features/auth/lib/session", () => ({ getCurrentUser: vi.fn() }));
 import {
     getRecipePermissions,
     resolveRecipePermissions,
 } from "./recipePermissions";
 
 describe("recipe management permissions", () => {
-    it("temporarily enables recipe management before token authentication", async () => {
+    it("enables recipe management only for a verified super admin", async () => {
+        vi.mocked(getCurrentUser).mockResolvedValue({
+            id: "owner",
+            email: "owner@example.com",
+            firstName: "Alex",
+            secondName: "Taylor",
+            accessLevel: "super_admin",
+            organizationId: "",
+            locations: [],
+        });
         expect(await getRecipePermissions()).toEqual({
             canEdit: true,
             canDelete: true,
+        });
+        vi.mocked(getCurrentUser).mockResolvedValue(null);
+        expect(await getRecipePermissions()).toEqual({
+            canEdit: false,
+            canDelete: false,
         });
     });
     it("denies capabilities when the permission resolver receives no session", () => {

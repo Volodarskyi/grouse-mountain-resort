@@ -4,7 +4,7 @@ import { Header } from "@/components/layout/Header/Header";
 import {
     getLocationsByOrganization,
     getOrganizationBySlug,
-} from "@/features/tenancy/lib/tenancy";
+} from "@/features/tenancy/lib/tenancyServer";
 import { defaultLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/getDictionary";
 import { OrganizationLocationsPage } from "@/views/OrganizationLocationsPage/OrganizationLocationsPage";
@@ -19,13 +19,13 @@ export default async function OrganizationPage({
     params,
 }: OrganizationPageProps) {
     const { organizationSlug } = await params;
-    const organization = getOrganizationBySlug(organizationSlug);
+    const organization = await getOrganizationBySlug(organizationSlug);
 
     if (!organization) {
         notFound();
     }
 
-    const locations = getLocationsByOrganization(organization.id);
+    const locations = await getLocationsByOrganization(organization.id);
     const dictionary = getDictionary(defaultLocale);
 
     return (

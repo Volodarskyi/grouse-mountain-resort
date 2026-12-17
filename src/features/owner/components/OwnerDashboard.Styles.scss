@@ -1,0 +1,77 @@
+@use "../../../styles/moduleHeader" as moduleHeader;
+.owner-dashboard {
+  padding-bottom: calc(32px + var(--safe-area-bottom));
+  &__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    background: var(--color-primary);
+    color: white;
+    padding: calc(20px + var(--safe-area-top)) max(24px, var(--safe-area-right))
+      20px max(24px, var(--safe-area-left));
+    h1 {
+      @include moduleHeader.title;
+    }
+    p {
+      @include moduleHeader.subtitle;
+      white-space: normal;
+    }
+    .ui-button {
+      border: 1px solid rgba(255, 255, 255, 0.6);
+    }
+  }
+  &__content {
+    max-width: 1500px;
+    margin: auto;
+    padding: 24px max(20px, var(--safe-area-right)) 0
+      max(20px, var(--safe-area-left));
+    display: grid;
+    gap: 32px;
+  }
+  section {
+    min-width: 0;
+  }
+  &__section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  &__editor {
+    background: white;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+    h3,
+    > p {
+      margin-bottom: 16px;
+    }
+  }
+  &__fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 20px;
+  }
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  @media (max-width: 640px) {
+    &__header {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+    &__fields {
+      grid-template-columns: 1fr;
+    }
+    &__content {
+      padding-inline: max(12px, var(--safe-area-left))
+        max(12px, var(--safe-area-right));
+    }
+  }
+}

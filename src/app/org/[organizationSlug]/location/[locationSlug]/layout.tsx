@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 
 import { Header } from "@/components/layout/Header/Header";
-import { resolveTenantContext } from "@/features/tenancy/lib/tenancy";
+import { resolveTenantContext } from "@/features/tenancy/lib/tenancyServer";
 import { defaultLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/getDictionary";
 
@@ -18,7 +18,7 @@ export default async function LocationLayout({
     params,
 }: LocationLayoutProps) {
     const { organizationSlug, locationSlug } = await params;
-    const tenant = resolveTenantContext(organizationSlug, locationSlug);
+    const tenant = await resolveTenantContext(organizationSlug, locationSlug);
 
     if (!tenant) {
         notFound();

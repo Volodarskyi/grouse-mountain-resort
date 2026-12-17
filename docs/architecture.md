@@ -155,6 +155,8 @@ Active Mongo models:
 - `features/workstations/model/Workstation.ts` stores configurable production stations per location.
 - `features/shifts/model/Shift.ts` stores location business-day shifts.
 - `features/shifts/model/ShiftStationAssignment.ts` stores users assigned to stations for a shift.
+- `features/auth/model/Session.ts` stores hashes of opaque session tokens and their expiry.
+- `features/auth/model/LoginAttempt.ts` stores database-backed sign-in attempt windows.
 
 User documents include `firstName`, `secondName`, `phone`, unique lowercase
 `email`, hashed `password`, optional `role`, optional organization/location/
@@ -284,12 +286,9 @@ route reuses `RecipeCreatePage` with initial values and PATCH submission. Both
 mutation endpoints verify permissions on the server before accessing data.
 Delete is refused with 409 if a MenuItem references the recipe; image files
 are not deleted. Data mutations filter by organization, location and recipe
-code. `recipePermissions.ts` is the server authorization adapter. At the user's
-explicit request it temporarily grants both capabilities before authentication
-is implemented, making the buttons, edit route and mutation endpoints available
-in all environments. When token authentication is introduced, replace the
-temporary grants with `recipes:edit` and/or `recipes:delete` from a verified token
-with the appropriate tenant scope, never from client-provided flags.
+code. `recipePermissions.ts` is the server authorization adapter. It grants
+edit/delete capabilities only to a verified current Super admin session.
+Client-provided flags and the job-title `role` do not grant permissions.
 
 Views live under `src/views/RecipesPage`, persistence under
 `src/features/recipes/lib/recipes.ts`, and shared validation/search/media
@@ -340,11 +339,11 @@ The recipe list places Add Recipe in the shared fixed Footer matching order entr
 top shadow and a 48px button capped at 720px. Footer reserves its own space
 below the results so it does not cover them.
 
-`RecipesPage.canManage` controls the Add button and its footer, defaulting to visible during
-the current pre-authentication development phase. There is no authenticated
-user session or server-side role enforcement yet. Before introducing cook
-accounts, connect this prop, the create route, and the POST endpoint to the
-same trusted manager authorization check.
+`RecipesPage.canManage` controls the Add button and its footer. The route passes
+the verified Super admin capability; create/edit routes and mutation/upload
+endpoints enforce the same permission. Menu creation/edit controls and routes
+also require Super admin access. Employees can read recipes and menu data for
+their assigned location but cannot manage either catalog.
 
 Recipe documents:
 
@@ -528,7 +527,8 @@ The test endpoint allows one send attempt per 30 seconds per process. This is
 not a distributed quota across serverless instances. Remote testing also needs
 the secret and recipient allowlist; preferably use deployment access protection.
 Disable this diagnostic tool after testing with `EMAIL_TEST_ENABLED=false`.
-The rest of the existing dev tools are not secured by this email-specific key.
+All dev pages and endpoints additionally require a verified Super admin session.
+The email-specific key does not authorize other dev tools.
 
 Local setup: add the SMTP settings and email test flag/allowlist to `.env.local`,
 restart `npm run dev`, open `/dev`, send to an allowed address and confirm
@@ -542,7 +542,148 @@ Gmail quotas and SMTP reliability are not delivery guarantees.
 Tests mock SMTP (no real messages): config validation, safe transport options,
 recipient normalization, access restrictions, bounded input, cooldown, SMTP
 rejection and sanitized error responses. `vitest.config.ts` resolves `@/` to
-`src/` for route tests. Authentication and invitation tokens are a later phase.
+`src/` for route tests. No real SMTP delivery occurs during unit tests.
+
+## First owner invitation
+
+Before an owner exists, `/owner` bootstraps the first application owner in the
+currently configured MongoDB database. It contains an access key, recipient email, first and last
+name, a role dropdown (Owner only) and a permissions dropdown (Super admin only).
+The role represents the job/position (currently Owner); accessLevel stores permissions
+separately (currently Super admin). There is no separate jobTitle field.
+`?lang=fr` selects French; English is the default. Both dictionaries include
+form, validation, status and invitation email text.
+
+`POST /api/owner/invitation` requires `EMAIL_TEST_KEY` in the
+`x-email-test-key` header in **all** environments, including development. The
+key must have at least 32 characters and is compared using the existing
+constant-time email-key helper. It is never rendered into HTML or persisted in
+browser storage. `EMAIL_TEST_ENABLED` and `EMAIL_TEST_RECIPIENTS` apply only to
+the diagnostic email endpoint, not to owner invitations. Possession of this
+shared key now allows first-owner creation: treat it as a bootstrap secret.
+
+The endpoint requires same-origin JSON, at most 8 KiB. The browser Origin must
+match the request Host (falling back to the request URL), with HTTPS except
+for loopback hosts during development. The validated origin becomes the email
+link origin, so open `/owner` on the deployment where the account will be used.
+No extra environment variables or new dependencies are required.
+
+The server assigns `role: owner` and `accessLevel: super_admin`, independently
+of the dropdown values; unknown request fields are rejected. Owner accounts
+are global, without organization or location references. These are stored
+authority attributes for the server session/authorization layer. `role` is
+displayed as Job title and is not used to decide permissions.
+
+The `User` model has a unique partial `bootstrapOwnerKey` index. The service
+awaits index initialization before writing. Only one bootstrap owner can exist
+per database; a pending owner can be reinvited only at the original email after
+a database-enforced 60-second cooldown. Concurrent creation/resend conflicts
+are rejected by the unique owner and email indexes. An existing ordinary user
+with the same email is never silently promoted. Once active, the owner cannot
+be recreated, reinvited or demoted through this endpoint.
+
+Before activation, pending invited accounts may have no password. Other users
+still require one. Each invitation uses 32 cryptographically random
+bytes; only its SHA-256 hash, expiry and send timestamp are stored. The link
+expires in 48 hours and resending replaces the hash, invalidating the old link.
+SMTP failure leaves the pending invitation intact because acceptance can be
+ambiguous; retry on the same email after the cooldown. Errors expose no raw
+SMTP/Mongo details. Delivery still needs manual inbox verification.
+
+The email opens `/accept-invitation?lang=en#<token>`. A URL fragment keeps the
+token out of HTTP page URLs and Referer headers. The client removes it from
+browser history on mount and keeps it in memory; reopen the email link after
+a reload. Both pages disable indexing and set a no-referrer policy.
+`POST /api/auth/invitation/preview` returns only email, names, role and access
+level for a valid pending invitation; reading it does not consume the token.
+`POST /api/auth/invitation/accept` accepts only the token, password and
+confirmation. Account details are disabled, read-only fields in the form and
+cannot receive focus or be edited. Only password and confirmation are editable;
+the activation request contains no profile or authority fields, and the server
+rejects such extra fields. Passwords must match and
+contain at least 12 characters, up to bcrypt's 72-byte UTF-8 limit. After bcrypt
+hashing (cost 12), one atomic update checks token, pending state and expiry,
+sets the password and active status, and removes the invitation fields. A
+replayed, replaced or concurrently consumed token cannot activate the account.
+After activation, the server creates a session and the browser replaces the
+invitation page with `/dashboard`. Super admins are then redirected to `/owner`;
+employees see their assigned organization and locations. Existing activated
+accounts sign in through `/login`; do not recreate or reinvite the owner.
+
+Tests mock SMTP/Mongo operations and cover input restrictions, secret/origin
+checks, bounded JSON, schema/index constraints, safe errors, cooldown conflicts,
+token rotation, profile DTOs, password hashing and the final atomic activation
+filter. They do not substitute for a deployed MongoDB/SMTP end-to-end test.
+
+## Owner dashboard and sessions
+
+An authenticated Super admin sees `/owner` as the management dashboard. Without
+a session, `/owner` redirects to `/login` once a bootstrap owner exists. The
+dashboard lists organizations and users from MongoDB and supports creation,
+editing and deletion through `/api/owner/organizations` and `/api/owner/users`
+with `[id]` mutation routes. `/api/owner/dashboard` refreshes the safe directory
+DTOs. Forms are inline; deletion confirmations use shared `CONFIRM_ACTION`
+through `modalStore`/`UiModalRoot`. Both languages include all new text.
+
+Organizations can be created without locations (`defaultLocationSlug` defaults
+to an empty string). Existing slugs are immutable to preserve workspace URLs
+and image paths. Empty organizations may be physically deleted; any linked
+users, locations or operational documents cause 409 instead of cascading data
+loss. Inactive organizations are excluded from workspace navigation.
+
+User creation accepts email, names, a free-text `role`/Job title, `accessLevel`
+(Super admin or Employee), organization and available locations. Super admins
+are global and have no tenant scope; employees require one active organization
+and may only be assigned locations belonging to that organization. New users
+are pending and get invitations through the shared SMTP service, without the
+diagnostic recipient allowlist. The sender never sets a user's password.
+`POST /api/owner/users/[id]/invitation` resends pending invitations with the
+same 48-hour expiry and 60-second database cooldown. SMTP failure after creation
+returns `created: true, invitationSent: false` so the UI offers a retry without
+duplicating the account. Email changes on pending accounts invalidate the old
+invitation and require a new send.
+
+Pending accounts cannot be activated through profile edits. Edits use the
+record's `updatedAt` and previous status to reject concurrent changes. The
+bootstrap owner cannot be deleted, disabled or demoted, and an admin cannot
+delete or remove their own access. User deletion is logical (`deletedAt` and
+`status: fired`) to preserve references in orders, recipes and shifts. Deleted
+accounts are hidden from directories, cannot sign in and lose pending links.
+The email remains reserved. Other user edits advance `authVersion` and revoke
+sessions; self profile edits keep the current session.
+
+`POST /api/auth/login` validates same-origin bounded JSON and compares bcrypt
+hashes for active accounts. Unknown emails use a dummy bcrypt comparison and
+receive the same error as incorrect passwords. MongoDB limits an email to five
+attempts per 15-minute bucket, shared across application instances. Login and
+invitation activation set an opaque 32-byte random token in an HttpOnly,
+SameSite=Lax, path=/ cookie, Secure outside development, valid for seven days.
+Only its SHA-256 hash is stored in `Session`; a TTL index cleans up old records,
+and every request checks expiry explicitly. Sessions load current user status,
+permissions, tenant grants and `authVersion` from MongoDB. Logout deletes the
+session record and cookie. Passwords and auth tokens never enter browser storage
+or directory responses. No new secrets or external dependencies are required.
+
+Owner management APIs and legacy `/api/users` require Super admin sessions.
+`/dev` and its APIs are protected in all environments. Menu/recipe mutations
+and uploads require Super admin access; recipe Blob completion callbacks retain
+the SDK's signature verification instead of requiring a browser session. Order
+APIs resolve active organization/location slugs and check both employee grants.
+Menu-group reads perform the equivalent check for internal Mongo IDs. Mutations
+also require the browser's same origin. The authenticated principal is always
+loaded on the server, never inferred from a submitted role or tenant field.
+
+`features/tenancy/lib/tenancyServer.ts` supplies database-backed, authenticated
+organization/location navigation, filtering employees to their granted scope.
+App routes and recipe page loaders use it, preserving `/org/[organizationSlug]/
+location/[locationSlug]`. `tenancyData.ts` and the pure `tenancy.ts` helpers now
+remain as fixtures/reference data for existing unit tests, not route lookups.
+
+Focused tests cover session expiry/rotation/revocation, cookie settings, login
+validation/rate limits, permission gates on old and new endpoints, tenant
+membership, owner protection, invitation activation, safe directory DTOs and
+deletion constraints. Tests mock MongoDB and SMTP; deployed database and inbox
+verification remains manual. Build and lint are run only on explicit request.
 
 ## PWA
 
@@ -665,8 +806,9 @@ features/
 
 Current active features:
 
-- `features/tenancy/model/tenancyData.ts` stores temporary organization and location seed data.
-- `features/tenancy/lib/tenancy.ts` stores organization/location lookup helpers.
+- `features/tenancy/model/tenancyData.ts` stores organization/location reference fixtures.
+- `features/tenancy/lib/tenancy.ts` contains pure fixture lookup helpers for existing tests.
+- `features/tenancy/lib/tenancyServer.ts` supplies authenticated MongoDB-backed route lookups.
 - `features/training/model/trainingData.ts` stores ingredient and recipe data.
 - `features/training/lib/trainingRecipe.ts` stores training business helpers.
 

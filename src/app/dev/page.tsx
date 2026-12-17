@@ -1,3 +1,5 @@
+import { redirect } from "next/navigation";
+import { getCurrentUser } from "@/features/auth/lib/session";
 import packageJson from "../../../package.json";
 import { connection } from "next/server";
 import { getEmailTestSettings } from "@/features/dev/lib/emailTest";
@@ -12,6 +14,9 @@ import "./DevPage.Styles.scss";
 
 export default async function DevPage() {
     await connection();
+    const user = await getCurrentUser();
+    if (!user) redirect("/login");
+    if (user.accessLevel !== "super_admin") redirect("/dashboard");
     const emailTest = getEmailTestSettings();
     const dictionary = getDictionary(defaultLocale);
     return (

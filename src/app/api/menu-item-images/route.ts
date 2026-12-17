@@ -1,8 +1,13 @@
+import { requireSuperAdmin } from "@/features/auth/lib/session";
+import {
+    invitationFailure,
+    requireInvitationOrigin,
+} from "@/features/auth/lib/invitationHttp";
 import { saveMenuItemImage } from "@/features/menu/lib/menuItemImages";
 
 export const runtime = "nodejs";
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
     try {
         const formData = await request.formData();
         const file = formData.get("file");
@@ -47,5 +52,15 @@ export async function POST(request: Request) {
             },
             { status: 400 },
         );
+    }
+}
+
+export async function POST(...args: Parameters<typeof handlePOST>) {
+    try {
+        await requireSuperAdmin();
+        requireInvitationOrigin(args[0]);
+        return await handlePOST(...args);
+    } catch (error) {
+        return invitationFailure(error);
     }
 }

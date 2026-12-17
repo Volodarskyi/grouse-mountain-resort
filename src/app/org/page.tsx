@@ -1,6 +1,7 @@
-import { organizations } from "@/features/tenancy/model/tenancyData";
+import { getVisibleOrganizations } from "@/features/tenancy/lib/tenancyServer";
 import { OrganizationsPage } from "@/views/OrganizationsPage/OrganizationsPage";
-
-export default function OrganizationsRoute() {
-    return <OrganizationsPage organizations={organizations} />;
+export default async function OrganizationsRoute() {
+    return (
+        <OrganizationsPage organizations={await getVisibleOrganizations()} />
+    );
 }

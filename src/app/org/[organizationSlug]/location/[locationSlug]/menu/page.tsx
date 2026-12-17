@@ -1,8 +1,9 @@
+import { getCurrentUser } from "@/features/auth/lib/session";
 import { notFound } from "next/navigation";
 import { Alert } from "antd";
 
 import { getMenuItemsForLocation } from "@/features/menu/lib/menuItems";
-import { resolveTenantContext } from "@/features/tenancy/lib/tenancy";
+import { resolveTenantContext } from "@/features/tenancy/lib/tenancyServer";
 import { MenuPage } from "@/views/MenuPage/MenuPage";
 
 type MenuModulePageProps = {
@@ -14,7 +15,7 @@ type MenuModulePageProps = {
 
 export default async function MenuModulePage({ params }: MenuModulePageProps) {
     const { organizationSlug, locationSlug } = await params;
-    const tenant = resolveTenantContext(organizationSlug, locationSlug);
+    const tenant = await resolveTenantContext(organizationSlug, locationSlug);
 
     if (!tenant) {
         notFound();
@@ -41,6 +42,7 @@ export default async function MenuModulePage({ params }: MenuModulePageProps) {
 
     return (
         <MenuPage
+            canManage={(await getCurrentUser())?.accessLevel === "super_admin"}
             addHref={`${basePath}/create`}
             baseHref={basePath}
             locationName={menuData.location.name}

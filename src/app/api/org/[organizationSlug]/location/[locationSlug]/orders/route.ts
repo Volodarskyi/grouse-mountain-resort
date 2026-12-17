@@ -1,3 +1,8 @@
+import { requireLocationAccess } from "@/features/auth/lib/tenantAccess";
+import {
+    invitationFailure,
+    requireInvitationOrigin,
+} from "@/features/auth/lib/invitationHttp";
 import { z } from "zod";
 
 import {
@@ -44,7 +49,7 @@ function getErrorResponse(error: unknown) {
     );
 }
 
-export async function GET(_request: Request, context: OrdersRouteContext) {
+async function handleGET(_request: Request, context: OrdersRouteContext) {
     try {
         const { locationSlug, organizationSlug } = await context.params;
         const orders = await getActiveOrdersForLocation(
@@ -58,7 +63,7 @@ export async function GET(_request: Request, context: OrdersRouteContext) {
     }
 }
 
-export async function POST(request: Request, context: OrdersRouteContext) {
+async function handlePOST(request: Request, context: OrdersRouteContext) {
     try {
         const { locationSlug, organizationSlug } = await context.params;
         const body = await request.json();
@@ -71,5 +76,26 @@ export async function POST(request: Request, context: OrdersRouteContext) {
         return Response.json({ order }, { status: 201 });
     } catch (error) {
         return getErrorResponse(error);
+    }
+}
+
+export async function GET(...args: Parameters<typeof handleGET>) {
+    try {
+        const { organizationSlug, locationSlug } = await args[1].params;
+        await requireLocationAccess(organizationSlug, locationSlug);
+        return await handleGET(...args);
+    } catch (error) {
+        return invitationFailure(error);
+    }
+}
+
+export async function POST(...args: Parameters<typeof handlePOST>) {
+    try {
+        const { organizationSlug, locationSlug } = await args[1].params;
+        await requireLocationAccess(organizationSlug, locationSlug);
+        requireInvitationOrigin(args[0]);
+        return await handlePOST(...args);
+    } catch (error) {
+        return invitationFailure(error);
     }
 }
