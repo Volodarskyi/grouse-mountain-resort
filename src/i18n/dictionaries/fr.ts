@@ -6,6 +6,8 @@ const fr = {
         language: "Langue",
     },
     ownerDashboard: {
+        ownerNavigation: "Sections du propriétaire",
+        catalogs: "Catalogues",
         managementNavigation: "Sections de l’organisation",
         managementMetrics: "Analytique",
         managementReports: "Journal des activités",

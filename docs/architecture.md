@@ -690,10 +690,15 @@ opens `CREATE_ORGANIZATION` through `modalStore`/`UiModalRoot`, with a localized
 Create Organization title, organization-name input and square `UiPhotoUpload`
 logo picker with preview. The shared Cancel/Save footer submits the form without
 closing on validation or server errors; it disables actions during the request.
-The overview content is capped at 1120px; the table
-uses a burgundy header with white left-aligned labels, subtle column dividers,
-left-aligned body text and counts, evenly spaced row actions, and
-the same shadow as location cards. These table styles are scoped to the overview.
+The overview reuses the organization-management header, sidebar and workspace
+layout. Its sidebar contains Organizations and Catalogs, using existing Horecan
+illustrations. Organizations uses `/assets/icons/horecan/icon-horecan-organizations.png`
+(the supplied Warmly Lit Restaurant Facade artwork). Catalogs uses
+`/assets/icons/horecan/icon-horecan-catalogs.png` (the supplied Burgundy Culinary
+Catalog with Gold Embossing artwork). Organizations is selected initially; Catalogs shows the existing
+workspace placeholder. The organization table retains its burgundy header and footer, white header
+labels, column dividers, rounded corners, shadow and circular row actions.
+On smaller screens the owner sidebar remains available above the workspace.
 The management page handles the selected organization, its departments, groups,
 locations and employees, using the existing structure and `/api/owner/users` mutation routes.
 Organization Edit/Delete controls are available only in the overview.

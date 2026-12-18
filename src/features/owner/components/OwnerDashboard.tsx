@@ -12,6 +12,7 @@ import type { OrganizationSummary, OwnerData } from "../model/ownerTypes";
 import { organizationSummaries } from "../lib/organizationManagement";
 import { HeaderMenuButton } from "@/components/layout/Header/HeaderMenuButton";
 import "./OwnerDashboard.Styles.scss";
+import "./OrganizationManagement.Styles.scss";
 
 type Labels = Dictionary["ownerDashboard"];
 
@@ -26,6 +27,9 @@ export function OwnerDashboard({
     labels: Labels;
     locale: Locale;
 }) {
+    const [activeSection, setActiveSection] = useState<
+        "organizations" | "catalogs"
+    >("organizations");
     const [organizationUpdate, setOrganizationUpdate] = useState<{
         source: OrganizationSummary[];
         rows: OrganizationSummary[];
@@ -59,7 +63,7 @@ export function OwnerDashboard({
     }
 
     return (
-        <main className="owner-dashboard owner-dashboard--overview">
+        <main className="owner-dashboard owner-management owner-dashboard--overview">
             <header className="owner-dashboard__header">
                 <div>
                     <h1>{t.title}</h1>
@@ -70,153 +74,205 @@ export function OwnerDashboard({
                 </div>
                 <HeaderMenuButton locale={locale} />
             </header>
-            <div className="owner-dashboard__content">
-                {error && (
-                    <Alert type="error" title={error} showIcon role="alert" />
-                )}
-                <section>
-                    <div className="owner-dashboard__section-heading">
-                        <h2>{t.organizations}</h2>
-                    </div>
-                    <Table<OrganizationSummary>
-                        className="owner-dashboard__organizations-table"
-                        rowKey="id"
-                        rowClassName={(organization) =>
-                            organization.status === "inactive"
-                                ? "owner-dashboard__organization--inactive"
-                                : ""
-                        }
-                        dataSource={organizations}
-                        loading={busy}
-                        pagination={false}
-                        scroll={{ x: 760 }}
-                        locale={{ emptyText: t.noOrganizations }}
-                        footer={() => (
-                            <UiButton
-                                className="owner-dashboard__add-organization"
-                                aria-label={t.addOrganization}
-                                title={t.addOrganization}
-                                disabled={busy}
-                                onClick={() => {
-                                    setError("");
-                                    modalStore.openModal(
-                                        "CREATE_ORGANIZATION",
-                                        {
-                                            locale,
-                                            onCreated: refreshOrganizations,
-                                        },
-                                        {
-                                            title: t.createOrganization,
-                                            cancelText: t.cancel,
-                                            confirmText: t.save,
-                                        },
-                                    );
-                                }}
-                            >
-                                <UiIcon src="/assets/icons/icon-plus.svg" />
-                            </UiButton>
-                        )}
-                        columns={[
-                            { title: t.name, dataIndex: "name", width: "32%" },
-                            {
-                                title: t.employeeCount,
-                                dataIndex: "employeeCount",
-                                align: "left",
-                            },
-                            {
-                                title: t.departmentCount,
-                                dataIndex: "departmentCount",
-                                align: "left",
-                            },
-                            {
-                                title: t.locationCount,
-                                dataIndex: "locationCount",
-                                align: "left",
-                            },
-                            {
-                                title: t.actions,
-                                align: "right",
-                                width: 184,
-                                className: "owner-dashboard__actions-cell",
-                                render: (_, organization) => (
-                                    <div className="owner-dashboard__row-actions">
-                                        <Tooltip title={t.manage}>
-                                            <UiButton
-                                                size="s"
-                                                variant="secondary"
-                                                className="owner-dashboard__icon-button"
-                                                href={`/owner/organizations/${organization.slug}?lang=${locale}`}
-                                            >
-                                                <UiIcon src="/assets/icons/icon-settings.svg" />
-                                                <span className="owner-dashboard__sr-only">
-                                                    {t.manage}
-                                                </span>
-                                            </UiButton>
-                                        </Tooltip>
-                                        <Tooltip title={t.editOrganization}>
-                                            <UiButton
-                                                size="s"
-                                                variant="secondary"
-                                                className="owner-dashboard__icon-button"
-                                                disabled={busy}
-                                                aria-label={`${t.edit}: ${organization.name}`}
-                                                onClick={() => {
-                                                    setError("");
-                                                    modalStore.openModal(
-                                                        "CREATE_ORGANIZATION",
-                                                        {
-                                                            locale,
-                                                            organization,
-                                                            onCreated:
-                                                                refreshOrganizations,
-                                                        },
-                                                        {
-                                                            title: t.editOrganization,
-                                                            cancelText:
-                                                                t.cancel,
-                                                            confirmText: t.save,
-                                                        },
-                                                    );
-                                                }}
-                                            >
-                                                <UiIcon src="/assets/icons/icon-edit.svg" />
-                                            </UiButton>
-                                        </Tooltip>
-                                        <Tooltip title={t.delete}>
-                                            <UiButton
-                                                size="s"
-                                                variant="secondary"
-                                                className="owner-dashboard__icon-button"
-                                                disabled={busy}
-                                                aria-label={`${t.delete}: ${organization.name}`}
-                                                onClick={() =>
-                                                    modalStore.openModal(
-                                                        "DELETE_ORGANIZATION",
-                                                        {
-                                                            locale,
-                                                            organization,
-                                                            onChanged:
-                                                                refreshOrganizations,
-                                                        },
-                                                        {
-                                                            title: t.deleteOrganization,
-                                                            cancelText:
-                                                                t.cancel,
-                                                            confirmText:
-                                                                t.makeInactive,
-                                                        },
-                                                    )
-                                                }
-                                            >
-                                                <UiIcon src="/assets/icons/icon-delete.svg" />
-                                            </UiButton>
-                                        </Tooltip>
-                                    </div>
-                                ),
-                            },
-                        ]}
-                    />
-                </section>
+            <div className="owner-management__layout">
+                <nav
+                    className="owner-management__navigation"
+                    aria-label={t.ownerNavigation}
+                >
+                    {(["organizations", "catalogs"] as const).map((section) => (
+                        <button
+                            key={section}
+                            type="button"
+                            aria-current={
+                                activeSection === section ? "page" : undefined
+                            }
+                            onClick={() => setActiveSection(section)}
+                        >
+                            <UiIcon
+                                className="owner-management__navigation-icon"
+                                src={
+                                    section === "organizations"
+                                        ? "/assets/icons/horecan/icon-horecan-organizations.png"
+                                        : "/assets/icons/horecan/icon-horecan-catalogs.png"
+                                }
+                                preserveColors
+                                sizes="(max-width: 1439px) 64px, 80px"
+                            />
+                            <span className="owner-management__navigation-label">
+                                {t[section]}
+                            </span>
+                        </button>
+                    ))}
+                </nav>
+                <div className="owner-management__workspace">
+                    {error && (
+                        <Alert
+                            type="error"
+                            title={error}
+                            showIcon
+                            role="alert"
+                        />
+                    )}
+                    {activeSection === "organizations" ? (
+                        <section>
+                            <div className="owner-dashboard__section-heading">
+                                <h2>{t.organizations}</h2>
+                            </div>
+                            <Table<OrganizationSummary>
+                                className="owner-dashboard__organizations-table"
+                                rowKey="id"
+                                rowClassName={(organization) =>
+                                    organization.status === "inactive"
+                                        ? "owner-dashboard__organization--inactive"
+                                        : ""
+                                }
+                                dataSource={organizations}
+                                loading={busy}
+                                pagination={false}
+                                scroll={{ x: 760 }}
+                                locale={{ emptyText: t.noOrganizations }}
+                                footer={() => (
+                                    <UiButton
+                                        className="owner-dashboard__add-organization"
+                                        aria-label={t.addOrganization}
+                                        title={t.addOrganization}
+                                        disabled={busy}
+                                        onClick={() => {
+                                            setError("");
+                                            modalStore.openModal(
+                                                "CREATE_ORGANIZATION",
+                                                {
+                                                    locale,
+                                                    onCreated:
+                                                        refreshOrganizations,
+                                                },
+                                                {
+                                                    title: t.createOrganization,
+                                                    cancelText: t.cancel,
+                                                    confirmText: t.save,
+                                                },
+                                            );
+                                        }}
+                                    >
+                                        <UiIcon src="/assets/icons/icon-plus.svg" />
+                                    </UiButton>
+                                )}
+                                columns={[
+                                    {
+                                        title: t.name,
+                                        dataIndex: "name",
+                                        width: "32%",
+                                    },
+                                    {
+                                        title: t.employeeCount,
+                                        dataIndex: "employeeCount",
+                                        align: "left",
+                                    },
+                                    {
+                                        title: t.departmentCount,
+                                        dataIndex: "departmentCount",
+                                        align: "left",
+                                    },
+                                    {
+                                        title: t.locationCount,
+                                        dataIndex: "locationCount",
+                                        align: "left",
+                                    },
+                                    {
+                                        title: t.actions,
+                                        align: "right",
+                                        width: 184,
+                                        className:
+                                            "owner-dashboard__actions-cell",
+                                        render: (_, organization) => (
+                                            <div className="owner-dashboard__row-actions">
+                                                <Tooltip title={t.manage}>
+                                                    <UiButton
+                                                        size="s"
+                                                        variant="secondary"
+                                                        className="owner-dashboard__icon-button"
+                                                        href={`/owner/organizations/${organization.slug}?lang=${locale}`}
+                                                    >
+                                                        <UiIcon src="/assets/icons/icon-settings.svg" />
+                                                        <span className="owner-dashboard__sr-only">
+                                                            {t.manage}
+                                                        </span>
+                                                    </UiButton>
+                                                </Tooltip>
+                                                <Tooltip
+                                                    title={t.editOrganization}
+                                                >
+                                                    <UiButton
+                                                        size="s"
+                                                        variant="secondary"
+                                                        className="owner-dashboard__icon-button"
+                                                        disabled={busy}
+                                                        aria-label={`${t.edit}: ${organization.name}`}
+                                                        onClick={() => {
+                                                            setError("");
+                                                            modalStore.openModal(
+                                                                "CREATE_ORGANIZATION",
+                                                                {
+                                                                    locale,
+                                                                    organization,
+                                                                    onCreated:
+                                                                        refreshOrganizations,
+                                                                },
+                                                                {
+                                                                    title: t.editOrganization,
+                                                                    cancelText:
+                                                                        t.cancel,
+                                                                    confirmText:
+                                                                        t.save,
+                                                                },
+                                                            );
+                                                        }}
+                                                    >
+                                                        <UiIcon src="/assets/icons/icon-edit.svg" />
+                                                    </UiButton>
+                                                </Tooltip>
+                                                <Tooltip title={t.delete}>
+                                                    <UiButton
+                                                        size="s"
+                                                        variant="secondary"
+                                                        className="owner-dashboard__icon-button"
+                                                        disabled={busy}
+                                                        aria-label={`${t.delete}: ${organization.name}`}
+                                                        onClick={() =>
+                                                            modalStore.openModal(
+                                                                "DELETE_ORGANIZATION",
+                                                                {
+                                                                    locale,
+                                                                    organization,
+                                                                    onChanged:
+                                                                        refreshOrganizations,
+                                                                },
+                                                                {
+                                                                    title: t.deleteOrganization,
+                                                                    cancelText:
+                                                                        t.cancel,
+                                                                    confirmText:
+                                                                        t.makeInactive,
+                                                                },
+                                                            )
+                                                        }
+                                                    >
+                                                        <UiIcon src="/assets/icons/icon-delete.svg" />
+                                                    </UiButton>
+                                                </Tooltip>
+                                            </div>
+                                        ),
+                                    },
+                                ]}
+                            />
+                        </section>
+                    ) : (
+                        <section className="owner-management__empty">
+                            <h2>{t.catalogs}</h2>
+                            <p>{t.managementComingSoon}</p>
+                        </section>
+                    )}
+                </div>
             </div>
         </main>
     );

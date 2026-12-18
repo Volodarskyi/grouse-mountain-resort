@@ -183,6 +183,20 @@ it("opens prefilled organization editing in the shared modal and refreshes after
         t.actions,
     ]);
     expect(screen.getByRole("heading", { name: t.organizations })).toBeTruthy();
+    const navigation = screen.getByRole("navigation", {
+        name: t.ownerNavigation,
+    });
+    expect(navigation.querySelectorAll("button")).toHaveLength(2);
+    fireEvent.click(screen.getByRole("button", { name: t.catalogs }));
+    expect(screen.getByRole("heading", { name: t.catalogs })).toBeTruthy();
+    expect(screen.getByText(t.managementComingSoon)).toBeTruthy();
+    expect(screen.queryByRole("table")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: t.organizations }));
+    expect(
+        screen
+            .getByRole("button", { name: t.organizations })
+            .getAttribute("aria-current"),
+    ).toBe("page");
     expect(
         screen.getByRole("link", { name: t.manage }).getAttribute("href"),
     ).toBe("/owner/organizations/resort?lang=en");

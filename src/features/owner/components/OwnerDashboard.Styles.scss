@@ -85,8 +85,27 @@
   }
 }
 
-.owner-dashboard--overview > .owner-dashboard__content {
-  max-width: 1120px;
+.owner-dashboard--overview {
+  @media (max-width: 1023px) {
+    .owner-management__layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 20px;
+      padding-inline: max(12px, var(--safe-area-left))
+        max(12px, var(--safe-area-right));
+    }
+
+    .owner-management__navigation {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      padding: 12px;
+
+      button {
+        gap: 12px;
+        padding: 12px 8px;
+        font-size: 18px;
+      }
+    }
+  }
 }
 
 .owner-dashboard__organizations-table.ant-table-wrapper {
