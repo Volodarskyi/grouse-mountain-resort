@@ -50,7 +50,19 @@ export function OrganizationManagementNavigation({
                     >
                         <UiIcon
                             className="owner-management__navigation-icon"
-                            src="/assets/icons/horecan/icon-horecan-professional-hospitality-team.png"
+                            src={
+                                section === "departments"
+                                    ? "/assets/icons/horecan/icon-horecan-departments-folder.png"
+                                    : section === "locations"
+                                      ? "/assets/icons/horecan/icon-horecan-location-pin.png"
+                                      : section === "groups"
+                                        ? "/assets/icons/horecan/icon-horecan-groups-vibrant-flags.png"
+                                        : section === "metrics"
+                                          ? "/assets/icons/horecan/icon-horecan-metrics-growth-bar-chart.png"
+                                          : section === "reports"
+                                            ? "/assets/icons/horecan/icon-horecan-activity-log-clock.png"
+                                            : "/assets/icons/horecan/icon-horecan-professional-hospitality-team.png"
+                            }
                             preserveColors
                             sizes="(max-width: 1439px) 64px, 80px"
                         />

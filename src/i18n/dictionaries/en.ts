@@ -7,8 +7,8 @@ const en = {
     },
     ownerDashboard: {
         managementNavigation: "Organization sections",
-        managementMetrics: "Metrics",
-        managementReports: "Reports",
+        managementMetrics: "Analytics",
+        managementReports: "Activity Log",
         managementDeviceMessage: "To use organization management, use a laptop, desktop computer or iPad Pro in landscape orientation.",
         managementComingSoon: "This workspace is not available yet.",
         managementNoSections: "No management sections are available for your account.",

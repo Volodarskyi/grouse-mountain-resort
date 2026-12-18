@@ -7,8 +7,8 @@ const fr = {
     },
     ownerDashboard: {
         managementNavigation: "Sections de l’organisation",
-        managementMetrics: "Indicateurs",
-        managementReports: "Rapports",
+        managementMetrics: "Analytique",
+        managementReports: "Journal des activités",
         managementDeviceMessage: "Pour gérer l’organisation, utilisez un ordinateur portable, un ordinateur de bureau ou un iPad Pro en orientation paysage.",
         managementComingSoon: "Cet espace de travail n’est pas encore disponible.",
         managementNoSections: "Aucune section de gestion n’est disponible pour votre compte.",
