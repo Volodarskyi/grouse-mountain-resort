@@ -9,6 +9,11 @@ const organizationSchema = new Schema(
             required: true,
             trim: true,
         },
+        logoUrl: {
+            type: String,
+            default: "",
+            trim: true,
+        },
         slug: {
             type: String,
             required: true,

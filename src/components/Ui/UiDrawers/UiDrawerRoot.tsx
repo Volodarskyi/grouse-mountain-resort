@@ -4,6 +4,8 @@ import { Drawer } from "antd";
 import { observer } from "mobx-react-lite";
 
 import { useStores } from "@/store/hooks/useStores";
+import { UiIcon } from "@/components/Ui/UiIcon/UiIcon";
+import { getDictionary } from "@/i18n/getDictionary";
 
 import { DRAWER_REGISTRY, renderDrawerBody } from "./DrawerRegistry";
 import "./UiDrawerRoot.Styles.scss";
@@ -28,6 +30,10 @@ const UiDrawerRoot = observer(() => {
         ...drawerDefinition.defaultOptions,
         ...drawerOptions,
     };
+    const isMenuDrawer =
+        activeDrawer === "HEADER_MENU" || activeDrawer === "ORDER_NAV";
+    const locale =
+        "locale" in drawerProps ? (drawerProps.locale ?? "en") : "en";
 
     function handleClose() {
         options.onClose?.();
@@ -41,10 +47,36 @@ const UiDrawerRoot = observer(() => {
             placement={options.placement ?? "right"}
             title={options.title}
             size={options.size}
-            closable={options.closable ?? true}
+            closable={
+                options.closable === false
+                    ? false
+                    : isMenuDrawer
+                      ? {
+                            "aria-label":
+                                getDictionary(locale).headerMenu.closeMenu,
+                        }
+                      : (options.closable ?? true)
+            }
+            closeIcon={
+                isMenuDrawer ? (
+                    <UiIcon src="/assets/icons/icon-arrow-right.svg" />
+                ) : undefined
+            }
             maskClosable={options.maskClosable ?? true}
             destroyOnHidden
-            className={`app-drawer ${options.className ?? ""}`.trim()}
+            classNames={{
+                wrapper:
+                    activeDrawer === "HEADER_MENU" ||
+                    activeDrawer === "ORDER_NAV"
+                        ? "app-drawer__menu-wrapper"
+                        : undefined,
+                section:
+                    activeDrawer === "HEADER_MENU" ||
+                    activeDrawer === "ORDER_NAV"
+                        ? "app-drawer__menu-surface"
+                        : undefined,
+            }}
+            className={`app-drawer ${activeDrawer === "HEADER_MENU" || activeDrawer === "ORDER_NAV" ? "app-drawer--menu" : ""} ${options.className ?? ""}`.trim()}
         >
             {renderDrawerBody(activeDrawer, drawerProps)}
         </Drawer>

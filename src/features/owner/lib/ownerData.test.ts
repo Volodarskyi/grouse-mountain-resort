@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
     getOwnerData,
     saveOrganization,
+    updateOrganizationDetails,
+    deactivateOrganization,
     deleteOrganization,
     createManagedUser,
     updateManagedUser,
@@ -15,6 +17,7 @@ const m = vi.hoisted(() => ({
     orgById: vi.fn(),
     orgCreate: vi.fn(),
     orgUpdate: vi.fn(),
+    saveLogo: vi.fn(),
     orgDelete: vi.fn(),
     locationFind: vi.fn(),
     locationCount: vi.fn(),
@@ -33,6 +36,7 @@ const m = vi.hoisted(() => ({
     userExists: vi.fn(),
 }));
 vi.mock("@/features/auth/lib/session", () => ({ requireSuperAdmin: m.auth }));
+vi.mock("./organizationLogos", () => ({ saveOrganizationLogo: m.saveLogo }));
 vi.mock("@/features/auth/model/Session", () => ({
     Session: { deleteMany: m.sessions },
 }));
@@ -121,12 +125,10 @@ beforeEach(() => {
     m.userCreate.mockResolvedValue([{ _id: id }]);
     m.userUpdate.mockResolvedValue({ matchedCount: 1 });
     m.departmentFind.mockReturnValue({
-        lean: vi
-            .fn()
-            .mockResolvedValue({
-                _id: profile.departmentId,
-                organizationId: orgId,
-            }),
+        lean: vi.fn().mockResolvedValue({
+            _id: profile.departmentId,
+            organizationId: orgId,
+        }),
     });
     m.departmentUpdate.mockResolvedValue({ matchedCount: 1 });
     m.userExists.mockImplementation((filter) => {
@@ -138,6 +140,77 @@ beforeEach(() => {
     user(row);
 });
 describe("owner data operations", () => {
+    it("deactivates the organization without changing or deleting related data", async () => {
+        m.orgUpdate.mockResolvedValue({ matchedCount: 1 });
+        await deactivateOrganization(id);
+        expect(m.orgUpdate).toHaveBeenCalledWith(
+            { _id: id },
+            { $set: { status: "inactive" } },
+        );
+        expect(m.orgDelete).not.toHaveBeenCalled();
+        expect(m.userUpdate).not.toHaveBeenCalled();
+    });
+    it("reports a missing organization during deactivation", async () => {
+        m.orgUpdate.mockResolvedValue({ matchedCount: 0 });
+        await expect(deactivateOrganization(id)).rejects.toMatchObject({
+            code: "notFound",
+            status: 404,
+        });
+    });
+    it("edits name without changing the existing slug, status or logo", async () => {
+        m.orgById.mockReturnValue({
+            lean: vi.fn().mockResolvedValue({
+                _id: id,
+                name: "Resort",
+                slug: "stable-resort",
+                status: "inactive",
+                logoUrl: "/assets/logo.png",
+            }),
+        });
+        await updateOrganizationDetails(id, {
+            name: " Renamed Resort ",
+            logo: null,
+        });
+        expect(m.orgUpdate).toHaveBeenCalledWith(
+            { _id: id },
+            { $set: { name: "Renamed Resort" } },
+        );
+        expect(m.saveLogo).not.toHaveBeenCalled();
+    });
+    it("saves a replacement logo in the existing organization's namespace", async () => {
+        m.orgById.mockReturnValue({
+            lean: vi.fn().mockResolvedValue({
+                _id: id,
+                slug: "stable-resort",
+                status: "inactive",
+            }),
+        });
+        const logo = new File(["logo"], "logo.png", { type: "image/png" });
+        m.saveLogo.mockResolvedValue(
+            "https://storage.example.com/new-logo.png",
+        );
+        await updateOrganizationDetails(id, { name: "Updated", logo });
+        expect(m.saveLogo).toHaveBeenCalledWith(logo, "stable-resort");
+        expect(m.orgUpdate).toHaveBeenCalledWith(
+            { _id: id },
+            {
+                $set: {
+                    name: "Updated",
+                    logoUrl: "https://storage.example.com/new-logo.png",
+                },
+            },
+        );
+    });
+    it("does not upload a logo when editing a missing organization", async () => {
+        m.orgById.mockReturnValue({ lean: vi.fn().mockResolvedValue(null) });
+        await expect(
+            updateOrganizationDetails(id, {
+                name: "Updated",
+                logo: new File(["logo"], "logo.png"),
+            }),
+        ).rejects.toMatchObject({ code: "notFound" });
+        expect(m.saveLogo).not.toHaveBeenCalled();
+    });
     it("returns only directory fields, excluding credentials and invitation secrets", async () => {
         m.orgFind.mockReturnValue({
             sort: vi
@@ -243,17 +316,26 @@ describe("owner data operations", () => {
         expect(m.userUpdate).not.toHaveBeenCalled();
     });
     it("preserves the reporting tree when a manager has subordinates", async () => {
-        m.userExists.mockImplementation(() => Object.assign(Promise.resolve({ _id: id }), {
-            session: vi.fn().mockResolvedValue({ _id: "child" }),
-        }));
-        await expect(deleteManagedUser(id)).rejects.toMatchObject({ code: "hasSubordinates" });
-        await expect(updateManagedUser(id, {
-            profile: { ...profile, departmentId: "f".repeat(24) }, status: "active",
-        })).rejects.toMatchObject({ code: "hasSubordinates" });
+        m.userExists.mockImplementation(() =>
+            Object.assign(Promise.resolve({ _id: id }), {
+                session: vi.fn().mockResolvedValue({ _id: "child" }),
+            }),
+        );
+        await expect(deleteManagedUser(id)).rejects.toMatchObject({
+            code: "hasSubordinates",
+        });
+        await expect(
+            updateManagedUser(id, {
+                profile: { ...profile, departmentId: "f".repeat(24) },
+                status: "active",
+            }),
+        ).rejects.toMatchObject({ code: "hasSubordinates" });
         expect(m.userUpdate).not.toHaveBeenCalled();
     });
     it("requires a department for a new managed employee", async () => {
-        await expect(createManagedUser({ ...profile, departmentId: "" })).rejects.toMatchObject({ code: "scope" });
+        await expect(
+            createManagedUser({ ...profile, departmentId: "" }),
+        ).rejects.toMatchObject({ code: "scope" });
         expect(m.userCreate).not.toHaveBeenCalled();
     });
     it("prevents activating pending users without setting their own password", async () => {

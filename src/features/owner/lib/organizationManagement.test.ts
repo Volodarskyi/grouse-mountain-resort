@@ -89,18 +89,19 @@ const data: OwnerData = {
 afterEach(() => vi.resetAllMocks());
 
 describe("organization management navigation", () => {
-    it("counts employees and departments per organization, excluding owner and including empty organizations", () => {
+    it("counts employees, departments and locations per organization, excluding owner and including empty organizations", () => {
         expect(
             organizationSummaries(data).map(
-                ({ employeeCount, departmentCount }) => [
+                ({ employeeCount, departmentCount, locationCount }) => [
                     employeeCount,
                     departmentCount,
+                    locationCount,
                 ],
             ),
         ).toEqual([
-            [2, 1],
-            [1, 1],
-            [0, 0],
+            [2, 1, 1],
+            [1, 1, 1],
+            [0, 0, 0],
         ]);
     });
     it("returns only the selected organization's directory and keeps inactive organizations manageable", () => {

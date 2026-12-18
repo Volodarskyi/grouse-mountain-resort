@@ -1,7 +1,12 @@
 import { makeAutoObservable } from "mobx";
 import type { ReactNode } from "react";
+import type { Locale } from "@/i18n/config";
 
-export type DrawerType = "ORDER_NAV" | "ORDER_CART";
+export type DrawerType = "ORDER_NAV" | "ORDER_CART" | "HEADER_MENU";
+
+export type HeaderMenuDrawerProps = {
+    locale: Locale;
+};
 
 export type OrderNavDrawerProps = {
     links: Array<{
@@ -31,6 +36,7 @@ export type OrderCartDrawerProps = {
 };
 
 export type DrawerPropsMap = {
+    HEADER_MENU: HeaderMenuDrawerProps;
     ORDER_NAV: OrderNavDrawerProps;
     ORDER_CART: OrderCartDrawerProps;
 };

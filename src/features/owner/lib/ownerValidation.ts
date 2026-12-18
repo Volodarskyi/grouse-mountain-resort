@@ -1,5 +1,8 @@
 import { z } from "zod";
 export const idSchema = z.string().regex(/^[a-f\d]{24}$/i);
+export const organizationDeactivationSchema = z
+    .object({ status: z.literal("inactive") })
+    .strict();
 const name = z
     .string()
     .trim()
@@ -21,6 +24,7 @@ export const organizationInputSchema = z
             .max(100)
             .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
         status: z.enum(["active", "inactive"]),
+        logoUrl: z.string().max(2048).optional(),
     })
     .strict();
 export const managedUserInputSchema = z

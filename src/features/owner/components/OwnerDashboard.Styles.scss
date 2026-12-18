@@ -65,6 +65,15 @@
     &__header {
       align-items: flex-start;
       flex-direction: column;
+
+      &:has(> .header-menu-button) {
+        align-items: center;
+        flex-direction: row;
+
+        > div {
+          min-width: 0;
+        }
+      }
     }
     &__fields {
       grid-template-columns: 1fr;
@@ -77,10 +86,10 @@
 }
 
 .owner-dashboard--overview > .owner-dashboard__content {
-  max-width: 1280px;
+  max-width: 1120px;
 }
 
-.owner-dashboard__organizations-table {
+.owner-dashboard__organizations-table.ant-table-wrapper {
   border-radius: var(--border-radius_16);
   box-shadow: 6px 8px 11px 0 rgba(0, 0, 0, 0.34);
 
@@ -90,12 +99,20 @@
   }
 
   .ant-table-thead > tr > th {
+    height: 58px;
     padding: 18px 20px;
     background: var(--color_primary-500);
     color: var(--color-white);
     font-size: 14px;
+    line-height: 22px;
     font-weight: 700;
     border-bottom: none;
+    text-align: left !important;
+
+    &:not(:last-child) {
+      border-inline-end: 1px solid
+        color-mix(in srgb, var(--color-white) 14%, transparent);
+    }
 
     &::before {
       display: none;
@@ -108,22 +125,57 @@
     color: var(--color-text-primary);
     font-size: 15px;
     font-variant-numeric: tabular-nums;
+
+    &:not(:last-child) {
+      border-inline-end: 1px solid var(--color_neutral-100);
+    }
   }
 
   .ant-table-tbody > tr:last-child > td {
     border-bottom: none;
   }
 
+  .ant-table-tbody > tr.owner-dashboard__organization--inactive > td {
+    color: var(--color_neutral-500);
+  }
+
+  .ant-table-tbody > tr > td.owner-dashboard__actions-cell {
+    padding-inline: 0;
+  }
+
   .ant-table-tbody > tr > td.ant-table-cell-row-hover {
     background: var(--color_neutral-100);
+  }
+
+  .ant-table-footer {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    height: 58px;
+    padding: 9px 20px;
+    background: var(--color_primary-500);
+    color: var(--color-white);
+    border-radius: 0 0 var(--border-radius_16) var(--border-radius_16);
+  }
+}
+
+.owner-dashboard__add-organization.ui-button {
+  width: 120px;
+  min-width: 120px;
+  height: 40px;
+  min-height: 40px;
+  padding: 0;
+
+  > .ui-icon {
+    width: 22px;
+    height: 22px;
   }
 }
 
 .owner-dashboard__row-actions {
   display: flex;
-  justify-content: flex-end;
+  justify-content: space-evenly;
   align-items: center;
-  gap: 8px;
 }
 
 .owner-dashboard__row-actions > .owner-dashboard__icon-button {

@@ -1,5 +1,26 @@
 const fr = {
+    headerMenu: {
+        title: "Menu",
+        openMenu: "Ouvrir Le Menu",
+        closeMenu: "Fermer Le Menu",
+        language: "Langue",
+    },
     ownerDashboard: {
+        deleteOrganization: "Supprimer L’organisation",
+        organizationDeleteChoice: "Choisissez l’action à effectuer pour cette organisation.",
+        makeInactive: "Rendre Inactive",
+        inactiveOrganizationHint: "Conserver l’organisation et ses données, et la rendre inactive.",
+        deletePermanently: "Supprimer Définitivement",
+        permanentOrganizationHint: "Cette action est irréversible. Saisissez la clé de suppression pour continuer.",
+        deletionKey: "Clé de suppression",
+        locationCount: "Établissements",
+        createOrganization: "Créer Une Organisation",
+        organizationName: "Nom de l’organisation",
+        organizationLogo: "Logo",
+        addLogo: "Ajouter Une Image",
+        changeLogo: "Changer L’image",
+        uploadingLogo: "Téléversement…",
+        logoRequirements: "JPG, PNG ou WebP, jusqu’à 5 Mo.",
         manage: "G?rer",
         manageOrganization: "Gestion de l?organisation",
         employeeCount: "Employ?s",
@@ -80,6 +101,9 @@ const fr = {
             "fired": "Acc?s d?sactiv?"
         },
         "errors": {
+            invalidDeletionKey: "La clé de suppression est incorrecte ou indisponible.",
+            invalidLogo: "Choisissez une image JPG, PNG ou WebP de 5 Mo maximum.",
+            logoStorageUnavailable: "Le stockage des logos est indisponible. Réessayez plus tard ou enregistrez sans logo.",
             hierarchyCycle: "Un employ? ne peut pas d?pendre de lui-m?me ou de l?un de ses subordonn?s.",
             hasSubordinates: "R?affectez les subordonn?s avant de d?placer, licencier ou supprimer leur responsable.",
 

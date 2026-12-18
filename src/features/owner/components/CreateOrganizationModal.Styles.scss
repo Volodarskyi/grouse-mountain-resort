@@ -1,0 +1,52 @@
+.create-organization-modal {
+  display: grid;
+  gap: 24px;
+
+  &__field {
+    display: grid;
+    gap: 10px;
+
+    > label,
+    > span {
+      color: var(--color-text-primary);
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    > .ant-input {
+      min-height: 44px;
+      border-radius: var(--border-radius_8);
+      font-size: 16px;
+    }
+  }
+
+  &__logo-picker {
+    position: relative;
+    width: min(100%, 240px);
+    aspect-ratio: 1;
+  }
+
+  &__preview {
+    position: absolute;
+    inset: 2px;
+    overflow: hidden;
+    border-radius: var(--border-radius_8);
+    background: var(--color-white);
+    pointer-events: none;
+
+    img {
+      object-fit: contain;
+    }
+  }
+
+  &__hint {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: 14px;
+  }
+}
+
+.app-modal--create-organization .app-modal__button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}

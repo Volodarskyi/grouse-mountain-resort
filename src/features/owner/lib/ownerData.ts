@@ -17,6 +17,8 @@ import { Department } from "@/features/departments/model/Department";
 import { EmployeeGroup } from "@/features/groups/model/EmployeeGroup";
 import { userJobTitle, userLocationIds } from "@/features/users/lib/userFields";
 import { requireStructureOwner } from "./structureData";
+import { saveOrganizationLogo } from "./organizationLogos";
+import { organizationCreationSchema } from "./organizationCreation";
 import {
     validateEmployeeScope,
     withDepartmentWrite,
@@ -81,6 +83,7 @@ export async function getOwnerData(): Promise<OwnerData> {
             id: String(row._id),
             name: row.name,
             slug: row.slug,
+            logoUrl: row.logoUrl ?? "",
             defaultLocationSlug: row.defaultLocationSlug ?? "",
             status: row.status,
         })),
@@ -92,6 +95,21 @@ export async function getOwnerData(): Promise<OwnerData> {
         })),
         users: users.map(userRow),
     };
+}
+
+export async function updateOrganizationDetails(
+    id: string,
+    input: { name: string; logo: File | null },
+) {
+    await requireSuperAdmin();
+    idSchema.parse(id);
+    const { name } = organizationCreationSchema.parse({ name: input.name });
+    const existing = await Organization.findById(id).lean();
+    if (!existing) throw new InvitationError("notFound", 404);
+    const changes: { name: string; logoUrl?: string } = { name };
+    if (input.logo)
+        changes.logoUrl = await saveOrganizationLogo(input.logo, existing.slug);
+    await Organization.updateOne({ _id: id }, { $set: changes });
 }
 
 export async function saveOrganization(
@@ -111,6 +129,16 @@ export async function saveOrganization(
     if (existing.slug !== data.slug)
         throw new InvitationError("slugLocked", 409);
     await Organization.updateOne({ _id: id }, { $set: data });
+}
+
+export async function deactivateOrganization(id: string) {
+    await requireSuperAdmin();
+    idSchema.parse(id);
+    const result = await Organization.updateOne(
+        { _id: id },
+        { $set: { status: "inactive" } },
+    );
+    if (!result.matchedCount) throw new InvitationError("notFound", 404);
 }
 
 export async function deleteOrganization(id: string) {

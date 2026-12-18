@@ -1,4 +1,6 @@
 import { makeAutoObservable } from "mobx";
+import type { Locale } from "@/i18n/config";
+import type { OrganizationRow } from "@/features/owner/model/ownerTypes";
 
 export type ModalType =
     | "RECIPE_VIDEO"
@@ -8,6 +10,8 @@ export type ModalType =
     | "CONFIRM_ACTION"
     | "MENU_ITEM_DETAIL"
     | "INGREDIENT_SELECTOR"
+    | "CREATE_ORGANIZATION"
+    | "DELETE_ORGANIZATION"
     | "TEST_MODAL";
 
 export type RecipeDetailModalProps = {
@@ -83,6 +87,16 @@ export type IngredientSelectorModalProps = {
 };
 
 export type ModalPropsMap = {
+    DELETE_ORGANIZATION: {
+        locale: Locale;
+        organization: OrganizationRow;
+        onChanged: (result: "inactive" | "deleted") => void | Promise<void>;
+    };
+    CREATE_ORGANIZATION: {
+        locale: Locale;
+        organization?: OrganizationRow;
+        onCreated: () => void | Promise<void>;
+    };
     RECIPE_VIDEO: { videoUrl: string; title: string };
     RECIPE_DETAIL: RecipeDetailModalProps;
     AI_CHAT_ASSISTANT: AiChatAssistantModalProps;
@@ -94,6 +108,9 @@ export type ModalPropsMap = {
 };
 
 export type ModalOptions = {
+    confirmForm?: string;
+    confirmDisabled?: boolean;
+    cancelDisabled?: boolean;
     hideConfirmButton?: boolean;
     title?: string;
     width?: number | string;
@@ -135,6 +152,10 @@ class ModalStore {
         this.activeModal = null;
         this.modalProps = {};
         this.modalOptions = {};
+    }
+
+    setModalOptions(options: Partial<ModalOptions>) {
+        this.modalOptions = { ...this.modalOptions, ...options };
     }
 
     setModalProps<TModal extends ModalType>(

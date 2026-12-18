@@ -151,13 +151,9 @@ it("adds a subordinate in the selected department with Job title and optional me
     });
 });
 
-it("shows organization summaries with accessible row actions and saves edits through the existing API", async () => {
+it("opens prefilled organization editing in the shared modal and refreshes after saving", async () => {
     const fetchMock = vi
         .fn()
-        .mockResolvedValueOnce({
-            ok: true,
-            json: async () => ({ saved: true }),
-        })
         .mockResolvedValueOnce({ ok: true, json: async () => data });
     vi.stubGlobal("fetch", fetchMock);
     render(
@@ -180,11 +176,12 @@ it("shows organization summaries with accessible row actions and saves edits thr
         screen.getAllByRole("columnheader").map((header) => header.textContent),
     ).toEqual([
         t.name,
-        t.status,
         t.employeeCount,
         t.departmentCount,
+        t.locationCount,
         t.actions,
     ]);
+    expect(screen.getByRole("heading", { name: t.organizations })).toBeTruthy();
     expect(
         screen.getByRole("link", { name: t.manage }).getAttribute("href"),
     ).toBe("/owner/organizations/resort?lang=en");
@@ -193,34 +190,46 @@ it("shows organization summaries with accessible row actions and saves edits thr
     expect(screen.queryByRole("button", { name: t.addUser })).toBeNull();
     expect(screen.queryByText("Accounting manager")).toBeNull();
 
+    fireEvent.click(screen.getByRole("button", { name: t.addOrganization }));
+    expect(openModal).toHaveBeenCalledWith(
+        "CREATE_ORGANIZATION",
+        {
+            locale: "en",
+            onCreated: expect.any(Function),
+        },
+        {
+            title: t.createOrganization,
+            cancelText: t.cancel,
+            confirmText: t.save,
+        },
+    );
+    expect(screen.queryByLabelText(t.name)).toBeNull();
+    openModal.mockClear();
+
     fireEvent.click(screen.getByRole("button", { name: `${t.edit}: Resort` }));
-    expect((screen.getByLabelText(t.name) as HTMLInputElement).value).toBe(
-        "Resort",
+    expect(openModal).toHaveBeenCalledWith(
+        "CREATE_ORGANIZATION",
+        {
+            locale: "en",
+            organization: expect.objectContaining({
+                id: org,
+                name: "Resort",
+                slug: "resort",
+            }),
+            onCreated: expect.any(Function),
+        },
+        {
+            title: t.editOrganization,
+            cancelText: t.cancel,
+            confirmText: t.save,
+        },
     );
-    expect((screen.getByLabelText(t.slug) as HTMLInputElement).disabled).toBe(
-        true,
-    );
-    fireEvent.change(screen.getByLabelText(t.name), {
-        target: { value: "Updated Resort" },
+    expect(screen.queryByLabelText(t.name)).toBeNull();
+    await openModal.mock.calls[0][1].onCreated();
+    expect(fetchMock).toHaveBeenCalledWith("/api/owner/dashboard", {
+        cache: "no-store",
     });
-    fireEvent.click(screen.getByRole("button", { name: t.save }));
-    await waitFor(() =>
-        expect(fetchMock).toHaveBeenCalledWith(
-            `/api/owner/organizations/${org}`,
-            {
-                method: "PATCH",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    name: "Updated Resort",
-                    slug: "resort",
-                    status: "active",
-                }),
-            },
-        ),
-    );
-    await waitFor(() =>
-        expect(screen.queryByRole("button", { name: t.save })).toBeNull(),
-    );
+    openModal.mockClear();
 
     fireEvent.click(
         screen.getByRole("button", { name: `${t.delete}: Resort` }),
@@ -230,36 +239,63 @@ it("shows organization summaries with accessible row actions and saves edits thr
         expect.objectContaining({ method: "DELETE" }),
     );
     expect(openModal).toHaveBeenCalledWith(
-        "CONFIRM_ACTION",
+        "DELETE_ORGANIZATION",
         {
-            message: t.confirmDelete,
-            details: `Resort. ${t.deleteOrgHint}`,
+            locale: "en",
+            organization: expect.objectContaining({ id: org }),
+            onChanged: expect.any(Function),
         },
-        expect.objectContaining({
-            confirmText: t.delete,
-            onConfirm: expect.any(Function),
-        }),
+        {
+            title: t.deleteOrganization,
+            cancelText: t.cancel,
+            confirmText: t.makeInactive,
+        },
     );
-    fetchMock
-        .mockResolvedValueOnce({
-            ok: true,
-            json: async () => ({ deleted: true }),
-        })
-        .mockResolvedValueOnce({
-            ok: true,
-            json: async () => ({ ...data, organizations: [] }),
-        });
-    openModal.mock.calls[0][2].onConfirm();
-    await waitFor(() =>
-        expect(fetchMock).toHaveBeenCalledWith(
-            `/api/owner/organizations/${org}`,
-            {
-                method: "DELETE",
-                headers: { "Content-Type": "application/json" },
-            },
-        ),
-    );
+    fetchMock.mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ ...data, organizations: [] }),
+    });
+    await openModal.mock.calls[0][1].onChanged("deleted");
     await waitFor(() =>
         expect(screen.queryByRole("link", { name: t.manage })).toBeNull(),
     );
+});
+
+it("shows the location count and updates it when fresh server data arrives", () => {
+    const initial = organizationSummaries(data);
+    const actor = {
+        id: "owner",
+        email: "owner@example.com",
+        firstName: "Owner",
+        secondName: "Account",
+        accessLevel: "super_admin" as const,
+        organizationId: "",
+        locations: [],
+    };
+    const { rerender } = render(
+        <OwnerDashboard
+            initialOrganizations={initial}
+            actor={actor}
+            labels={t}
+            locale="en"
+        />,
+    );
+    const locationText = () =>
+        screen
+            .getByRole("link", { name: t.manage })
+            .closest("tr")!
+            .querySelectorAll("td")[3].textContent;
+    expect(locationText()).toBe("0");
+    rerender(
+        <OwnerDashboard
+            initialOrganizations={initial.map((row) => ({
+                ...row,
+                locationCount: 4,
+            }))}
+            actor={actor}
+            labels={t}
+            locale="en"
+        />,
+    );
+    expect(locationText()).toBe("4");
 });

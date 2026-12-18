@@ -1,0 +1,72 @@
+.delete-organization-modal {
+  display: grid;
+  gap: 20px;
+  color: var(--color-text-primary);
+
+  &__name {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+  }
+  fieldset {
+    display: grid;
+    gap: 12px;
+    border: none;
+    padding: 0;
+    min-width: 0;
+  }
+  legend {
+    margin-bottom: 12px;
+    font-size: 16px;
+  }
+  &__choice {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px;
+    border: 1px solid var(--color_neutral-200);
+    border-radius: var(--border-radius_8);
+    cursor: pointer;
+    &:has(input:checked) {
+      border-color: var(--color_primary-300);
+    }
+    input {
+      margin-top: 4px;
+      accent-color: var(--color_primary-300);
+    }
+    > span {
+      display: grid;
+      gap: 6px;
+    }
+    strong {
+      font-size: 16px;
+    }
+    span span {
+      color: var(--color_neutral-700);
+      font-size: 14px;
+      line-height: 1.4;
+    }
+  }
+  &__key {
+    display: grid;
+    gap: 10px;
+    p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--color_neutral-700);
+    }
+    label {
+      font-size: 16px;
+      font-weight: 700;
+    }
+    > .ant-input {
+      min-height: 44px;
+      border-radius: var(--border-radius_8);
+      font-size: 16px;
+    }
+  }
+}
+.app-modal--delete-organization .app-modal__button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}

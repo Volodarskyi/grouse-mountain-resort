@@ -11,6 +11,7 @@ import { Locale } from "@/i18n/config";
 
 import "./Header.Styles.scss";
 import { ModuleHeaderSubtitle } from "./ModuleHeaderSubtitle";
+import { HeaderMenuButton } from "./HeaderMenuButton";
 
 type HeaderProps = {
     lang: Locale;
@@ -107,39 +108,43 @@ export function Header({
             )}
 
             <div className="header__actions">
-                <div className="header__language-switcher">
-                    <span
-                        className={`header__language-indicator ${
-                            activeLang === "fr"
-                                ? "header__language-indicator--right"
-                                : ""
-                        }`}
-                    />
+                {pathname?.match(/\/orders(?:\/|$)/) ? (
+                    <div className="header__language-switcher">
+                        <span
+                            className={`header__language-indicator ${
+                                activeLang === "fr"
+                                    ? "header__language-indicator--right"
+                                    : ""
+                            }`}
+                        />
 
-                    <button
-                        type="button"
-                        onClick={() => handleLanguageChange("en")}
-                        className={`header__language-button ${
-                            activeLang === "en"
-                                ? "header__language-button--active"
-                                : ""
-                        }`}
-                    >
-                        EN
-                    </button>
+                        <button
+                            type="button"
+                            onClick={() => handleLanguageChange("en")}
+                            className={`header__language-button ${
+                                activeLang === "en"
+                                    ? "header__language-button--active"
+                                    : ""
+                            }`}
+                        >
+                            EN
+                        </button>
 
-                    <button
-                        type="button"
-                        onClick={() => handleLanguageChange("fr")}
-                        className={`header__language-button ${
-                            activeLang === "fr"
-                                ? "header__language-button--active"
-                                : ""
-                        }`}
-                    >
-                        FR
-                    </button>
-                </div>
+                        <button
+                            type="button"
+                            onClick={() => handleLanguageChange("fr")}
+                            className={`header__language-button ${
+                                activeLang === "fr"
+                                    ? "header__language-button--active"
+                                    : ""
+                            }`}
+                        >
+                            FR
+                        </button>
+                    </div>
+                ) : (
+                    <HeaderMenuButton locale={lang} />
+                )}
             </div>
         </header>
     );

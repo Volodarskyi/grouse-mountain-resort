@@ -7,6 +7,7 @@ import type {
     DrawerOptions,
     DrawerPropsMap,
     DrawerType,
+    HeaderMenuDrawerProps,
     OrderCartDrawerProps,
     OrderNavDrawerProps,
 } from "@/store/reducers/drawerStore";
@@ -19,11 +20,21 @@ type DrawerDefinition<TDrawer extends DrawerType> = {
 const OrderNavDrawer = dynamic<OrderNavDrawerProps>(
     () => import("./bodies/OrderNavDrawer"),
 );
+const HeaderMenuDrawer = dynamic<HeaderMenuDrawerProps>(
+    () => import("./bodies/HeaderMenuDrawer"),
+);
 const OrderCartDrawer = dynamic<OrderCartDrawerProps>(
     () => import("./bodies/OrderCartDrawer"),
 );
 
 export const DRAWER_REGISTRY = {
+    HEADER_MENU: {
+        Component: HeaderMenuDrawer,
+        defaultOptions: {
+            placement: "right",
+            size: 340,
+        },
+    },
     ORDER_NAV: {
         Component: OrderNavDrawer,
         defaultOptions: {

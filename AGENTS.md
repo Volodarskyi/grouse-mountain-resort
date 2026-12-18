@@ -57,6 +57,7 @@ This version has breaking changes - APIs, conventions, and file structure may al
 - Commit messages use `[TYPE]:description.`. Allowed types: `FEAT` for new functionality, `FIX` for bug fixes, `REF` for refactoring, `ADD` for adding a library, and `VER` for version changes. Use uppercase types, a concise English description, no space after the colon, and a final period. Check recent commits and the actual changes before suggesting a message; do not use `feat(scope): ...` or substitute other type names.
 - Each typed entry `[TYPE]:description.` must be no more than 75 characters, including the type prefix, punctuation, spaces and final period. Apply this limit separately to every typed entry when a commit contains multiple types.
 - A single commit may include multiple typed entries when it contains different kinds of changes. Keep each entry concise and use its own `[TYPE]:description.` format, for example: `[FEAT]:add organization management, employee hierarchy and UI updates.` + `[REF]:unify icon rendering and styling.`. Describe the full intended commit scope, not only the most recent task.
+- Return requested commit messages as plain text only, without code fences, inline code, headings, or explanatory commentary, so the entire response can be copied directly.
 - Use the `@/*` TypeScript path alias for imports from `src`.
 - Keep routes in `src/app`; add localized pages under `src/app/[lang]` when locale-aware routing is restored.
 - Supported locales are defined in `src/i18n/config.ts`; currently `en` and `fr`, with `en` as `defaultLocale`.

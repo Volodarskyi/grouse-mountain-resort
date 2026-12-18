@@ -1,9 +1,30 @@
 const en = {
+    headerMenu: {
+        title: "Menu",
+        openMenu: "Open Menu",
+        closeMenu: "Close Menu",
+        language: "Language",
+    },
     ownerDashboard: {
+        deleteOrganization: "Delete Organization",
+        organizationDeleteChoice: "Choose what to do with this organization.",
+        makeInactive: "Make Inactive",
+        inactiveOrganizationHint: "Keep the organization and its data, and mark it as inactive.",
+        deletePermanently: "Delete Permanently",
+        permanentOrganizationHint: "This cannot be undone. Enter the deletion key to continue.",
+        deletionKey: "Deletion key",
+        createOrganization: "Create Organization",
+        organizationName: "Organization name",
+        organizationLogo: "Logo",
+        addLogo: "Add Image",
+        changeLogo: "Change Image",
+        uploadingLogo: "Uploading…",
+        logoRequirements: "JPG, PNG or WebP, up to 5 MB.",
         manage: "Manage",
         manageOrganization: "Organization management",
         employeeCount: "Employees",
         departmentCount: "Departments",
+        locationCount: "Locations",
         backToOrganizations: "Back to organizations",
         structure: "Organization structure",
         selectOrganization: "Select an organization",
@@ -80,6 +101,9 @@ const en = {
             "fired": "Access disabled"
         },
         "errors": {
+            invalidDeletionKey: "The deletion key is incorrect or unavailable.",
+            invalidLogo: "Choose a JPG, PNG or WebP image up to 5 MB.",
+            logoStorageUnavailable: "Logo storage is unavailable. Try again later or save without a logo.",
             hierarchyCycle: "An employee cannot report to themselves or one of their subordinates.",
             hasSubordinates: "Reassign the subordinates before moving, dismissing or deleting their manager.",
 

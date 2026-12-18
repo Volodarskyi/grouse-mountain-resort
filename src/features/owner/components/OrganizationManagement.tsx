@@ -16,7 +16,7 @@ import type {
 } from "../model/ownerTypes";
 import { OrganizationStructure } from "./OrganizationStructure";
 import { descendantIds } from "../lib/employeeTree";
-import { SignOutButton } from "./SignOutButton";
+import { HeaderMenuButton } from "@/components/layout/Header/HeaderMenuButton";
 import "./OwnerDashboard.Styles.scss";
 
 type Labels = Dictionary["ownerDashboard"];
@@ -33,9 +33,7 @@ export function OrganizationManagement({
 }) {
     const [data, setData] = useState(initialData);
     const organization = data.organizations[0];
-    const [orgForm] = Form.useForm();
     const [userForm] = Form.useForm();
-    const [orgEditor, setOrgEditor] = useState<{ id?: string } | null>(null);
     const [userEditor, setUserEditor] = useState<{
         id?: string;
         isOwner: boolean;
@@ -89,7 +87,6 @@ export function OrganizationManagement({
                 });
                 return false;
             }
-            setOrgEditor(null);
             setUserEditor(null);
             setFeedback({
                 type: result.invitationSent === false ? "warning" : "success",
@@ -124,12 +121,37 @@ export function OrganizationManagement({
             setBusy(false);
         }
     }
-    function editOrg(row?: OrganizationRow) {
-        orgForm.resetFields();
-        orgForm.setFieldsValue(row ?? { name: "", slug: "", status: "active" });
-        setOrgEditor(row ? { id: row.id } : {});
+    function editOrg(row: OrganizationRow) {
         setUserEditor(null);
         setFeedback(null);
+        modalStore.openModal(
+            "CREATE_ORGANIZATION",
+            {
+                locale,
+                organization: row,
+                onCreated: async () => {
+                    try {
+                        const response = await fetch(
+                            `/api/org/${row.slug}/management`,
+                            { cache: "no-store" },
+                        );
+                        if (!response.ok) throw new Error();
+                        setData(await response.json());
+                        setFeedback({ type: "success", text: t.saved });
+                    } catch {
+                        setFeedback({
+                            type: "error",
+                            text: t.errors.unavailable,
+                        });
+                    }
+                },
+            },
+            {
+                title: t.editOrganization,
+                cancelText: t.cancel,
+                confirmText: t.save,
+            },
+        );
     }
     function editUser(row?: UserRow) {
         userForm.resetFields();
@@ -153,7 +175,6 @@ export function OrganizationManagement({
             isOwner: row?.isOwner ?? false,
             status: row?.status ?? "pending",
         });
-        setOrgEditor(null);
         setFeedback(null);
     }
     function addEmployee(department: StructureOption, manager?: UserRow) {
@@ -170,6 +191,41 @@ export function OrganizationManagement({
         );
     }
     function confirmDelete(url: string, name: string, isUser: boolean) {
+        if (!isUser) {
+            modalStore.openModal(
+                "DELETE_ORGANIZATION",
+                {
+                    locale,
+                    organization,
+                    onChanged: async (result) => {
+                        if (result === "deleted") {
+                            window.location.replace(`/owner?lang=${locale}`);
+                            return;
+                        }
+                        try {
+                            const response = await fetch(
+                                `/api/org/${organization.slug}/management`,
+                                { cache: "no-store" },
+                            );
+                            if (!response.ok) throw new Error();
+                            setData(await response.json());
+                            setFeedback({ type: "success", text: t.saved });
+                        } catch {
+                            setFeedback({
+                                type: "error",
+                                text: t.errors.unavailable,
+                            });
+                        }
+                    },
+                },
+                {
+                    title: t.deleteOrganization,
+                    cancelText: t.cancel,
+                    confirmText: t.makeInactive,
+                },
+            );
+            return;
+        }
         modalStore.openModal(
             "CONFIRM_ACTION",
             {
@@ -203,11 +259,7 @@ export function OrganizationManagement({
                         <p>{organization.name}</p>
                     </div>
                 </div>
-                <SignOutButton
-                    label={t.signOut}
-                    errorLabel={t.errors.unavailable}
-                    locale={locale}
-                />
+                <HeaderMenuButton locale={locale} />
             </header>
             <div className="owner-dashboard__content">
                 {feedback && (
@@ -243,79 +295,6 @@ export function OrganizationManagement({
                             </UiButton>
                         </div>
                     </div>
-                    {orgEditor && (
-                        <Form
-                            form={orgForm}
-                            layout="vertical"
-                            requiredMark={false}
-                            disabled={busy}
-                            className="owner-dashboard__editor"
-                            onFinish={(values) =>
-                                void mutate(
-                                    orgEditor.id
-                                        ? `/api/owner/organizations/${orgEditor.id}`
-                                        : "/api/owner/organizations",
-                                    orgEditor.id ? "PATCH" : "POST",
-                                    values,
-                                )
-                            }
-                        >
-                            <h3>
-                                {orgEditor.id
-                                    ? t.editOrganization
-                                    : t.addOrganization}
-                            </h3>
-                            <div className="owner-dashboard__fields">
-                                <Form.Item
-                                    name="name"
-                                    label={t.name}
-                                    rules={required}
-                                >
-                                    <Input maxLength={150} />
-                                </Form.Item>
-                                <Form.Item
-                                    name="slug"
-                                    label={t.slug}
-                                    extra={t.slugHint}
-                                    rules={[
-                                        ...required,
-                                        {
-                                            pattern:
-                                                /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
-                                            message: t.slugHint,
-                                        },
-                                    ]}
-                                >
-                                    <Input
-                                        maxLength={100}
-                                        disabled={Boolean(orgEditor.id)}
-                                    />
-                                </Form.Item>
-                                <Form.Item name="status" label={t.status}>
-                                    <Select
-                                        options={["active", "inactive"].map(
-                                            (value) => ({
-                                                value,
-                                                label: statusText(value),
-                                            }),
-                                        )}
-                                    />
-                                </Form.Item>
-                            </div>
-                            <div className="owner-dashboard__actions">
-                                <UiButton type="submit" disabled={busy}>
-                                    {t.save}
-                                </UiButton>
-                                <UiButton
-                                    variant="secondary"
-                                    disabled={busy}
-                                    onClick={() => setOrgEditor(null)}
-                                >
-                                    {t.cancel}
-                                </UiButton>
-                            </div>
-                        </Form>
-                    )}
                 </section>
                 {data.canManageStructure && (
                     <OrganizationStructure

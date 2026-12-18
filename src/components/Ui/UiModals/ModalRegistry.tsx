@@ -43,6 +43,26 @@ const TestModal = dynamic<ModalPropsMap["TEST_MODAL"]>(
 );
 
 export const MODAL_REGISTRY = {
+    DELETE_ORGANIZATION: {
+        Component: dynamic<ModalPropsMap["DELETE_ORGANIZATION"]>(
+            () => import("@/features/owner/components/DeleteOrganizationModal"),
+        ),
+        defaultOptions: {
+            width: 520,
+            confirmForm: "delete-organization-form",
+            className: "app-modal--delete-organization",
+        },
+    },
+    CREATE_ORGANIZATION: {
+        Component: dynamic<ModalPropsMap["CREATE_ORGANIZATION"]>(
+            () => import("@/features/owner/components/CreateOrganizationModal"),
+        ),
+        defaultOptions: {
+            width: 520,
+            confirmForm: "create-organization-form",
+            className: "app-modal--create-organization",
+        },
+    },
     RECIPE_VIDEO: {
         Component: dynamic<ModalPropsMap["RECIPE_VIDEO"]>(
             () => import("./bodies/RecipeVideo"),

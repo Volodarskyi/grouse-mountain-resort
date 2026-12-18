@@ -4,6 +4,7 @@ export type OrganizationRow = {
     slug: string;
     defaultLocationSlug: string;
     status: "active" | "inactive";
+    logoUrl?: string;
 };
 export type LocationOption = {
     id: string;
@@ -15,6 +16,7 @@ export type LocationOption = {
 export type OrganizationSummary = OrganizationRow & {
     employeeCount: number;
     departmentCount: number;
+    locationCount: number;
 };
 export type UserRow = {
     id: string;

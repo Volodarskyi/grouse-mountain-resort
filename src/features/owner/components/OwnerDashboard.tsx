@@ -1,7 +1,7 @@
 "use client";
 
-import { Alert, Form, Input, Select, Table, Tooltip } from "antd";
-import { useRef, useState } from "react";
+import { Alert, Table, Tooltip } from "antd";
+import { useState } from "react";
 import { UiButton } from "@/components/Ui/UiButton/UiButton";
 import { UiIcon } from "@/components/Ui/UiIcon/UiIcon";
 import { useStores } from "@/store/hooks/useStores";
@@ -10,7 +10,7 @@ import type { Locale } from "@/i18n/config";
 import type { AuthUser } from "@/features/auth/lib/session";
 import type { OrganizationSummary, OwnerData } from "../model/ownerTypes";
 import { organizationSummaries } from "../lib/organizationManagement";
-import { SignOutButton } from "./SignOutButton";
+import { HeaderMenuButton } from "@/components/layout/Header/HeaderMenuButton";
 import "./OwnerDashboard.Styles.scss";
 
 type Labels = Dictionary["ownerDashboard"];
@@ -26,61 +26,34 @@ export function OwnerDashboard({
     labels: Labels;
     locale: Locale;
 }) {
-    const [organizations, setOrganizations] = useState(initialOrganizations);
-    const [creating, setCreating] = useState(false);
-    const [editingId, setEditingId] = useState<string | null>(null);
+    const [organizationUpdate, setOrganizationUpdate] = useState<{
+        source: OrganizationSummary[];
+        rows: OrganizationSummary[];
+    } | null>(null);
+    const organizations =
+        organizationUpdate && organizationUpdate.source === initialOrganizations
+            ? organizationUpdate.rows
+            : initialOrganizations;
+    function setOrganizations(rows: OrganizationSummary[]) {
+        setOrganizationUpdate({ source: initialOrganizations, rows });
+    }
     const { modalStore } = useStores();
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState("");
-    const [form] = Form.useForm();
-    const pending = useRef(false);
-    const required = [
-        { required: true, whitespace: true, message: t.required },
-    ];
-    const statusText = (status: string) =>
-        t.statuses[status as keyof typeof t.statuses] ?? status;
 
-    async function mutateOrganization(
-        url: string,
-        method: string,
-        values?: unknown,
-    ) {
-        if (pending.current) return;
-        pending.current = true;
+    async function refreshOrganizations() {
         setBusy(true);
-        setError("");
         try {
-            const response = await fetch(url, {
-                method,
-                headers: { "Content-Type": "application/json" },
-                ...(values === undefined
-                    ? {}
-                    : { body: JSON.stringify(values) }),
-            });
-            const result = await response.json();
-            if (response.status === 401) {
-                window.location.replace(`/login?lang=${locale}`);
-                return;
-            }
-            if (!response.ok) {
-                setError(
-                    t.errors[result.error as keyof Labels["errors"]] ??
-                        t.errors.unavailable,
-                );
-                return;
-            }
-            setCreating(false);
-            const fresh = await fetch("/api/owner/dashboard", {
+            const response = await fetch("/api/owner/dashboard", {
                 cache: "no-store",
             });
-            if (!fresh.ok) throw new Error();
+            if (!response.ok) throw new Error();
             setOrganizations(
-                organizationSummaries((await fresh.json()) as OwnerData),
+                organizationSummaries((await response.json()) as OwnerData),
             );
         } catch {
             setError(t.errors.unavailable);
         } finally {
-            pending.current = false;
             setBusy(false);
         }
     }
@@ -95,11 +68,7 @@ export function OwnerDashboard({
                         {t.superAdmin}
                     </p>
                 </div>
-                <SignOutButton
-                    label={t.signOut}
-                    errorLabel={t.errors.unavailable}
-                    locale={locale}
-                />
+                <HeaderMenuButton locale={locale} />
             </header>
             <div className="owner-dashboard__content">
                 {error && (
@@ -107,128 +76,68 @@ export function OwnerDashboard({
                 )}
                 <section>
                     <div className="owner-dashboard__section-heading">
-                        <h2>
-                            {t.organizations} ({organizations.length})
-                        </h2>
-                        <UiButton
-                            disabled={busy}
-                            onClick={() => {
-                                form.resetFields();
-                                setEditingId(null);
-                                setCreating(true);
-                                setError("");
-                            }}
-                        >
-                            {t.addOrganization}
-                        </UiButton>
+                        <h2>{t.organizations}</h2>
                     </div>
-                    {creating && (
-                        <Form
-                            form={form}
-                            layout="vertical"
-                            requiredMark={false}
-                            disabled={busy}
-                            initialValues={{
-                                name: "",
-                                slug: "",
-                                status: "active",
-                            }}
-                            className="owner-dashboard__editor"
-                            onFinish={(values) =>
-                                mutateOrganization(
-                                    editingId
-                                        ? `/api/owner/organizations/${editingId}`
-                                        : "/api/owner/organizations",
-                                    editingId ? "PATCH" : "POST",
-                                    values,
-                                )
-                            }
-                        >
-                            <h3>
-                                {editingId
-                                    ? t.editOrganization
-                                    : t.addOrganization}
-                            </h3>
-                            <div className="owner-dashboard__fields">
-                                <Form.Item
-                                    name="name"
-                                    label={t.name}
-                                    rules={required}
-                                >
-                                    <Input maxLength={150} />
-                                </Form.Item>
-                                <Form.Item
-                                    name="slug"
-                                    label={t.slug}
-                                    extra={t.slugHint}
-                                    rules={[
-                                        ...required,
-                                        {
-                                            pattern:
-                                                /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
-                                            message: t.slugHint,
-                                        },
-                                    ]}
-                                >
-                                    <Input
-                                        maxLength={100}
-                                        disabled={Boolean(editingId)}
-                                    />
-                                </Form.Item>
-                                <Form.Item name="status" label={t.status}>
-                                    <Select
-                                        options={["active", "inactive"].map(
-                                            (value) => ({
-                                                value,
-                                                label: statusText(value),
-                                            }),
-                                        )}
-                                    />
-                                </Form.Item>
-                            </div>
-                            <div className="owner-dashboard__actions">
-                                <UiButton type="submit" disabled={busy}>
-                                    {t.save}
-                                </UiButton>
-                                <UiButton
-                                    variant="secondary"
-                                    disabled={busy}
-                                    onClick={() => setCreating(false)}
-                                >
-                                    {t.cancel}
-                                </UiButton>
-                            </div>
-                        </Form>
-                    )}
                     <Table<OrganizationSummary>
                         className="owner-dashboard__organizations-table"
                         rowKey="id"
+                        rowClassName={(organization) =>
+                            organization.status === "inactive"
+                                ? "owner-dashboard__organization--inactive"
+                                : ""
+                        }
                         dataSource={organizations}
                         loading={busy}
                         pagination={false}
                         scroll={{ x: 760 }}
                         locale={{ emptyText: t.noOrganizations }}
+                        footer={() => (
+                            <UiButton
+                                className="owner-dashboard__add-organization"
+                                aria-label={t.addOrganization}
+                                title={t.addOrganization}
+                                disabled={busy}
+                                onClick={() => {
+                                    setError("");
+                                    modalStore.openModal(
+                                        "CREATE_ORGANIZATION",
+                                        {
+                                            locale,
+                                            onCreated: refreshOrganizations,
+                                        },
+                                        {
+                                            title: t.createOrganization,
+                                            cancelText: t.cancel,
+                                            confirmText: t.save,
+                                        },
+                                    );
+                                }}
+                            >
+                                <UiIcon src="/assets/icons/icon-plus.svg" />
+                            </UiButton>
+                        )}
                         columns={[
                             { title: t.name, dataIndex: "name", width: "32%" },
                             {
-                                title: t.status,
-                                dataIndex: "status",
-                                render: statusText,
-                            },
-                            {
                                 title: t.employeeCount,
                                 dataIndex: "employeeCount",
-                                align: "right",
+                                align: "left",
                             },
                             {
                                 title: t.departmentCount,
                                 dataIndex: "departmentCount",
-                                align: "right",
+                                align: "left",
+                            },
+                            {
+                                title: t.locationCount,
+                                dataIndex: "locationCount",
+                                align: "left",
                             },
                             {
                                 title: t.actions,
                                 align: "right",
                                 width: 184,
+                                className: "owner-dashboard__actions-cell",
                                 render: (_, organization) => (
                                     <div className="owner-dashboard__row-actions">
                                         <Tooltip title={t.manage}>
@@ -252,15 +161,22 @@ export function OwnerDashboard({
                                                 disabled={busy}
                                                 aria-label={`${t.edit}: ${organization.name}`}
                                                 onClick={() => {
-                                                    form.resetFields();
-                                                    form.setFieldsValue(
-                                                        organization,
-                                                    );
-                                                    setEditingId(
-                                                        organization.id,
-                                                    );
-                                                    setCreating(true);
                                                     setError("");
+                                                    modalStore.openModal(
+                                                        "CREATE_ORGANIZATION",
+                                                        {
+                                                            locale,
+                                                            organization,
+                                                            onCreated:
+                                                                refreshOrganizations,
+                                                        },
+                                                        {
+                                                            title: t.editOrganization,
+                                                            cancelText:
+                                                                t.cancel,
+                                                            confirmText: t.save,
+                                                        },
+                                                    );
                                                 }}
                                             >
                                                 <UiIcon src="/assets/icons/icon-edit.svg" />
@@ -275,24 +191,19 @@ export function OwnerDashboard({
                                                 aria-label={`${t.delete}: ${organization.name}`}
                                                 onClick={() =>
                                                     modalStore.openModal(
-                                                        "CONFIRM_ACTION",
+                                                        "DELETE_ORGANIZATION",
                                                         {
-                                                            message:
-                                                                t.confirmDelete,
-                                                            details: `${organization.name}. ${t.deleteOrgHint}`,
+                                                            locale,
+                                                            organization,
+                                                            onChanged:
+                                                                refreshOrganizations,
                                                         },
                                                         {
-                                                            title: t.delete,
+                                                            title: t.deleteOrganization,
                                                             cancelText:
                                                                 t.cancel,
                                                             confirmText:
-                                                                t.delete,
-                                                            onConfirm: () => {
-                                                                void mutateOrganization(
-                                                                    `/api/owner/organizations/${organization.id}`,
-                                                                    "DELETE",
-                                                                );
-                                                            },
+                                                                t.makeInactive,
                                                         },
                                                     )
                                                 }

@@ -66,14 +66,19 @@ const UiModalRoot = observer(() => {
                         type="button"
                         className="app-modal__button app-modal__button--secondary"
                         onClick={handleCancel}
+                        disabled={options.cancelDisabled}
                     >
                         {formatButtonLabel(options.cancelText ?? "Cancel")}
                     </button>
                     {!options.hideConfirmButton && (
                         <button
-                            type="button"
+                            type={options.confirmForm ? "submit" : "button"}
+                            form={options.confirmForm}
+                            disabled={options.confirmDisabled}
                             className="app-modal__button"
-                            onClick={handleConfirm}
+                            onClick={
+                                options.confirmForm ? undefined : handleConfirm
+                            }
                         >
                             {formatButtonLabel(
                                 options.confirmText ?? "Confirm",

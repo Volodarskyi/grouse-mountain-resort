@@ -1,4 +1,5 @@
 @use "../../../styles/safeArea";
+@use "../../../styles/moduleHeader" as moduleHeader;
 
 .app-drawer {
   .ant-drawer-content {
@@ -60,6 +61,62 @@
 .app-drawer-nav {
   display: grid;
   gap: 12px;
+}
+
+.app-drawer--menu .ant-drawer-content {
+  background: transparent;
+}
+
+.app-drawer--menu .ant-drawer-header .ant-drawer-close {
+  @include moduleHeader.back-button;
+  margin-inline: 0 16px;
+}
+
+.app-drawer.app-drawer--menu.app-drawer__menu-surface.ant-drawer-section {
+  border: none;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.78) 0%,
+    rgba(238, 240, 243, 0.62) 100%
+  );
+  box-shadow:
+    0 6px 8px rgba(0, 0, 0, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.86);
+  -webkit-backdrop-filter: blur(24px) saturate(145%);
+  backdrop-filter: blur(24px) saturate(145%);
+}
+
+// Fading an ancestor isolates backdrop-filter until the fade completes.
+.ant-drawer .ant-drawer-content-wrapper.app-drawer__menu-wrapper {
+  opacity: 1;
+}
+
+.header-menu-drawer {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  min-height: 100%;
+
+  &__language h2 {
+    margin: 0 0 16px;
+    color: var(--color-text-primary);
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  &__languages {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  &__sign-out {
+    margin-top: auto;
+
+    .ui-button {
+      width: 100%;
+    }
+  }
 }
 
 .app-drawer-nav__link {

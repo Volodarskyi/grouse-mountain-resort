@@ -508,6 +508,16 @@ for Front Desk assembly, Kitchen, Bar, and Expo.
 horizontally, while menu items scroll vertically inside the bordered work area.
 Menu item detail uses `UiModalRoot`. Order navigation and cart review use the
 shared `UiDrawerRoot` / `drawerStore` flow with right and bottom placements.
+Non-order headers use `HeaderMenuButton` to open the shared `HEADER_MENU`
+drawer. It contains language selection and Sign Out; owner dashboard and
+organization management headers use the same button. Language selection changes
+the `lang` query parameter while preserving the current route, other parameters
+and hash. Existing order header/menu controls are retained. Menu drawer surfaces
+(`HEADER_MENU` and `ORDER_NAV`) share the translucent gradient and 24px backdrop
+blur used by mobile Make Order groups; the cart drawer retains its own surface.
+Menu panels have no bright border. Their sliding wrapper keeps opacity at 1
+during enter/leave so the panel's backdrop blur can sample the page throughout
+the slide instead of appearing only after the ancestor opacity animation ends.
 
 Development seed data is exposed through:
 
@@ -660,14 +670,29 @@ filter. They do not substitute for a deployed MongoDB/SMTP end-to-end test.
 
 An authenticated Super admin sees `/owner` as the management dashboard. Without
 a session, `/owner` redirects to `/login` once a bootstrap owner exists. The
-dashboard lists organizations with their name, status, employee count and
-department count. Each row has circular icon controls for Manage (a link to
-`/owner/organizations/[organizationSlug]`), Edit and Delete. Edit reuses the inline
-organization form and the existing PATCH endpoint; Delete uses shared
-`CONFIRM_ACTION` before calling the existing DELETE endpoint. Employee and
-structure forms are not rendered on `/owner`. Organization creation remains
-available on the dashboard. The overview content is capped at 1280px; the table
-uses a burgundy header with white labels, right-aligned counts and actions, and
+dashboard lists organizations in Name, Employees, Departments, Locations and
+Actions column order, with no organization count beside its heading. Inactive
+organizations use muted row text instead of a status column; their management
+actions remain available. Location counts use the existing visible-location
+directory. Each row has circular icon controls for Manage (a link to
+`/owner/organizations/[organizationSlug]`), Edit and Delete. Edit opens the same
+shared organization modal as Create, with an Edit Organization title and the
+current name and logo prefilled; both the overview and management page use it.
+It saves through the existing PATCH endpoint. Organization Delete opens shared
+`DELETE_ORGANIZATION`, offering Make Inactive (selected by default) or Delete
+Permanently. Permanent deletion requires a user-entered key, sent only to the
+server in `x-email-test-key` and checked against `EMAIL_TEST_KEY` through the
+existing constant-time helper in all environments. The server key is never
+sent to the client. Existing linked-record deletion checks remain in place.
+Employee and
+structure forms are not rendered on `/owner`. The table footer's plus button
+opens `CREATE_ORGANIZATION` through `modalStore`/`UiModalRoot`, with a localized
+Create Organization title, organization-name input and square `UiPhotoUpload`
+logo picker with preview. The shared Cancel/Save footer submits the form without
+closing on validation or server errors; it disables actions during the request.
+The overview content is capped at 1120px; the table
+uses a burgundy header with white left-aligned labels, subtle column dividers,
+left-aligned body text and counts, evenly spaced row actions, and
 the same shadow as location cards. These table styles are scoped to the overview.
 The management page handles the selected organization, its departments, groups,
 locations and employees, including organization editing/deletion through the
@@ -675,8 +700,27 @@ existing `/api/owner/organizations` and `/api/owner/users` mutation routes.
 `/api/owner/dashboard` retains the existing safe directory DTO contract. The
 management page refreshes through `GET /api/org/[organizationSlug]/management`,
 which returns only that organization and its associated records. Forms are
-inline; deletion confirmations use shared `CONFIRM_ACTION`
+inline except organization creation/editing; user deletion uses shared `CONFIRM_ACTION`
 through `modalStore`/`UiModalRoot`. Both languages include all new text.
+
+`POST /api/owner/organizations` also accepts multipart `name` and an optional
+`logo` file. Creation generates an ASCII slug with a random suffix and uses
+active status; the existing JSON payload remains supported. Logos are stored in
+the Organization model's optional `logoUrl` field. JPEG, PNG and WebP uploads
+are limited to 5 MiB and checked by content signature. Configured Vercel Blob
+stores logos persistently; development without a Blob token uses
+`public/assets/photo/organizations/<slug>/`. Production without photo storage
+returns a localized error for logo uploads; creating without a logo still works.
+Shared modal options `confirmForm`, `confirmDisabled` and `cancelDisabled` support
+the native form submission and pending state without changing other dialogs.
+The organization directory DTO includes `logoUrl` for the edit preview.
+`PATCH /api/owner/organizations/[id]` also accepts multipart name and an optional
+replacement logo. It updates only those details, retaining the stored slug,
+status and existing logo when no replacement is selected. Existing JSON PATCH
+requests remain supported.
+The same organization deletion dialog is used on the management page.
+Deactivation sends only `{status: "inactive"}` to PATCH and updates no other
+fields or related records. User-deletion dialogs remain `CONFIRM_ACTION`.
 
 Organizations can be created without locations (`defaultLocationSlug` defaults
 to an empty string). Existing slugs are immutable to preserve workspace URLs
