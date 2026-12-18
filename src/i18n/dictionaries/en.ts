@@ -6,6 +6,14 @@ const en = {
         language: "Language",
     },
     ownerDashboard: {
+        managementNavigation: "Organization sections",
+        managementMetrics: "Metrics",
+        managementReports: "Reports",
+        managementDeviceMessage: "To use organization management, use a laptop, desktop computer or iPad Pro in landscape orientation.",
+        managementComingSoon: "This workspace is not available yet.",
+        managementNoSections: "No management sections are available for your account.",
+        managementNoRecords: "No records yet",
+
         deleteOrganization: "Delete Organization",
         organizationDeleteChoice: "Choose what to do with this organization.",
         makeInactive: "Make Inactive",

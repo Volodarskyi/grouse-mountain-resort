@@ -9,6 +9,7 @@ import { employeeTree, type EmployeeNode } from "../lib/employeeTree";
 
 export function OrganizationStructure({
     data,
+    section,
     labels: t,
     busy,
     mutate,
@@ -16,6 +17,7 @@ export function OrganizationStructure({
     editEmployee,
 }: {
     data: OwnerData;
+    section: "departments" | "groups" | "locations";
     labels: Dictionary["ownerDashboard"];
     busy: boolean;
     mutate: (url: string, method: string, body?: unknown) => Promise<boolean>;
@@ -44,33 +46,51 @@ export function OrganizationStructure({
     }
     return (
         <section className="owner-structure">
-            <h2>{t.structure}</h2>
+            <div className="owner-dashboard__section-heading">
+                <h2>
+                    {section === "departments"
+                        ? t.departmentCount
+                        : section === "groups"
+                          ? t.groups
+                          : t.locationCount}{" "}
+                    (
+                    {section === "departments"
+                        ? departments.length
+                        : section === "groups"
+                          ? data.groups.length
+                          : data.locations.length}
+                    )
+                </h2>
+                {data.canManageStructure && (
+                    <UiButton
+                        disabled={busy || !data.canManageStructure}
+                        onClick={() =>
+                            open(
+                                section === "departments"
+                                    ? "department"
+                                    : section === "groups"
+                                      ? "group"
+                                      : "location",
+                            )
+                        }
+                    >
+                        {section === "departments"
+                            ? t.addDepartment
+                            : section === "groups"
+                              ? t.addGroup
+                              : t.addLocation}
+                    </UiButton>
+                )}
+            </div>
             {organization && (
                 <>
-                    <div className="owner-dashboard__actions">
-                        <UiButton
-                            disabled={busy}
-                            onClick={() => open("department")}
-                        >
-                            {t.addDepartment}
-                        </UiButton>
-                        <UiButton disabled={busy} onClick={() => open("group")}>
-                            {t.addGroup}
-                        </UiButton>
-                        <UiButton
-                            disabled={busy}
-                            onClick={() => open("location")}
-                        >
-                            {t.addLocation}
-                        </UiButton>
-                    </div>
                     {kind && (
                         <Form
                             key={`${organizationId}-${kind}`}
                             form={form}
                             layout="vertical"
                             requiredMark={false}
-                            disabled={busy}
+                            disabled={busy || !data.canManageStructure}
                             className="owner-dashboard__editor"
                             onFinish={async (values) => {
                                 const body =
@@ -157,12 +177,15 @@ export function OrganizationStructure({
                                 )}
                             </div>
                             <div className="owner-dashboard__actions">
-                                <UiButton type="submit" disabled={busy}>
+                                <UiButton
+                                    type="submit"
+                                    disabled={busy || !data.canManageStructure}
+                                >
                                     {t.save}
                                 </UiButton>
                                 <UiButton
                                     variant="secondary"
-                                    disabled={busy}
+                                    disabled={busy || !data.canManageStructure}
                                     onClick={() => setKind(null)}
                                 >
                                     {t.cancel}
@@ -170,135 +193,137 @@ export function OrganizationStructure({
                             </div>
                         </Form>
                     )}
-                    <div className="owner-structure__tags">
-                        <div>
-                            <strong>{t.groups}: </strong>
-                            {data.groups
-                                .filter(
-                                    (group) =>
-                                        group.organizationId === organizationId,
-                                )
-                                .map((group) => (
-                                    <Tag key={group.id}>{group.name}</Tag>
-                                ))}
-                        </div>
-                        <div>
-                            <strong>{t.locations}: </strong>
-                            {data.locations
-                                .filter(
-                                    (location) =>
-                                        location.organizationId ===
-                                        organizationId,
-                                )
-                                .map((location) => (
-                                    <Tag key={location.id}>{location.name}</Tag>
-                                ))}
-                        </div>
-                    </div>
-                    {!departments.length && <p>{t.noDepartments}</p>}
-                    {departments.map((department) => (
-                        <div
-                            className="owner-structure__department"
-                            key={department.id}
-                        >
-                            <div className="owner-dashboard__section-heading">
-                                <h3>{department.name}</h3>
-                                <UiButton
-                                    size="s"
-                                    disabled={busy}
-                                    onClick={() => addEmployee(department)}
-                                >
-                                    {t.addEmployee}
-                                </UiButton>
-                            </div>
-                            <Table<EmployeeNode>
-                                key={data.users
-                                    .map(
-                                        (user) =>
-                                            `${user.id}:${user.managerId}`,
-                                    )
-                                    .join(";")}
-                                rowKey="id"
-                                pagination={false}
-                                dataSource={employeeTree(
-                                    data.users,
-                                    department.id,
-                                )}
-                                expandable={{ defaultExpandAllRows: true }}
-                                scroll={{ x: 700 }}
-                                locale={{ emptyText: t.noUsers }}
-                                columns={[
-                                    {
-                                        title: t.name,
-                                        render: (_, user) =>
-                                            `${user.firstName} ${user.secondName}`,
-                                    },
-                                    {
-                                        title: t.jobTitle,
-                                        dataIndex: "jobTitle",
-                                    },
-                                    {
-                                        title: t.groups,
-                                        render: (_, user) =>
-                                            user.groupIds.map((id: string) => (
-                                                <Tag key={id}>
-                                                    {data.groups.find(
-                                                        (group) =>
-                                                            group.id === id,
-                                                    )?.name ?? id}
-                                                </Tag>
-                                            )),
-                                    },
-                                    {
-                                        title: t.locations,
-                                        render: (_, user) =>
-                                            user.locationIds.map(
-                                                (id: string) => (
-                                                    <Tag key={id}>
-                                                        {data.locations.find(
-                                                            (location) =>
-                                                                location.id ===
-                                                                id,
-                                                        )?.name ?? id}
-                                                    </Tag>
+                    {section !== "departments" && (
+                        <Table
+                            rowKey="id"
+                            pagination={false}
+                            dataSource={
+                                section === "groups"
+                                    ? data.groups
+                                    : data.locations
+                            }
+                            locale={{ emptyText: t.managementNoRecords }}
+                            columns={[{ title: t.name, dataIndex: "name" }]}
+                        />
+                    )}
+                    {section === "departments" && !departments.length && (
+                        <p>{t.noDepartments}</p>
+                    )}
+                    {(section === "departments" ? departments : []).map(
+                        (department) => (
+                            <div
+                                className="owner-structure__department"
+                                key={department.id}
+                            >
+                                <div className="owner-dashboard__section-heading">
+                                    <h3>{department.name}</h3>
+                                    <UiButton
+                                        size="s"
+                                        disabled={
+                                            busy || !data.canManageStructure
+                                        }
+                                        onClick={() => addEmployee(department)}
+                                    >
+                                        {t.addEmployee}
+                                    </UiButton>
+                                </div>
+                                <Table<EmployeeNode>
+                                    key={data.users
+                                        .map(
+                                            (user) =>
+                                                `${user.id}:${user.managerId}`,
+                                        )
+                                        .join(";")}
+                                    rowKey="id"
+                                    pagination={false}
+                                    dataSource={employeeTree(
+                                        data.users,
+                                        department.id,
+                                    )}
+                                    expandable={{ defaultExpandAllRows: true }}
+                                    scroll={{ x: 700 }}
+                                    locale={{ emptyText: t.noUsers }}
+                                    columns={[
+                                        {
+                                            title: t.name,
+                                            render: (_, user) =>
+                                                `${user.firstName} ${user.secondName}`,
+                                        },
+                                        {
+                                            title: t.jobTitle,
+                                            dataIndex: "jobTitle",
+                                        },
+                                        {
+                                            title: t.groups,
+                                            render: (_, user) =>
+                                                user.groupIds.map(
+                                                    (id: string) => (
+                                                        <Tag key={id}>
+                                                            {data.groups.find(
+                                                                (group) =>
+                                                                    group.id ===
+                                                                    id,
+                                                            )?.name ?? id}
+                                                        </Tag>
+                                                    ),
                                                 ),
+                                        },
+                                        {
+                                            title: t.locations,
+                                            render: (_, user) =>
+                                                user.locationIds.map(
+                                                    (id: string) => (
+                                                        <Tag key={id}>
+                                                            {data.locations.find(
+                                                                (location) =>
+                                                                    location.id ===
+                                                                    id,
+                                                            )?.name ?? id}
+                                                        </Tag>
+                                                    ),
+                                                ),
+                                        },
+                                        {
+                                            title: t.actions,
+                                            render: (_, user) => (
+                                                <div className="owner-dashboard__actions">
+                                                    <UiButton
+                                                        size="s"
+                                                        disabled={
+                                                            busy ||
+                                                            !data.canManageStructure ||
+                                                            user.status ===
+                                                                "fired"
+                                                        }
+                                                        onClick={() =>
+                                                            addEmployee(
+                                                                department,
+                                                                user,
+                                                            )
+                                                        }
+                                                    >
+                                                        {t.addSubordinate}
+                                                    </UiButton>
+                                                    <UiButton
+                                                        size="s"
+                                                        disabled={
+                                                            busy ||
+                                                            !data.canManageStructure
+                                                        }
+                                                        onClick={() =>
+                                                            editEmployee(user)
+                                                        }
+                                                    >
+                                                        {t.edit}
+                                                    </UiButton>
+                                                </div>
                                             ),
-                                    },
-                                    {
-                                        title: t.actions,
-                                        render: (_, user) => (
-                                            <div className="owner-dashboard__actions">
-                                                <UiButton
-                                                    size="s"
-                                                    disabled={
-                                                        busy ||
-                                                        user.status === "fired"
-                                                    }
-                                                    onClick={() =>
-                                                        addEmployee(
-                                                            department,
-                                                            user,
-                                                        )
-                                                    }
-                                                >
-                                                    {t.addSubordinate}
-                                                </UiButton>
-                                                <UiButton
-                                                    size="s"
-                                                    disabled={busy}
-                                                    onClick={() =>
-                                                        editEmployee(user)
-                                                    }
-                                                >
-                                                    {t.edit}
-                                                </UiButton>
-                                            </div>
-                                        ),
-                                    },
-                                ]}
-                            />
-                        </div>
-                    ))}
+                                        },
+                                    ]}
+                                />
+                            </div>
+                        ),
+                    )}
                 </>
             )}
         </section>

@@ -115,6 +115,7 @@ it("adds a subordinate in the selected department with Job title and optional me
             locale="en"
         />,
     );
+    fireEvent.click(screen.getByRole("button", { name: t.departmentCount }));
     fireEvent.click(screen.getByRole("button", { name: t.addSubordinate }));
     fireEvent.change(screen.getByLabelText(t.firstName), {
         target: { value: "Sam" },
@@ -298,4 +299,70 @@ it("shows the location count and updates it when fresh server data arrives", () 
         />,
     );
     expect(locationText()).toBe("4");
+});
+
+it("switches independent management workspaces and removes organization actions", () => {
+    render(
+        <OrganizationManagement
+            initialData={data}
+            actor={{
+                id: "owner",
+                email: "owner@example.com",
+                firstName: "Owner",
+                secondName: "Account",
+                accessLevel: "super_admin",
+                organizationId: "",
+                locations: [],
+            }}
+            labels={t}
+            locale="en"
+        />,
+    );
+    expect(
+        screen.queryByRole("button", { name: t.editOrganization }),
+    ).toBeNull();
+    expect(screen.queryByText(t.structure)).toBeNull();
+    expect(screen.getByRole("button", { name: t.addUser })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: t.addDepartment })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: t.groups }));
+    expect(screen.getByRole("button", { name: t.addGroup })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: t.addUser })).toBeNull();
+    expect(screen.queryByRole("button", { name: t.addLocation })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: t.locationCount }));
+    expect(screen.getByRole("button", { name: t.addLocation })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: t.addGroup })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: t.managementReports }));
+    expect(screen.getByText(t.managementComingSoon)).toBeTruthy();
+    expect(screen.queryByRole("table")).toBeNull();
+});
+
+it("renders only supplied section capabilities and their workspaces", () => {
+    render(
+        <OrganizationManagement
+            initialData={data}
+            actor={{
+                id: "owner",
+                email: "owner@example.com",
+                firstName: "Owner",
+                secondName: "Account",
+                accessLevel: "super_admin",
+                organizationId: "",
+                locations: [],
+            }}
+            labels={t}
+            locale="en"
+            availableSections={["reports"]}
+        />,
+    );
+    expect(screen.queryByRole("button", { name: t.users })).toBeNull();
+    expect(
+        screen.queryByRole("button", { name: t.departmentCount }),
+    ).toBeNull();
+    expect(screen.queryByRole("button", { name: t.addUser })).toBeNull();
+    expect(
+        screen
+            .getByRole("button", { name: t.managementReports })
+            .getAttribute("aria-current"),
+    ).toBe("page");
+    expect(screen.getByText(t.managementComingSoon)).toBeTruthy();
 });

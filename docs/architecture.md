@@ -677,7 +677,7 @@ actions remain available. Location counts use the existing visible-location
 directory. Each row has circular icon controls for Manage (a link to
 `/owner/organizations/[organizationSlug]`), Edit and Delete. Edit opens the same
 shared organization modal as Create, with an Edit Organization title and the
-current name and logo prefilled; both the overview and management page use it.
+current name and logo prefilled; organization editing is available in the overview.
 It saves through the existing PATCH endpoint. Organization Delete opens shared
 `DELETE_ORGANIZATION`, offering Make Inactive (selected by default) or Delete
 Permanently. Permanent deletion requires a user-entered key, sent only to the
@@ -695,8 +695,8 @@ uses a burgundy header with white left-aligned labels, subtle column dividers,
 left-aligned body text and counts, evenly spaced row actions, and
 the same shadow as location cards. These table styles are scoped to the overview.
 The management page handles the selected organization, its departments, groups,
-locations and employees, including organization editing/deletion through the
-existing `/api/owner/organizations` and `/api/owner/users` mutation routes.
+locations and employees, using the existing structure and `/api/owner/users` mutation routes.
+Organization Edit/Delete controls are available only in the overview.
 `/api/owner/dashboard` retains the existing safe directory DTO contract. The
 management page refreshes through `GET /api/org/[organizationSlug]/management`,
 which returns only that organization and its associated records. Forms are
@@ -718,7 +718,7 @@ The organization directory DTO includes `logoUrl` for the edit preview.
 replacement logo. It updates only those details, retaining the stored slug,
 status and existing logo when no replacement is selected. Existing JSON PATCH
 requests remain supported.
-The same organization deletion dialog is used on the management page.
+The management page does not expose organization editing or deletion.
 Deactivation sends only `{status: "inactive"}` to PATCH and updates no other
 fields or related records. User-deletion dialogs remain `CONFIRM_ACTION`.
 
@@ -781,6 +781,43 @@ validation/rate limits, permission gates on old and new endpoints, tenant
 membership, owner protection, invitation activation, safe directory DTOs and
 deletion constraints. Tests mock MongoDB and SMTP; deployed database and inbox
 verification remains manual. Build and lint are run only on explicit request.
+
+## Organization management workspace
+
+`OrganizationManagement` uses a left sidebar in fixed entity order: Users,
+Departments, Locations, Groups, Metrics and Reports. Only the selected workspace
+is mounted. Users retain the existing editor/table; departments retain employee
+hierarchies; groups and locations have their own list and creation form. Metrics
+and Reports currently show an explicit unavailable state, without invented data.
+The organization name appears in the shared module header; the repeated body
+heading, organization Edit/Delete actions and Structure heading were removed.
+
+The page targets viewports from 1024 CSS pixels, including iPad Pro landscape.
+Below that width CSS hides the management layout and displays a localized device
+message. The layout uses a 280-320px sidebar, flexible workspace and 1920px maximum
+width; wide tables scroll within their workspace. Sidebar artwork uses square
+40-80px frames sized continuously against viewport height so all six entries fit
+typical laptop windows. Row height follows the artwork plus 24px vertical padding.
+At widths of 1024-1439px the sidebar uses 280px and artwork is capped at 64px;
+larger windows retain the 320px panel and artwork up to 80px.
+The panel stretches with the page,
+with matching 32px gaps below the header and above the page bottom (plus the
+bottom safe inset), a viewport minimum height and additional height for long content.
+
+`availableSections` is a typed component input for server-resolved UI capabilities,
+separate from the actor's identity. Current callers are owner/super-admin routes
+and default to all six sections. Existing `canManageStructure` still controls
+structure writes; it does not hide the entity lists from super admins. Sidebar
+visibility is not API authorization. No new administrative grants are inferred
+from job title, hierarchy, group or location membership.
+
+Future organization, department, group and location administrators should reuse
+this shell: the server must resolve explicit administrative grants, provide the
+allowed sections and load only records within that grant's organization and
+entity scope. Each read/write endpoint must enforce the same scope independently.
+The current session/model only defines `super_admin` and `employee`; provisioning
+and server authorization for delegated administrators are not implemented by this
+layout change. Existing route and mutation authorization is preserved.
 
 ## Departments and employee hierarchy
 

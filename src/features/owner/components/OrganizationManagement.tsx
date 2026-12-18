@@ -8,16 +8,17 @@ import { useStores } from "@/store/hooks/useStores";
 import type { Dictionary } from "@/i18n/getDictionary";
 import type { Locale } from "@/i18n/config";
 import type { AuthUser } from "@/features/auth/lib/session";
-import type {
-    OwnerData,
-    OrganizationRow,
-    UserRow,
-    StructureOption,
-} from "../model/ownerTypes";
+import type { OwnerData, UserRow, StructureOption } from "../model/ownerTypes";
 import { OrganizationStructure } from "./OrganizationStructure";
 import { descendantIds } from "../lib/employeeTree";
 import { HeaderMenuButton } from "@/components/layout/Header/HeaderMenuButton";
+import {
+    OrganizationManagementNavigation,
+    organizationManagementSections,
+    type OrganizationManagementSection,
+} from "./OrganizationManagementNavigation";
 import "./OwnerDashboard.Styles.scss";
+import "./OrganizationManagement.Styles.scss";
 
 type Labels = Dictionary["ownerDashboard"];
 export function OrganizationManagement({
@@ -25,12 +26,22 @@ export function OrganizationManagement({
     actor,
     labels: t,
     locale,
+    availableSections = organizationManagementSections,
 }: {
     initialData: OwnerData;
     actor: AuthUser;
     labels: Labels;
     locale: Locale;
+    /** UI capabilities supplied by the server; API authorization remains server-side. */
+    availableSections?: readonly OrganizationManagementSection[];
 }) {
+    const [selectedSection, setSelectedSection] =
+        useState<OrganizationManagementSection>(
+            availableSections[0] ?? "users",
+        );
+    const activeSection = availableSections.includes(selectedSection)
+        ? selectedSection
+        : availableSections[0];
     const [data, setData] = useState(initialData);
     const organization = data.organizations[0];
     const [userForm] = Form.useForm();
@@ -97,13 +108,6 @@ export function OrganizationManagement({
                           ? t.invitationSent
                           : t.saved,
             });
-            if (
-                method === "DELETE" &&
-                url === `/api/owner/organizations/${organization.id}`
-            ) {
-                window.location.replace(`/owner?lang=${locale}`);
-                return true;
-            }
             const fresh = await fetch(
                 `/api/org/${organization.slug}/management`,
                 {
@@ -120,38 +124,6 @@ export function OrganizationManagement({
             pending.current = false;
             setBusy(false);
         }
-    }
-    function editOrg(row: OrganizationRow) {
-        setUserEditor(null);
-        setFeedback(null);
-        modalStore.openModal(
-            "CREATE_ORGANIZATION",
-            {
-                locale,
-                organization: row,
-                onCreated: async () => {
-                    try {
-                        const response = await fetch(
-                            `/api/org/${row.slug}/management`,
-                            { cache: "no-store" },
-                        );
-                        if (!response.ok) throw new Error();
-                        setData(await response.json());
-                        setFeedback({ type: "success", text: t.saved });
-                    } catch {
-                        setFeedback({
-                            type: "error",
-                            text: t.errors.unavailable,
-                        });
-                    }
-                },
-            },
-            {
-                title: t.editOrganization,
-                cancelText: t.cancel,
-                confirmText: t.save,
-            },
-        );
     }
     function editUser(row?: UserRow) {
         userForm.resetFields();
@@ -178,6 +150,7 @@ export function OrganizationManagement({
         setFeedback(null);
     }
     function addEmployee(department: StructureOption, manager?: UserRow) {
+        setSelectedSection("users");
         editUser();
         userForm.setFieldsValue({
             organizationId: department.organizationId,
@@ -190,47 +163,12 @@ export function OrganizationManagement({
                 ?.scrollIntoView({ behavior: "smooth", block: "start" }),
         );
     }
-    function confirmDelete(url: string, name: string, isUser: boolean) {
-        if (!isUser) {
-            modalStore.openModal(
-                "DELETE_ORGANIZATION",
-                {
-                    locale,
-                    organization,
-                    onChanged: async (result) => {
-                        if (result === "deleted") {
-                            window.location.replace(`/owner?lang=${locale}`);
-                            return;
-                        }
-                        try {
-                            const response = await fetch(
-                                `/api/org/${organization.slug}/management`,
-                                { cache: "no-store" },
-                            );
-                            if (!response.ok) throw new Error();
-                            setData(await response.json());
-                            setFeedback({ type: "success", text: t.saved });
-                        } catch {
-                            setFeedback({
-                                type: "error",
-                                text: t.errors.unavailable,
-                            });
-                        }
-                    },
-                },
-                {
-                    title: t.deleteOrganization,
-                    cancelText: t.cancel,
-                    confirmText: t.makeInactive,
-                },
-            );
-            return;
-        }
+    function confirmDelete(url: string, name: string) {
         modalStore.openModal(
             "CONFIRM_ACTION",
             {
                 message: t.confirmDelete,
-                details: `${name}. ${isUser ? t.deleteUserHint : t.deleteOrgHint}`,
+                details: `${name}. ${t.deleteUserHint}`,
             },
             {
                 title: t.delete,
@@ -261,385 +199,437 @@ export function OrganizationManagement({
                 </div>
                 <HeaderMenuButton locale={locale} />
             </header>
-            <div className="owner-dashboard__content">
-                {feedback && (
-                    <Alert
-                        type={feedback.type}
-                        title={feedback.text}
-                        showIcon
-                        role={feedback.type === "error" ? "alert" : "status"}
-                    />
-                )}
-                <section>
-                    <div className="owner-dashboard__section-heading">
-                        <h2>{organization.name}</h2>
-                        <div className="owner-dashboard__actions">
-                            <UiButton
-                                disabled={busy}
-                                onClick={() => editOrg(organization)}
-                            >
-                                {t.editOrganization}
-                            </UiButton>
-                            <UiButton
-                                variant="secondary"
-                                disabled={busy}
-                                onClick={() =>
-                                    confirmDelete(
-                                        `/api/owner/organizations/${organization.id}`,
-                                        organization.name,
-                                        false,
-                                    )
-                                }
-                            >
-                                {t.delete}
-                            </UiButton>
-                        </div>
-                    </div>
-                </section>
-                {data.canManageStructure && (
-                    <OrganizationStructure
-                        data={data}
-                        labels={t}
-                        busy={busy}
-                        mutate={mutate}
-                        addEmployee={addEmployee}
-                        editEmployee={(user) => {
-                            editUser(user);
-                            requestAnimationFrame(() =>
-                                document
-                                    .getElementById("owner-user-editor")
-                                    ?.scrollIntoView({
-                                        behavior: "smooth",
-                                        block: "start",
-                                    }),
-                            );
-                        }}
-                    />
-                )}
-                <section>
-                    <div className="owner-dashboard__section-heading">
-                        <h2>
-                            {t.users} ({data.users.length})
-                        </h2>
-                        <UiButton disabled={busy} onClick={() => editUser()}>
-                            {t.addUser}
-                        </UiButton>
-                    </div>
-                    {userEditor && (
-                        <Form
-                            id="owner-user-editor"
-                            form={userForm}
-                            layout="vertical"
-                            requiredMark={false}
-                            disabled={busy}
-                            className="owner-dashboard__editor"
-                            onValuesChange={(changed) => {
-                                if (
-                                    "accessLevel" in changed &&
-                                    changed.accessLevel === "super_admin"
-                                )
-                                    userForm.setFieldsValue({
-                                        organizationId: "",
-                                        locationIds: [],
-                                        groupIds: [],
-                                        departmentId: "",
-                                        managerId: "",
-                                    });
-                                if ("organizationId" in changed)
-                                    userForm.setFieldsValue({
-                                        locationIds: [],
-                                        groupIds: [],
-                                        departmentId: "",
-                                        managerId: "",
-                                    });
-                                if ("departmentId" in changed)
-                                    userForm.setFieldValue("managerId", "");
-                            }}
-                            onFinish={(values) => {
-                                const { status, ...fields } = values;
-                                const profile = {
-                                    ...fields,
-                                    organizationId: organization.id,
-                                };
-                                void mutate(
-                                    userEditor.id
-                                        ? `/api/owner/users/${userEditor.id}`
-                                        : "/api/owner/users",
-                                    userEditor.id ? "PATCH" : "POST",
-                                    userEditor.id
-                                        ? { profile, status }
-                                        : { profile, locale },
+            <p className="owner-management__device-message" role="status">
+                {t.managementDeviceMessage}
+            </p>
+            <div className="owner-management__layout">
+                <OrganizationManagementNavigation
+                    availableSections={availableSections}
+                    activeSection={activeSection}
+                    labels={t}
+                    onSelect={setSelectedSection}
+                />
+                <div className="owner-management__workspace">
+                    {feedback && (
+                        <Alert
+                            type={feedback.type}
+                            title={feedback.text}
+                            showIcon
+                            role={
+                                feedback.type === "error" ? "alert" : "status"
+                            }
+                        />
+                    )}
+                    {(activeSection === "departments" ||
+                        activeSection === "groups" ||
+                        activeSection === "locations") && (
+                        <OrganizationStructure
+                            key={activeSection}
+                            section={activeSection}
+                            data={data}
+                            labels={t}
+                            busy={busy}
+                            mutate={mutate}
+                            addEmployee={addEmployee}
+                            editEmployee={(user) => {
+                                setSelectedSection("users");
+                                editUser(user);
+                                requestAnimationFrame(() =>
+                                    document
+                                        .getElementById("owner-user-editor")
+                                        ?.scrollIntoView({
+                                            behavior: "smooth",
+                                            block: "start",
+                                        }),
                                 );
                             }}
-                        >
-                            <h3>{userEditor.id ? t.editUser : t.addUser}</h3>
-                            <p>{t.userInvitationHint}</p>
-                            <div className="owner-dashboard__fields">
-                                <Form.Item
-                                    name="firstName"
-                                    label={t.firstName}
-                                    rules={required}
-                                >
-                                    <Input maxLength={100} />
-                                </Form.Item>
-                                <Form.Item
-                                    name="secondName"
-                                    label={t.secondName}
-                                    rules={required}
-                                >
-                                    <Input maxLength={100} />
-                                </Form.Item>
-                                <Form.Item
-                                    name="email"
-                                    label={t.email}
-                                    rules={[
-                                        {
-                                            required: true,
-                                            type: "email",
-                                            message: t.invalidEmail,
-                                        },
-                                    ]}
-                                    normalize={(value: string) => value.trim()}
-                                >
-                                    <Input type="email" maxLength={254} />
-                                </Form.Item>
-                                <Form.Item
-                                    name="jobTitle"
-                                    label={t.jobTitle}
-                                    rules={required}
-                                >
-                                    <Input maxLength={100} />
-                                </Form.Item>
-                                <Form.Item name="accessLevel" hidden>
-                                    <Input />
-                                </Form.Item>
-                                <Form.Item name="organizationId" hidden>
-                                    <Input />
-                                </Form.Item>
-                                <Form.Item
-                                    name="locationIds"
-                                    label={t.locations}
-                                >
-                                    <Select
-                                        mode="multiple"
-                                        disabled={
-                                            access === "super_admin" || !orgId
-                                        }
-                                        options={data.locations
-                                            .filter(
-                                                (row) =>
-                                                    row.organizationId ===
-                                                    orgId,
-                                            )
-                                            .map((row) => ({
-                                                value: row.id,
-                                                label: row.name,
-                                            }))}
-                                    />
-                                </Form.Item>
-                                <Form.Item
-                                    name="departmentId"
-                                    label={t.department}
-                                    rules={
-                                        access === "employee" ? required : []
-                                    }
-                                >
-                                    <Select
-                                        disabled={access === "super_admin"}
-                                        options={[
-                                            {
-                                                value: "",
-                                                label: t.noDepartment,
-                                            },
-                                            ...data.departments
-                                                .filter(
-                                                    (item) =>
-                                                        item.organizationId ===
-                                                        orgId,
-                                                )
-                                                .map((item) => ({
-                                                    value: item.id,
-                                                    label: item.name,
-                                                })),
-                                        ]}
-                                    />
-                                </Form.Item>
-                                <Form.Item name="managerId" label={t.manager}>
-                                    <Select
-                                        disabled={
-                                            access === "super_admin" ||
-                                            !departmentId
-                                        }
-                                        options={[
-                                            { value: "", label: t.noManager },
-                                            ...data.users
-                                                .filter(
-                                                    (user) =>
-                                                        user.organizationId ===
-                                                            orgId &&
-                                                        user.departmentId ===
-                                                            departmentId &&
-                                                        user.accessLevel ===
-                                                            "employee" &&
-                                                        user.status !==
-                                                            "fired" &&
-                                                        !excludedManagers.has(
-                                                            user.id,
-                                                        ),
-                                                )
-                                                .map((user) => ({
-                                                    value: user.id,
-                                                    label: `${user.firstName} ${user.secondName} · ${user.jobTitle}`,
-                                                })),
-                                        ]}
-                                    />
-                                </Form.Item>
-                                <Form.Item name="groupIds" label={t.groups}>
-                                    <Select
-                                        mode="multiple"
-                                        disabled={access === "super_admin"}
-                                        options={data.groups
-                                            .filter(
-                                                (item) =>
-                                                    item.organizationId ===
-                                                    orgId,
-                                            )
-                                            .map((item) => ({
-                                                value: item.id,
-                                                label: item.name,
-                                            }))}
-                                    />
-                                </Form.Item>
-                                <Form.Item name="status" label={t.status}>
-                                    <Select
-                                        disabled={
-                                            !userEditor.id ||
-                                            userEditor.status === "pending" ||
-                                            userEditor.isOwner ||
-                                            userEditor.id === actor.id
-                                        }
-                                        options={(userEditor.status ===
-                                        "pending"
-                                            ? ["pending"]
-                                            : [
-                                                  "active",
-                                                  "fired",
-                                                  ...(userEditor.status ===
-                                                      "new" ||
-                                                  userEditor.status ===
-                                                      "updated"
-                                                      ? [userEditor.status]
-                                                      : []),
-                                              ]
-                                        ).map((value) => ({
-                                            value,
-                                            label: statusText(value),
-                                        }))}
-                                    />
-                                </Form.Item>
-                            </div>
-                            <div className="owner-dashboard__actions">
-                                <UiButton type="submit" disabled={busy}>
-                                    {userEditor.id ? t.save : t.createAndInvite}
-                                </UiButton>
-                                <UiButton
-                                    variant="secondary"
-                                    disabled={busy}
-                                    onClick={() => setUserEditor(null)}
-                                >
-                                    {t.cancel}
-                                </UiButton>
-                            </div>
-                        </Form>
+                        />
                     )}
-                    <Table<UserRow>
-                        rowKey="id"
-                        dataSource={data.users}
-                        loading={busy}
-                        locale={{ emptyText: t.noUsers }}
-                        pagination={false}
-                        scroll={{ x: 1100 }}
-                        columns={[
-                            {
-                                title: t.name,
-                                render: (_, row) => (
-                                    <>
-                                        {row.firstName} {row.secondName}{" "}
-                                        {row.isOwner && <Tag>{t.owner}</Tag>}
-                                    </>
-                                ),
-                            },
-                            { title: t.email, dataIndex: "email" },
-                            { title: t.jobTitle, dataIndex: "jobTitle" },
-                            {
-                                title: t.permissions,
-                                render: (_, row) =>
-                                    row.accessLevel === "super_admin"
-                                        ? t.superAdmin
-                                        : t.employee,
-                            },
-                            {
-                                title: t.organization,
-                                render: (_, row) =>
-                                    data.organizations.find(
-                                        (org) => org.id === row.organizationId,
-                                    )?.name ?? t.noOrganization,
-                            },
-                            {
-                                title: t.status,
-                                dataIndex: "status",
-                                render: statusText,
-                            },
-                            {
-                                title: t.actions,
-                                render: (_, row) => (
-                                    <div className="owner-dashboard__actions">
-                                        <UiButton
-                                            disabled={busy}
-                                            size="s"
-                                            onClick={() => editUser(row)}
+                    {activeSection === "users" && (
+                        <section>
+                            <div className="owner-dashboard__section-heading">
+                                <h2>
+                                    {t.users} ({data.users.length})
+                                </h2>
+                                <UiButton
+                                    disabled={busy}
+                                    onClick={() => editUser()}
+                                >
+                                    {t.addUser}
+                                </UiButton>
+                            </div>
+                            {userEditor && (
+                                <Form
+                                    id="owner-user-editor"
+                                    form={userForm}
+                                    layout="vertical"
+                                    requiredMark={false}
+                                    disabled={busy}
+                                    className="owner-dashboard__editor"
+                                    onValuesChange={(changed) => {
+                                        if (
+                                            "accessLevel" in changed &&
+                                            changed.accessLevel ===
+                                                "super_admin"
+                                        )
+                                            userForm.setFieldsValue({
+                                                organizationId: "",
+                                                locationIds: [],
+                                                groupIds: [],
+                                                departmentId: "",
+                                                managerId: "",
+                                            });
+                                        if ("organizationId" in changed)
+                                            userForm.setFieldsValue({
+                                                locationIds: [],
+                                                groupIds: [],
+                                                departmentId: "",
+                                                managerId: "",
+                                            });
+                                        if ("departmentId" in changed)
+                                            userForm.setFieldValue(
+                                                "managerId",
+                                                "",
+                                            );
+                                    }}
+                                    onFinish={(values) => {
+                                        const { status, ...fields } = values;
+                                        const profile = {
+                                            ...fields,
+                                            organizationId: organization.id,
+                                        };
+                                        void mutate(
+                                            userEditor.id
+                                                ? `/api/owner/users/${userEditor.id}`
+                                                : "/api/owner/users",
+                                            userEditor.id ? "PATCH" : "POST",
+                                            userEditor.id
+                                                ? { profile, status }
+                                                : { profile, locale },
+                                        );
+                                    }}
+                                >
+                                    <h3>
+                                        {userEditor.id ? t.editUser : t.addUser}
+                                    </h3>
+                                    <p>{t.userInvitationHint}</p>
+                                    <div className="owner-dashboard__fields">
+                                        <Form.Item
+                                            name="firstName"
+                                            label={t.firstName}
+                                            rules={required}
                                         >
-                                            {t.edit}
-                                        </UiButton>
-                                        {row.status === "pending" && (
-                                            <UiButton
-                                                disabled={busy}
-                                                size="s"
-                                                onClick={() =>
-                                                    void mutate(
-                                                        `/api/owner/users/${row.id}/invitation`,
-                                                        "POST",
-                                                        { locale },
-                                                    )
+                                            <Input maxLength={100} />
+                                        </Form.Item>
+                                        <Form.Item
+                                            name="secondName"
+                                            label={t.secondName}
+                                            rules={required}
+                                        >
+                                            <Input maxLength={100} />
+                                        </Form.Item>
+                                        <Form.Item
+                                            name="email"
+                                            label={t.email}
+                                            rules={[
+                                                {
+                                                    required: true,
+                                                    type: "email",
+                                                    message: t.invalidEmail,
+                                                },
+                                            ]}
+                                            normalize={(value: string) =>
+                                                value.trim()
+                                            }
+                                        >
+                                            <Input
+                                                type="email"
+                                                maxLength={254}
+                                            />
+                                        </Form.Item>
+                                        <Form.Item
+                                            name="jobTitle"
+                                            label={t.jobTitle}
+                                            rules={required}
+                                        >
+                                            <Input maxLength={100} />
+                                        </Form.Item>
+                                        <Form.Item name="accessLevel" hidden>
+                                            <Input />
+                                        </Form.Item>
+                                        <Form.Item name="organizationId" hidden>
+                                            <Input />
+                                        </Form.Item>
+                                        <Form.Item
+                                            name="locationIds"
+                                            label={t.locations}
+                                        >
+                                            <Select
+                                                mode="multiple"
+                                                disabled={
+                                                    access === "super_admin" ||
+                                                    !orgId
                                                 }
-                                            >
-                                                {t.resendInvitation}
-                                            </UiButton>
-                                        )}
-                                        <UiButton
-                                            disabled={
-                                                busy ||
-                                                row.isOwner ||
-                                                row.id === actor.id
-                                            }
-                                            size="s"
-                                            variant="secondary"
-                                            onClick={() =>
-                                                confirmDelete(
-                                                    `/api/owner/users/${row.id}`,
-                                                    `${row.firstName} ${row.secondName}`,
-                                                    true,
-                                                )
+                                                options={data.locations
+                                                    .filter(
+                                                        (row) =>
+                                                            row.organizationId ===
+                                                            orgId,
+                                                    )
+                                                    .map((row) => ({
+                                                        value: row.id,
+                                                        label: row.name,
+                                                    }))}
+                                            />
+                                        </Form.Item>
+                                        <Form.Item
+                                            name="departmentId"
+                                            label={t.department}
+                                            rules={
+                                                access === "employee"
+                                                    ? required
+                                                    : []
                                             }
                                         >
-                                            {t.delete}
+                                            <Select
+                                                disabled={
+                                                    access === "super_admin"
+                                                }
+                                                options={[
+                                                    {
+                                                        value: "",
+                                                        label: t.noDepartment,
+                                                    },
+                                                    ...data.departments
+                                                        .filter(
+                                                            (item) =>
+                                                                item.organizationId ===
+                                                                orgId,
+                                                        )
+                                                        .map((item) => ({
+                                                            value: item.id,
+                                                            label: item.name,
+                                                        })),
+                                                ]}
+                                            />
+                                        </Form.Item>
+                                        <Form.Item
+                                            name="managerId"
+                                            label={t.manager}
+                                        >
+                                            <Select
+                                                disabled={
+                                                    access === "super_admin" ||
+                                                    !departmentId
+                                                }
+                                                options={[
+                                                    {
+                                                        value: "",
+                                                        label: t.noManager,
+                                                    },
+                                                    ...data.users
+                                                        .filter(
+                                                            (user) =>
+                                                                user.organizationId ===
+                                                                    orgId &&
+                                                                user.departmentId ===
+                                                                    departmentId &&
+                                                                user.accessLevel ===
+                                                                    "employee" &&
+                                                                user.status !==
+                                                                    "fired" &&
+                                                                !excludedManagers.has(
+                                                                    user.id,
+                                                                ),
+                                                        )
+                                                        .map((user) => ({
+                                                            value: user.id,
+                                                            label: `${user.firstName} ${user.secondName} · ${user.jobTitle}`,
+                                                        })),
+                                                ]}
+                                            />
+                                        </Form.Item>
+                                        <Form.Item
+                                            name="groupIds"
+                                            label={t.groups}
+                                        >
+                                            <Select
+                                                mode="multiple"
+                                                disabled={
+                                                    access === "super_admin"
+                                                }
+                                                options={data.groups
+                                                    .filter(
+                                                        (item) =>
+                                                            item.organizationId ===
+                                                            orgId,
+                                                    )
+                                                    .map((item) => ({
+                                                        value: item.id,
+                                                        label: item.name,
+                                                    }))}
+                                            />
+                                        </Form.Item>
+                                        <Form.Item
+                                            name="status"
+                                            label={t.status}
+                                        >
+                                            <Select
+                                                disabled={
+                                                    !userEditor.id ||
+                                                    userEditor.status ===
+                                                        "pending" ||
+                                                    userEditor.isOwner ||
+                                                    userEditor.id === actor.id
+                                                }
+                                                options={(userEditor.status ===
+                                                "pending"
+                                                    ? ["pending"]
+                                                    : [
+                                                          "active",
+                                                          "fired",
+                                                          ...(userEditor.status ===
+                                                              "new" ||
+                                                          userEditor.status ===
+                                                              "updated"
+                                                              ? [
+                                                                    userEditor.status,
+                                                                ]
+                                                              : []),
+                                                      ]
+                                                ).map((value) => ({
+                                                    value,
+                                                    label: statusText(value),
+                                                }))}
+                                            />
+                                        </Form.Item>
+                                    </div>
+                                    <div className="owner-dashboard__actions">
+                                        <UiButton type="submit" disabled={busy}>
+                                            {userEditor.id
+                                                ? t.save
+                                                : t.createAndInvite}
+                                        </UiButton>
+                                        <UiButton
+                                            variant="secondary"
+                                            disabled={busy}
+                                            onClick={() => setUserEditor(null)}
+                                        >
+                                            {t.cancel}
                                         </UiButton>
                                     </div>
-                                ),
-                            },
-                        ]}
-                    />
-                </section>
+                                </Form>
+                            )}
+                            <Table<UserRow>
+                                rowKey="id"
+                                dataSource={data.users}
+                                loading={busy}
+                                locale={{ emptyText: t.noUsers }}
+                                pagination={false}
+                                scroll={{ x: 1100 }}
+                                columns={[
+                                    {
+                                        title: t.name,
+                                        render: (_, row) => (
+                                            <>
+                                                {row.firstName} {row.secondName}{" "}
+                                                {row.isOwner && (
+                                                    <Tag>{t.owner}</Tag>
+                                                )}
+                                            </>
+                                        ),
+                                    },
+                                    { title: t.email, dataIndex: "email" },
+                                    {
+                                        title: t.jobTitle,
+                                        dataIndex: "jobTitle",
+                                    },
+                                    {
+                                        title: t.permissions,
+                                        render: (_, row) =>
+                                            row.accessLevel === "super_admin"
+                                                ? t.superAdmin
+                                                : t.employee,
+                                    },
+                                    {
+                                        title: t.organization,
+                                        render: (_, row) =>
+                                            data.organizations.find(
+                                                (org) =>
+                                                    org.id ===
+                                                    row.organizationId,
+                                            )?.name ?? t.noOrganization,
+                                    },
+                                    {
+                                        title: t.status,
+                                        dataIndex: "status",
+                                        render: statusText,
+                                    },
+                                    {
+                                        title: t.actions,
+                                        render: (_, row) => (
+                                            <div className="owner-dashboard__actions">
+                                                <UiButton
+                                                    disabled={busy}
+                                                    size="s"
+                                                    onClick={() =>
+                                                        editUser(row)
+                                                    }
+                                                >
+                                                    {t.edit}
+                                                </UiButton>
+                                                {row.status === "pending" && (
+                                                    <UiButton
+                                                        disabled={busy}
+                                                        size="s"
+                                                        onClick={() =>
+                                                            void mutate(
+                                                                `/api/owner/users/${row.id}/invitation`,
+                                                                "POST",
+                                                                { locale },
+                                                            )
+                                                        }
+                                                    >
+                                                        {t.resendInvitation}
+                                                    </UiButton>
+                                                )}
+                                                <UiButton
+                                                    disabled={
+                                                        busy ||
+                                                        row.isOwner ||
+                                                        row.id === actor.id
+                                                    }
+                                                    size="s"
+                                                    variant="secondary"
+                                                    onClick={() =>
+                                                        confirmDelete(
+                                                            `/api/owner/users/${row.id}`,
+                                                            `${row.firstName} ${row.secondName}`,
+                                                        )
+                                                    }
+                                                >
+                                                    {t.delete}
+                                                </UiButton>
+                                            </div>
+                                        ),
+                                    },
+                                ]}
+                            />
+                        </section>
+                    )}
+                    {(activeSection === "metrics" ||
+                        activeSection === "reports") && (
+                        <section className="owner-management__empty">
+                            <h2>
+                                {activeSection === "metrics"
+                                    ? t.managementMetrics
+                                    : t.managementReports}
+                            </h2>
+                            <p>{t.managementComingSoon}</p>
+                        </section>
+                    )}
+                    {!activeSection && <p>{t.managementNoSections}</p>}
+                </div>
             </div>
         </main>
     );
