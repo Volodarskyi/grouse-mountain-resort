@@ -1,5 +1,6 @@
 "use client";
 
+import { UiIcon } from "@/components/Ui/UiIcon/UiIcon";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -67,13 +68,7 @@ export function Header({
                                 );
                         }}
                     >
-                        <Image
-                            src="/assets/icons/icon-back.svg"
-                            alt=""
-                            width={28}
-                            height={28}
-                            aria-hidden="true"
-                        />
+                        <UiIcon src="/assets/icons/icon-back.svg" />
                     </button>
                     <div className="header__module-content">
                         <span className="header__module-title">

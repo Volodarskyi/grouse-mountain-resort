@@ -1,7 +1,7 @@
 "use client";
 
+import { UiIcon } from "@/components/Ui/UiIcon/UiIcon";
 import Image from "next/image";
-import { UiPlusIcon } from "@/components/Ui/UiPlusIcon/UiPlusIcon";
 import { useEffect, useMemo, useState } from "react";
 
 import type { MenuItemDetailModalProps } from "@/store/reducers/modalStore";
@@ -140,7 +140,13 @@ export default function MenuItemDetail({
                             >
                                 <span>Modifications</span>
                                 <span className="menu-item-detail-modal__section-arrow">
-                                    {isModificationsOpen ? "↑" : "↓"}
+                                    <UiIcon
+                                        src={
+                                            isModificationsOpen
+                                                ? "/assets/icons/icon-arrow-up.svg"
+                                                : "/assets/icons/icon-arrow-down.svg"
+                                        }
+                                    />
                                 </span>
                             </button>
                             {isModificationsOpen ? (
@@ -188,7 +194,7 @@ export default function MenuItemDetail({
                                                             )
                                                         }
                                                     >
-                                                        -
+                                                        <UiIcon src="/assets/icons/icon-minus.svg" />
                                                     </button>
                                                     <span>{count}</span>
                                                     <button
@@ -201,7 +207,7 @@ export default function MenuItemDetail({
                                                             )
                                                         }
                                                     >
-                                                        <UiPlusIcon />
+                                                        <UiIcon src="/assets/icons/icon-plus.svg" />
                                                     </button>
                                                 </div>
                                             </div>
@@ -226,7 +232,13 @@ export default function MenuItemDetail({
                             >
                                 <span>Add-ons</span>
                                 <span className="menu-item-detail-modal__section-arrow">
-                                    {isAddOnsOpen ? "↑" : "↓"}
+                                    <UiIcon
+                                        src={
+                                            isAddOnsOpen
+                                                ? "/assets/icons/icon-arrow-up.svg"
+                                                : "/assets/icons/icon-arrow-down.svg"
+                                        }
+                                    />
                                 </span>
                             </button>
                             {isAddOnsOpen ? (
@@ -275,7 +287,7 @@ export default function MenuItemDetail({
                                                             )
                                                         }
                                                     >
-                                                        -
+                                                        <UiIcon src="/assets/icons/icon-minus.svg" />
                                                     </button>
                                                     <span>{count}</span>
                                                     <button
@@ -288,7 +300,7 @@ export default function MenuItemDetail({
                                                             )
                                                         }
                                                     >
-                                                        <UiPlusIcon />
+                                                        <UiIcon src="/assets/icons/icon-plus.svg" />
                                                     </button>
                                                 </div>
                                             </div>
@@ -312,7 +324,7 @@ export default function MenuItemDetail({
                         )
                     }
                 >
-                    <span>-</span>
+                    <UiIcon src="/assets/icons/icon-minus.svg" />
                 </button>
                 <strong>{quantity}</strong>
                 <button
@@ -322,7 +334,7 @@ export default function MenuItemDetail({
                         setQuantity((currentQuantity) => currentQuantity + 1)
                     }
                 >
-                    <UiPlusIcon />
+                    <UiIcon src="/assets/icons/icon-plus.svg" />
                 </button>
             </div>
         </div>

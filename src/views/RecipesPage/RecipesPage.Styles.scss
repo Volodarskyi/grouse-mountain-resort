@@ -2,7 +2,7 @@
   gap: 8px;
 }
 
-.recipe-form .ui-button:has(.ui-plus-icon) {
+.recipe-form .ui-button:has(.ui-icon) {
   gap: 8px;
 }
 
@@ -10,8 +10,6 @@
   width: 22px;
   height: 22px;
   flex-shrink: 0;
-  background: currentColor;
-  mask: url("/assets/icons/icon-save.svg") center / contain no-repeat;
 }
 
 .recipe-photo-upload {
@@ -131,12 +129,8 @@
   color: var(--color_primary-300);
 }
 .recipes-page__filter-triangle {
-  display: block;
-  width: 0;
-  height: 0;
-  border-left: 6px solid transparent;
-  border-right: 6px solid transparent;
-  border-top: 7px solid currentColor;
+  width: 12px;
+  height: 7px;
 }
 .recipes-page__group-label {
   display: flex;
@@ -148,9 +142,6 @@
   width: 24px;
   height: 24px;
   flex: 0 0 auto;
-  background: currentColor;
-  mask: var(--recipe-group-icon) center / contain no-repeat;
-  -webkit-mask: var(--recipe-group-icon) center / contain no-repeat;
 }
 .recipes-page__group-label--active {
   color: var(--color_primary-300);
@@ -487,21 +478,14 @@
   flex-shrink: 0;
   padding: 0;
   border-radius: var(--radius-full);
-  background: var(--color_primary-300);
-  border-color: var(--color_primary-300);
-  color: var(--color-white);
-  &:hover:not(:disabled) {
-    background: var(--color_primary-400);
-    border-color: var(--color_primary-400);
-  }
 }
 .recipe-form__trash-icon {
   display: block;
   width: 22px;
   height: 22px;
-  background: currentColor;
-  mask: url("/assets/icons/icon-trash.svg") center / contain no-repeat;
-  -webkit-mask: url("/assets/icons/icon-trash.svg") center / contain no-repeat;
+}
+.recipe-form__remove-button:not(:disabled) > .recipe-form__trash-icon {
+  color: var(--color_primary-300);
 }
 .recipe-form__step {
   margin-bottom: 24px;
@@ -564,4 +548,9 @@
       justify-self: end;
     }
   }
+}
+
+.recipe-page__play-icon {
+  width: 24px;
+  height: 24px;
 }

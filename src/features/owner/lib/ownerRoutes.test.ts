@@ -35,10 +35,10 @@ const profile = {
     email: "employee@example.com",
     firstName: "Alex",
     secondName: "Taylor",
-    role: "Chef",
+    jobTitle: "Chef",
     accessLevel: "employee",
     organizationId: "b".repeat(24),
-    locations: [],
+    locationIds: [],
 };
 function request(body: unknown = {}, origin = "https://app.example.com") {
     return new Request("https://app.example.com/api/owner", {

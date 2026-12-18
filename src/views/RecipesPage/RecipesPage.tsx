@@ -1,10 +1,11 @@
 "use client";
 
+import { UiIcon } from "@/components/Ui/UiIcon/UiIcon";
 import { Footer } from "@/components/layout/Footer/Footer";
 
 import { Input, Select } from "antd";
 import Link from "next/link";
-import { useRef, useState, type CSSProperties } from "react";
+import { useRef, useState } from "react";
 import { UiButton } from "@/components/Ui/UiButton/UiButton";
 import { filterRecipes } from "@/features/recipes/lib/recipeUtils";
 import { recipeTexts as t } from "@/features/recipes/lib/recipeTexts";
@@ -84,9 +85,9 @@ export function RecipesPage({
                             popup: { root: "recipes-page__dropdown" },
                         }}
                         suffixIcon={
-                            <span
+                            <UiIcon
+                                src="/assets/icons/icon-triangle-down.svg"
                                 className="recipes-page__filter-triangle"
-                                aria-hidden="true"
                             />
                         }
                         aria-label={t.groups}
@@ -131,14 +132,9 @@ export function RecipesPage({
                                         className={`recipes-page__group-label${group === (name || t.ungrouped) ? " recipes-page__group-label--active" : ""}`}
                                     >
                                         {groupIcons[name] && (
-                                            <span
+                                            <UiIcon
+                                                src={groupIcons[name]}
                                                 className="recipes-page__group-icon"
-                                                aria-hidden="true"
-                                                style={
-                                                    {
-                                                        "--recipe-group-icon": `url("${groupIcons[name]}")`,
-                                                    } as CSSProperties
-                                                }
                                             />
                                         )}
                                         <span>{name || t.ungrouped}</span>
@@ -164,12 +160,10 @@ export function RecipesPage({
                                         <strong>{recipe.name}</strong>
                                         <small>{recipe.groupName}</small>
                                     </span>
-                                    <span
+                                    <UiIcon
+                                        src="/assets/icons/icon-arrow-right.svg"
                                         className="recipes-page__row-arrow"
-                                        aria-hidden="true"
-                                    >
-                                        →
-                                    </span>
+                                    />
                                 </Link>
                             </li>
                         ))}

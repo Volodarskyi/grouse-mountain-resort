@@ -13,7 +13,7 @@ type Profile = {
     email: string;
     firstName: string;
     secondName: string;
-    role: string;
+    jobTitle: string;
     accessLevel: string;
 };
 type Labels = Dictionary["ownerSetup"];
@@ -149,12 +149,12 @@ export function AcceptInvitationForm({ labels }: { labels: Labels }) {
                     <Form.Item label={labels.secondName}>
                         <Input value={profile.secondName} readOnly disabled />
                     </Form.Item>
-                    <Form.Item label={labels.role}>
+                    <Form.Item label={labels.jobTitle}>
                         <Input
                             value={
-                                profile.role === "owner"
+                                profile.jobTitle === "owner"
                                     ? labels.owner
-                                    : profile.role
+                                    : profile.jobTitle
                             }
                             readOnly
                             disabled

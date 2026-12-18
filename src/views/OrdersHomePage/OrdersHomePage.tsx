@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { UiIcon } from "@/components/Ui/UiIcon/UiIcon";
 
 import { UiButton } from "@/components/Ui/UiButton/UiButton";
 
@@ -61,12 +61,11 @@ export function OrdersHomePage({ baseHref }: OrdersHomePageProps) {
                     >
                         <div className="orders-home-page__card-head">
                             <div className="orders-home-page__image-wrapper">
-                                <Image
+                                <UiIcon
                                     src={module.icon}
-                                    alt={module.title}
-                                    fill
-                                    sizes="(max-width: 860px) 100vw, 360px"
                                     className="orders-home-page__image"
+                                    preserveColors
+                                    sizes="(max-width: 860px) 100vw, 360px"
                                 />
                             </div>
                             {module.status ? (

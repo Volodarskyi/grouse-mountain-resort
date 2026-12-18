@@ -76,7 +76,13 @@
 
 .orders-home-page__image {
   object-fit: contain;
-  padding: 10px 22px;
+  > img {
+    padding: 10px 22px;
+  }
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
 }
 
 .orders-home-page__status {

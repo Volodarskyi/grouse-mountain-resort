@@ -6,6 +6,7 @@ import { User } from "@/features/users/model/User";
 import { connectToMongoDB } from "@/lib/mongodb";
 import { getOwnerData } from "@/features/owner/lib/ownerData";
 import { OwnerDashboard } from "@/features/owner/components/OwnerDashboard";
+import { organizationSummaries } from "@/features/owner/lib/organizationManagement";
 import "@/features/auth/components/OwnerSetup.Styles.scss";
 
 export const metadata = {
@@ -25,7 +26,7 @@ export default async function OwnerPage({
         const data = await getOwnerData();
         return (
             <OwnerDashboard
-                initialData={data}
+                initialOrganizations={organizationSummaries(data)}
                 actor={user}
                 locale={locale}
                 labels={getDictionary(locale).ownerDashboard}

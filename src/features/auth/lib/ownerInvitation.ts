@@ -5,6 +5,7 @@ import { connectToMongoDB } from "@/lib/mongodb";
 import { sendEmail } from "@/lib/email/sendEmail";
 import { getDictionary } from "@/i18n/getDictionary";
 import { InvitationError } from "./invitationHttp";
+import { userJobTitle } from "@/features/users/lib/userFields";
 import {
     INVITATION_LIFETIME_MS,
     type OwnerInvitationInput,
@@ -52,7 +53,7 @@ export async function inviteOwner(input: OwnerInvitationInput, origin: string) {
                     secondName: input.secondName,
                     email: input.email,
                     // Never copy authority fields from the request.
-                    role: "owner",
+                    jobTitle: "owner",
                     accessLevel: "super_admin",
                     bootstrapOwnerKey: "owner",
                     status: "pending",
@@ -97,14 +98,14 @@ function pendingInvitation(token: string, now = new Date()) {
 export async function previewOwnerInvitation(token: string) {
     await connectToMongoDB();
     const user = await User.findOne(pendingInvitation(token))
-        .select("email firstName secondName role accessLevel")
+        .select("email firstName secondName jobTitle role accessLevel")
         .lean();
     if (!user) throw new InvitationError("expired", 410);
     return {
         email: user.email as string,
         firstName: user.firstName as string,
         secondName: user.secondName as string,
-        role: user.role as string,
+        jobTitle: userJobTitle(user),
         accessLevel: user.accessLevel as string,
     };
 }

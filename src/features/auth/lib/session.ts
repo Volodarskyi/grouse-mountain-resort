@@ -4,6 +4,7 @@ import { User } from "@/features/users/model/User";
 import { connectToMongoDB } from "@/lib/mongodb";
 import { Session } from "../model/Session";
 import { InvitationError } from "./invitationHttp";
+import { userLocationIds } from "@/features/users/lib/userFields";
 
 export const SESSION_COOKIE = "gmr_session";
 const LIFETIME = 7 * 24 * 60 * 60;
@@ -41,9 +42,7 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
         accessLevel:
             user.accessLevel === "super_admin" ? "super_admin" : "employee",
         organizationId: user.organizationId?.toString() ?? "",
-        locations: (user.locations ?? []).map((id: { toString(): string }) =>
-            id.toString(),
-        ),
+        locations: userLocationIds(user),
     };
 }
 

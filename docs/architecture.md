@@ -71,6 +71,47 @@ instead of overriding it with heading-sized text. Button heights stay independen
 from text size. Reference: [Carbon button specifications](https://www.carbondesignsystem.com/building-blocks/core/components/button/specifications)
 (updated October 15, 2026).
 
+## Icon standard
+
+All application-owned interface glyphs are rendered through
+`src/components/Ui/UiIcon/UiIcon.tsx`. There are no separate React components per
+icon. Assets use root-relative `/assets/icons/icon-<name>.svg` URLs, including
+menu catalog icons supplied by data. The same component renders Back, Plus,
+Minus, upload, save, trash, edit/delete, dropdown/play/navigation arrows and the
+nine-dot menu. Existing CSS-drawn glyphs were extracted into SVG assets; their
+buttons and event handlers are unchanged.
+
+The default renderer is a CSS alpha mask with `background: currentColor`.
+Context styles define size and color directly through the existing palette
+variables in `src/styles/tokens.css`; do not add icon/button color alias variables.
+There are no feature-local mask rules or icon color filters. Responsive Back
+sizes remain 28px/24px through `moduleHeader.scss`. Forced-color mode preserves
+the glyph against its inherited foreground color.
+
+`preserveColors` uses the same component to render original artwork without a
+mask: branded graphics, raster module illustrations and the existing green Done
+asset. The palette currently has no green matching Done (`#11d211`); moving that
+asset to a palette-colored mask requires approval for a matching green token.
+No new palette color was introduced. Product/ingredient photos and other content
+images remain `next/image`; PWA installation icons and favicons remain browser
+metadata. Ant Design's built-in icons belong to the library rather than the
+application asset system; application-provided icon slots use `UiIcon`.
+
+Accessibility: icons adjacent to text and icons inside named controls are hidden
+from assistive technology. Icon-only buttons/links keep their action name on the
+control (`aria-label` or visually hidden text). An informative standalone icon
+can receive `label`, which exposes one named image role. Original artwork inside
+`UiIcon` has an empty alt to avoid duplicate announcements.
+
+These accessibility rules follow
+[W3C WAI decorative images](https://www.w3.org/WAI/tutorials/images/decorative/)
+and [W3C WAI functional images](https://www.w3.org/WAI/tutorials/images/functional/).
+The choice of CSS masking for recolorable glyphs is this project's implementation
+decision, supported by the documented
+[CSS mask-image behavior](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/mask-image).
+It is not a requirement imposed by W3C. Do not use CSS masks for multicolor
+artwork, whose individual colors would be lost.
+
 The project uses one routing standard:
 
 ```txt
@@ -159,8 +200,8 @@ Active Mongo models:
 - `features/auth/model/LoginAttempt.ts` stores database-backed sign-in attempt windows.
 
 User documents include `firstName`, `secondName`, `phone`, unique lowercase
-`email`, hashed `password`, optional `role`, optional organization/location/
-department references, ranked `skills`, and `status`.
+`email`, hashed `password`, `jobTitle`, optional organization/department/manager references,
+`groupIds[]`, `locationIds[]`, ranked `skills`, and `status`.
 
 User creation is exposed through:
 
@@ -288,7 +329,7 @@ Delete is refused with 409 if a MenuItem references the recipe; image files
 are not deleted. Data mutations filter by organization, location and recipe
 code. `recipePermissions.ts` is the server authorization adapter. It grants
 edit/delete capabilities only to a verified current Super admin session.
-Client-provided flags and the job-title `role` do not grant permissions.
+Client-provided flags and `jobTitle` do not grant permissions.
 
 Views live under `src/views/RecipesPage`, persistence under
 `src/features/recipes/lib/recipes.ts`, and shared validation/search/media
@@ -548,9 +589,9 @@ rejection and sanitized error responses. `vitest.config.ts` resolves `@/` to
 
 Before an owner exists, `/owner` bootstraps the first application owner in the
 currently configured MongoDB database. It contains an access key, recipient email, first and last
-name, a role dropdown (Owner only) and a permissions dropdown (Super admin only).
-The role represents the job/position (currently Owner); accessLevel stores permissions
-separately (currently Super admin). There is no separate jobTitle field.
+name, a Job title dropdown (Owner only) and a permissions dropdown (Super admin only).
+`jobTitle` is descriptive text; `accessLevel` stores permissions separately.
+There is no employee `role` field and no Position entity.
 `?lang=fr` selects French; English is the default. Both dictionaries include
 form, validation, status and invitation email text.
 
@@ -568,11 +609,11 @@ for loopback hosts during development. The validated origin becomes the email
 link origin, so open `/owner` on the deployment where the account will be used.
 No extra environment variables or new dependencies are required.
 
-The server assigns `role: owner` and `accessLevel: super_admin`, independently
+The server assigns `jobTitle: owner` and `accessLevel: super_admin`, independently
 of the dropdown values; unknown request fields are rejected. Owner accounts
 are global, without organization or location references. These are stored
-authority attributes for the server session/authorization layer. `role` is
-displayed as Job title and is not used to decide permissions.
+attributes for the server session/authorization layer. `jobTitle` is
+never used to decide permissions.
 
 The `User` model has a unique partial `bootstrapOwnerKey` index. The service
 awaits index initialization before writing. Only one bootstrap owner can exist
@@ -594,7 +635,7 @@ The email opens `/accept-invitation?lang=en#<token>`. A URL fragment keeps the
 token out of HTTP page URLs and Referer headers. The client removes it from
 browser history on mount and keeps it in memory; reopen the email link after
 a reload. Both pages disable indexing and set a no-referrer policy.
-`POST /api/auth/invitation/preview` returns only email, names, role and access
+`POST /api/auth/invitation/preview` returns only email, names, Job title and access
 level for a valid pending invitation; reading it does not consume the token.
 `POST /api/auth/invitation/accept` accepts only the token, password and
 confirmation. Account details are disabled, read-only fields in the form and
@@ -619,10 +660,22 @@ filter. They do not substitute for a deployed MongoDB/SMTP end-to-end test.
 
 An authenticated Super admin sees `/owner` as the management dashboard. Without
 a session, `/owner` redirects to `/login` once a bootstrap owner exists. The
-dashboard lists organizations and users from MongoDB and supports creation,
-editing and deletion through `/api/owner/organizations` and `/api/owner/users`
-with `[id]` mutation routes. `/api/owner/dashboard` refreshes the safe directory
-DTOs. Forms are inline; deletion confirmations use shared `CONFIRM_ACTION`
+dashboard lists organizations with their name, status, employee count and
+department count. Each row has circular icon controls for Manage (a link to
+`/owner/organizations/[organizationSlug]`), Edit and Delete. Edit reuses the inline
+organization form and the existing PATCH endpoint; Delete uses shared
+`CONFIRM_ACTION` before calling the existing DELETE endpoint. Employee and
+structure forms are not rendered on `/owner`. Organization creation remains
+available on the dashboard. The overview content is capped at 1280px; the table
+uses a burgundy header with white labels, right-aligned counts and actions, and
+the same shadow as location cards. These table styles are scoped to the overview.
+The management page handles the selected organization, its departments, groups,
+locations and employees, including organization editing/deletion through the
+existing `/api/owner/organizations` and `/api/owner/users` mutation routes.
+`/api/owner/dashboard` retains the existing safe directory DTO contract. The
+management page refreshes through `GET /api/org/[organizationSlug]/management`,
+which returns only that organization and its associated records. Forms are
+inline; deletion confirmations use shared `CONFIRM_ACTION`
 through `modalStore`/`UiModalRoot`. Both languages include all new text.
 
 Organizations can be created without locations (`defaultLocationSlug` defaults
@@ -631,7 +684,7 @@ and image paths. Empty organizations may be physically deleted; any linked
 users, locations or operational documents cause 409 instead of cascading data
 loss. Inactive organizations are excluded from workspace navigation.
 
-User creation accepts email, names, a free-text `role`/Job title, `accessLevel`
+User creation accepts email, names, a free-text `jobTitle`, `accessLevel`
 (Super admin or Employee), organization and available locations. Super admins
 are global and have no tenant scope; employees require one active organization
 and may only be assigned locations belonging to that organization. New users
@@ -671,7 +724,7 @@ the SDK's signature verification instead of requiring a browser session. Order
 APIs resolve active organization/location slugs and check both employee grants.
 Menu-group reads perform the equivalent check for internal Mongo IDs. Mutations
 also require the browser's same origin. The authenticated principal is always
-loaded on the server, never inferred from a submitted role or tenant field.
+loaded on the server, never inferred from a submitted job title or tenant field.
 
 `features/tenancy/lib/tenancyServer.ts` supplies database-backed, authenticated
 organization/location navigation, filtering employees to their granted scope.
@@ -684,6 +737,63 @@ validation/rate limits, permission gates on old and new endpoints, tenant
 membership, owner protection, invitation activation, safe directory DTOs and
 deletion constraints. Tests mock MongoDB and SMTP; deployed database and inbox
 verification remains manual. Build and lint are run only on explicit request.
+
+## Departments and employee hierarchy
+
+The `/owner` dashboard lists organization summaries. Manage opens the separate
+`/owner/organizations/[organizationSlug]` page. That page lets the verified
+bootstrap owner create departments, employee groups and locations, and add
+employees at a department root or under another employee. Its organization
+context is fixed by the URL, without a cross-organization selector. Server page
+props and refresh responses contain only the selected organization?s directory;
+unknown slugs return 404. Employee counts include non-deleted employee accounts
+(including pending invitations) and exclude global administrators and owner.
+Department counts are scoped to the same organization. Both counts are zero
+for an empty organization. Inactive organizations remain in the owner list and
+can be opened for organization editing, including reactivation.
+The expandable employee table uses `managerId` for direct reporting; indirect
+reporting follows that chain. Groups are tags, not nodes in the hierarchy.
+Owner remains a global account outside the organization tree.
+
+`Department` stores `organizationId`, `name`, timestamps and an internal
+`hierarchyVersion`. `EmployeeGroup` stores `organizationId`, `name` and timestamps.
+`User` stores `jobTitle`, `organizationId`, `departmentId`, optional `managerId`,
+`groupIds[]` and `locationIds[]`. Both membership arrays may be empty. Groups and
+locations belong to the organization, not a department. Neither reporting nor
+group membership grants administrative permissions. Existing explicit location
+access checks are preserved; session `locations` is an internal projection of
+`locationIds` for the existing tenancy adapters.
+
+`POST /api/org/[organizationSlug]/structure` creates a department, group or
+location (`kind` discriminates strict request schemas). The server resolves the
+organization slug and requires an active verified `bootstrapOwnerKey: owner`;
+`super_admin` alone is insufficient for this module. Future dev-admin and HR
+permissions are not implemented. Creation uses the existing Location model;
+its organization/slug pair has a unique index. Workspace routing remains
+`/org/[organizationSlug]/location/[locationSlug]`.
+
+The existing owner user endpoints create pending employees and send the existing
+password-only invitation. A new managed employee requires a department. The
+server validates its organization from the department and checks managers,
+groups and locations within that scope. Managers must be employees in the same
+department. Self-reporting and indirect cycles are rejected. Reassignment is
+supported, but a manager with subordinates must have those subordinates
+reassigned before moving department, becoming global, being dismissed or being
+deleted. No cascade modifies subordinate accounts or grants.
+
+Employee writes involving departments use MongoDB transactions and increment the
+participating departments' `hierarchyVersion` in sorted ID order. This serializes
+concurrent hierarchy changes; it requires a replica set or Atlas. External SMTP
+runs only after employee creation commits. Tests mock database transactions and
+SMTP; they do not certify a deployed MongoDB/SMTP environment.
+
+New requests, DTOs and writes use only `jobTitle` and `locationIds`. A read adapter
+supports the old stored `role` and `locations` fields; explicit new values take
+precedence, including an empty location array. Editing an old account writes the
+canonical fields. No bulk migration or production data change is run by this
+feature. Old employees without a department remain in the existing user list
+and can be assigned to a department in the editor. There is no Position entity.
+Department/group deletion and future delegated administration are not included.
 
 ## PWA
 

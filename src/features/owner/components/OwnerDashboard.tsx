@@ -1,62 +1,61 @@
 "use client";
-import { Alert, Form, Input, Select, Table, Tag } from "antd";
+
+import { Alert, Form, Input, Select, Table, Tooltip } from "antd";
 import { useRef, useState } from "react";
-import Link from "next/link";
 import { UiButton } from "@/components/Ui/UiButton/UiButton";
+import { UiIcon } from "@/components/Ui/UiIcon/UiIcon";
 import { useStores } from "@/store/hooks/useStores";
 import type { Dictionary } from "@/i18n/getDictionary";
 import type { Locale } from "@/i18n/config";
 import type { AuthUser } from "@/features/auth/lib/session";
-import type { OwnerData, OrganizationRow, UserRow } from "../model/ownerTypes";
+import type { OrganizationSummary, OwnerData } from "../model/ownerTypes";
+import { organizationSummaries } from "../lib/organizationManagement";
 import { SignOutButton } from "./SignOutButton";
 import "./OwnerDashboard.Styles.scss";
 
 type Labels = Dictionary["ownerDashboard"];
+
 export function OwnerDashboard({
-    initialData,
+    initialOrganizations,
     actor,
     labels: t,
     locale,
 }: {
-    initialData: OwnerData;
+    initialOrganizations: OrganizationSummary[];
     actor: AuthUser;
     labels: Labels;
     locale: Locale;
 }) {
-    const [data, setData] = useState(initialData);
-    const [orgForm] = Form.useForm();
-    const [userForm] = Form.useForm();
-    const [orgEditor, setOrgEditor] = useState<{ id?: string } | null>(null);
-    const [userEditor, setUserEditor] = useState<{
-        id?: string;
-        isOwner: boolean;
-        status: string;
-    } | null>(null);
-    const [busy, setBusy] = useState(false);
-    const pending = useRef(false);
-    const [feedback, setFeedback] = useState<{
-        type: "success" | "error" | "warning";
-        text: string;
-    } | null>(null);
+    const [organizations, setOrganizations] = useState(initialOrganizations);
+    const [creating, setCreating] = useState(false);
+    const [editingId, setEditingId] = useState<string | null>(null);
     const { modalStore } = useStores();
-    const access = Form.useWatch("accessLevel", userForm);
-    const orgId = Form.useWatch("organizationId", userForm);
-    const statusText = (status: string) =>
-        t.statuses[status as keyof typeof t.statuses] ?? status;
+    const [busy, setBusy] = useState(false);
+    const [error, setError] = useState("");
+    const [form] = Form.useForm();
+    const pending = useRef(false);
     const required = [
         { required: true, whitespace: true, message: t.required },
     ];
+    const statusText = (status: string) =>
+        t.statuses[status as keyof typeof t.statuses] ?? status;
 
-    async function mutate(url: string, method: string, body?: unknown) {
+    async function mutateOrganization(
+        url: string,
+        method: string,
+        values?: unknown,
+    ) {
         if (pending.current) return;
         pending.current = true;
         setBusy(true);
-        setFeedback(null);
+        setError("");
         try {
             const response = await fetch(url, {
                 method,
                 headers: { "Content-Type": "application/json" },
-                ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+                ...(values === undefined
+                    ? {}
+                    : { body: JSON.stringify(values) }),
             });
             const result = await response.json();
             if (response.status === 401) {
@@ -64,91 +63,36 @@ export function OwnerDashboard({
                 return;
             }
             if (!response.ok) {
-                setFeedback({
-                    type: "error",
-                    text:
-                        t.errors[result.error as keyof Labels["errors"]] ??
+                setError(
+                    t.errors[result.error as keyof Labels["errors"]] ??
                         t.errors.unavailable,
-                });
+                );
                 return;
             }
-            setOrgEditor(null);
-            setUserEditor(null);
-            setFeedback({
-                type: result.invitationSent === false ? "warning" : "success",
-                text:
-                    result.invitationSent === false
-                        ? t.createdNoEmail
-                        : result.sent || result.invitationSent
-                          ? t.invitationSent
-                          : t.saved,
-            });
+            setCreating(false);
             const fresh = await fetch("/api/owner/dashboard", {
                 cache: "no-store",
             });
             if (!fresh.ok) throw new Error();
-            setData(await fresh.json());
+            setOrganizations(
+                organizationSummaries((await fresh.json()) as OwnerData),
+            );
         } catch {
-            setFeedback({ type: "error", text: t.errors.unavailable });
+            setError(t.errors.unavailable);
         } finally {
             pending.current = false;
             setBusy(false);
         }
     }
-    function editOrg(row?: OrganizationRow) {
-        orgForm.resetFields();
-        orgForm.setFieldsValue(row ?? { name: "", slug: "", status: "active" });
-        setOrgEditor(row ? { id: row.id } : {});
-        setUserEditor(null);
-        setFeedback(null);
-    }
-    function editUser(row?: UserRow) {
-        userForm.resetFields();
-        userForm.setFieldsValue(
-            row ?? {
-                firstName: "",
-                secondName: "",
-                email: "",
-                role: "",
-                accessLevel: "employee",
-                organizationId: "",
-                locations: [],
-                status: "pending",
-            },
-        );
-        setUserEditor({
-            id: row?.id,
-            isOwner: row?.isOwner ?? false,
-            status: row?.status ?? "pending",
-        });
-        setOrgEditor(null);
-        setFeedback(null);
-    }
-    function confirmDelete(url: string, name: string, isUser: boolean) {
-        modalStore.openModal(
-            "CONFIRM_ACTION",
-            {
-                message: t.confirmDelete,
-                details: `${name}. ${isUser ? t.deleteUserHint : t.deleteOrgHint}`,
-            },
-            {
-                title: t.delete,
-                cancelText: t.cancel,
-                confirmText: t.delete,
-                onConfirm: () => {
-                    void mutate(url, "DELETE");
-                },
-            },
-        );
-    }
 
     return (
-        <main className="owner-dashboard">
+        <main className="owner-dashboard owner-dashboard--overview">
             <header className="owner-dashboard__header">
                 <div>
                     <h1>{t.title}</h1>
                     <p>
-                        {actor.firstName} {actor.secondName} · {t.superAdmin}
+                        {actor.firstName} {actor.secondName} &middot;{" "}
+                        {t.superAdmin}
                     </p>
                 </div>
                 <SignOutButton
@@ -158,42 +102,50 @@ export function OwnerDashboard({
                 />
             </header>
             <div className="owner-dashboard__content">
-                {feedback && (
-                    <Alert
-                        type={feedback.type}
-                        title={feedback.text}
-                        showIcon
-                        role={feedback.type === "error" ? "alert" : "status"}
-                    />
+                {error && (
+                    <Alert type="error" title={error} showIcon role="alert" />
                 )}
                 <section>
                     <div className="owner-dashboard__section-heading">
                         <h2>
-                            {t.organizations} ({data.organizations.length})
+                            {t.organizations} ({organizations.length})
                         </h2>
-                        <UiButton disabled={busy} onClick={() => editOrg()}>
+                        <UiButton
+                            disabled={busy}
+                            onClick={() => {
+                                form.resetFields();
+                                setEditingId(null);
+                                setCreating(true);
+                                setError("");
+                            }}
+                        >
                             {t.addOrganization}
                         </UiButton>
                     </div>
-                    {orgEditor && (
+                    {creating && (
                         <Form
-                            form={orgForm}
+                            form={form}
                             layout="vertical"
                             requiredMark={false}
                             disabled={busy}
+                            initialValues={{
+                                name: "",
+                                slug: "",
+                                status: "active",
+                            }}
                             className="owner-dashboard__editor"
                             onFinish={(values) =>
-                                void mutate(
-                                    orgEditor.id
-                                        ? `/api/owner/organizations/${orgEditor.id}`
+                                mutateOrganization(
+                                    editingId
+                                        ? `/api/owner/organizations/${editingId}`
                                         : "/api/owner/organizations",
-                                    orgEditor.id ? "PATCH" : "POST",
+                                    editingId ? "PATCH" : "POST",
                                     values,
                                 )
                             }
                         >
                             <h3>
-                                {orgEditor.id
+                                {editingId
                                     ? t.editOrganization
                                     : t.addOrganization}
                             </h3>
@@ -220,7 +172,7 @@ export function OwnerDashboard({
                                 >
                                     <Input
                                         maxLength={100}
-                                        disabled={Boolean(orgEditor.id)}
+                                        disabled={Boolean(editingId)}
                                     />
                                 </Form.Item>
                                 <Form.Item name="status" label={t.status}>
@@ -241,336 +193,113 @@ export function OwnerDashboard({
                                 <UiButton
                                     variant="secondary"
                                     disabled={busy}
-                                    onClick={() => setOrgEditor(null)}
+                                    onClick={() => setCreating(false)}
                                 >
                                     {t.cancel}
                                 </UiButton>
                             </div>
                         </Form>
                     )}
-                    <Table<OrganizationRow>
+                    <Table<OrganizationSummary>
+                        className="owner-dashboard__organizations-table"
                         rowKey="id"
-                        dataSource={data.organizations}
+                        dataSource={organizations}
                         loading={busy}
+                        pagination={false}
+                        scroll={{ x: 760 }}
                         locale={{ emptyText: t.noOrganizations }}
-                        pagination={false}
-                        scroll={{ x: 650 }}
                         columns={[
-                            {
-                                title: t.name,
-                                dataIndex: "name",
-                                render: (name: string, row) => (
-                                    <Link href={`/org/${row.slug}`}>
-                                        {name}
-                                    </Link>
-                                ),
-                            },
-                            { title: t.slug, dataIndex: "slug" },
+                            { title: t.name, dataIndex: "name", width: "32%" },
                             {
                                 title: t.status,
                                 dataIndex: "status",
                                 render: statusText,
                             },
                             {
-                                title: t.actions,
-                                render: (_, row) => (
-                                    <div className="owner-dashboard__actions">
-                                        <UiButton
-                                            disabled={busy}
-                                            size="s"
-                                            onClick={() => editOrg(row)}
-                                        >
-                                            {t.edit}
-                                        </UiButton>
-                                        <UiButton
-                                            disabled={busy}
-                                            size="s"
-                                            variant="secondary"
-                                            onClick={() =>
-                                                confirmDelete(
-                                                    `/api/owner/organizations/${row.id}`,
-                                                    row.name,
-                                                    false,
-                                                )
-                                            }
-                                        >
-                                            {t.delete}
-                                        </UiButton>
-                                    </div>
-                                ),
-                            },
-                        ]}
-                    />
-                </section>
-                <section>
-                    <div className="owner-dashboard__section-heading">
-                        <h2>
-                            {t.users} ({data.users.length})
-                        </h2>
-                        <UiButton disabled={busy} onClick={() => editUser()}>
-                            {t.addUser}
-                        </UiButton>
-                    </div>
-                    {userEditor && (
-                        <Form
-                            form={userForm}
-                            layout="vertical"
-                            requiredMark={false}
-                            disabled={busy}
-                            className="owner-dashboard__editor"
-                            onValuesChange={(changed) => {
-                                if (
-                                    "accessLevel" in changed &&
-                                    changed.accessLevel === "super_admin"
-                                )
-                                    userForm.setFieldsValue({
-                                        organizationId: "",
-                                        locations: [],
-                                    });
-                                if ("organizationId" in changed)
-                                    userForm.setFieldValue("locations", []);
-                            }}
-                            onFinish={(values) => {
-                                const { status, ...profile } = values;
-                                void mutate(
-                                    userEditor.id
-                                        ? `/api/owner/users/${userEditor.id}`
-                                        : "/api/owner/users",
-                                    userEditor.id ? "PATCH" : "POST",
-                                    userEditor.id
-                                        ? { profile, status }
-                                        : { profile, locale },
-                                );
-                            }}
-                        >
-                            <h3>{userEditor.id ? t.editUser : t.addUser}</h3>
-                            <p>{t.userInvitationHint}</p>
-                            <div className="owner-dashboard__fields">
-                                <Form.Item
-                                    name="firstName"
-                                    label={t.firstName}
-                                    rules={required}
-                                >
-                                    <Input maxLength={100} />
-                                </Form.Item>
-                                <Form.Item
-                                    name="secondName"
-                                    label={t.secondName}
-                                    rules={required}
-                                >
-                                    <Input maxLength={100} />
-                                </Form.Item>
-                                <Form.Item
-                                    name="email"
-                                    label={t.email}
-                                    rules={[
-                                        {
-                                            required: true,
-                                            type: "email",
-                                            message: t.invalidEmail,
-                                        },
-                                    ]}
-                                    normalize={(value: string) => value.trim()}
-                                >
-                                    <Input type="email" maxLength={254} />
-                                </Form.Item>
-                                <Form.Item
-                                    name="role"
-                                    label={t.jobTitle}
-                                    rules={required}
-                                >
-                                    <Input maxLength={100} />
-                                </Form.Item>
-                                <Form.Item
-                                    name="accessLevel"
-                                    label={t.permissions}
-                                    rules={required}
-                                >
-                                    <Select
-                                        disabled={
-                                            userEditor.isOwner ||
-                                            userEditor.id === actor.id
-                                        }
-                                        options={[
-                                            {
-                                                value: "employee",
-                                                label: t.employee,
-                                            },
-                                            {
-                                                value: "super_admin",
-                                                label: t.superAdmin,
-                                            },
-                                        ]}
-                                    />
-                                </Form.Item>
-                                <Form.Item
-                                    name="organizationId"
-                                    label={t.organization}
-                                    rules={
-                                        access === "employee" ? required : []
-                                    }
-                                >
-                                    <Select
-                                        disabled={access === "super_admin"}
-                                        options={[
-                                            {
-                                                value: "",
-                                                label: t.noOrganization,
-                                            },
-                                            ...data.organizations
-                                                .filter(
-                                                    (row) =>
-                                                        row.status === "active",
-                                                )
-                                                .map((row) => ({
-                                                    value: row.id,
-                                                    label: row.name,
-                                                })),
-                                        ]}
-                                    />
-                                </Form.Item>
-                                <Form.Item name="locations" label={t.locations}>
-                                    <Select
-                                        mode="multiple"
-                                        disabled={
-                                            access === "super_admin" || !orgId
-                                        }
-                                        options={data.locations
-                                            .filter(
-                                                (row) =>
-                                                    row.organizationId ===
-                                                    orgId,
-                                            )
-                                            .map((row) => ({
-                                                value: row.id,
-                                                label: row.name,
-                                            }))}
-                                    />
-                                </Form.Item>
-                                <Form.Item name="status" label={t.status}>
-                                    <Select
-                                        disabled={
-                                            !userEditor.id ||
-                                            userEditor.status === "pending" ||
-                                            userEditor.isOwner ||
-                                            userEditor.id === actor.id
-                                        }
-                                        options={(userEditor.status ===
-                                        "pending"
-                                            ? ["pending"]
-                                            : [
-                                                  "active",
-                                                  "fired",
-                                                  ...(userEditor.status ===
-                                                      "new" ||
-                                                  userEditor.status ===
-                                                      "updated"
-                                                      ? [userEditor.status]
-                                                      : []),
-                                              ]
-                                        ).map((value) => ({
-                                            value,
-                                            label: statusText(value),
-                                        }))}
-                                    />
-                                </Form.Item>
-                            </div>
-                            <div className="owner-dashboard__actions">
-                                <UiButton type="submit" disabled={busy}>
-                                    {userEditor.id ? t.save : t.createAndInvite}
-                                </UiButton>
-                                <UiButton
-                                    variant="secondary"
-                                    disabled={busy}
-                                    onClick={() => setUserEditor(null)}
-                                >
-                                    {t.cancel}
-                                </UiButton>
-                            </div>
-                        </Form>
-                    )}
-                    <Table<UserRow>
-                        rowKey="id"
-                        dataSource={data.users}
-                        loading={busy}
-                        locale={{ emptyText: t.noUsers }}
-                        pagination={false}
-                        scroll={{ x: 1100 }}
-                        columns={[
-                            {
-                                title: t.name,
-                                render: (_, row) => (
-                                    <>
-                                        {row.firstName} {row.secondName}{" "}
-                                        {row.isOwner && <Tag>{t.owner}</Tag>}
-                                    </>
-                                ),
-                            },
-                            { title: t.email, dataIndex: "email" },
-                            { title: t.jobTitle, dataIndex: "role" },
-                            {
-                                title: t.permissions,
-                                render: (_, row) =>
-                                    row.accessLevel === "super_admin"
-                                        ? t.superAdmin
-                                        : t.employee,
+                                title: t.employeeCount,
+                                dataIndex: "employeeCount",
+                                align: "right",
                             },
                             {
-                                title: t.organization,
-                                render: (_, row) =>
-                                    data.organizations.find(
-                                        (org) => org.id === row.organizationId,
-                                    )?.name ?? t.noOrganization,
-                            },
-                            {
-                                title: t.status,
-                                dataIndex: "status",
-                                render: statusText,
+                                title: t.departmentCount,
+                                dataIndex: "departmentCount",
+                                align: "right",
                             },
                             {
                                 title: t.actions,
-                                render: (_, row) => (
-                                    <div className="owner-dashboard__actions">
-                                        <UiButton
-                                            disabled={busy}
-                                            size="s"
-                                            onClick={() => editUser(row)}
-                                        >
-                                            {t.edit}
-                                        </UiButton>
-                                        {row.status === "pending" && (
+                                align: "right",
+                                width: 184,
+                                render: (_, organization) => (
+                                    <div className="owner-dashboard__row-actions">
+                                        <Tooltip title={t.manage}>
                                             <UiButton
-                                                disabled={busy}
                                                 size="s"
+                                                variant="secondary"
+                                                className="owner-dashboard__icon-button"
+                                                href={`/owner/organizations/${organization.slug}?lang=${locale}`}
+                                            >
+                                                <UiIcon src="/assets/icons/icon-settings.svg" />
+                                                <span className="owner-dashboard__sr-only">
+                                                    {t.manage}
+                                                </span>
+                                            </UiButton>
+                                        </Tooltip>
+                                        <Tooltip title={t.editOrganization}>
+                                            <UiButton
+                                                size="s"
+                                                variant="secondary"
+                                                className="owner-dashboard__icon-button"
+                                                disabled={busy}
+                                                aria-label={`${t.edit}: ${organization.name}`}
+                                                onClick={() => {
+                                                    form.resetFields();
+                                                    form.setFieldsValue(
+                                                        organization,
+                                                    );
+                                                    setEditingId(
+                                                        organization.id,
+                                                    );
+                                                    setCreating(true);
+                                                    setError("");
+                                                }}
+                                            >
+                                                <UiIcon src="/assets/icons/icon-edit.svg" />
+                                            </UiButton>
+                                        </Tooltip>
+                                        <Tooltip title={t.delete}>
+                                            <UiButton
+                                                size="s"
+                                                variant="secondary"
+                                                className="owner-dashboard__icon-button"
+                                                disabled={busy}
+                                                aria-label={`${t.delete}: ${organization.name}`}
                                                 onClick={() =>
-                                                    void mutate(
-                                                        `/api/owner/users/${row.id}/invitation`,
-                                                        "POST",
-                                                        { locale },
+                                                    modalStore.openModal(
+                                                        "CONFIRM_ACTION",
+                                                        {
+                                                            message:
+                                                                t.confirmDelete,
+                                                            details: `${organization.name}. ${t.deleteOrgHint}`,
+                                                        },
+                                                        {
+                                                            title: t.delete,
+                                                            cancelText:
+                                                                t.cancel,
+                                                            confirmText:
+                                                                t.delete,
+                                                            onConfirm: () => {
+                                                                void mutateOrganization(
+                                                                    `/api/owner/organizations/${organization.id}`,
+                                                                    "DELETE",
+                                                                );
+                                                            },
+                                                        },
                                                     )
                                                 }
                                             >
-                                                {t.resendInvitation}
+                                                <UiIcon src="/assets/icons/icon-delete.svg" />
                                             </UiButton>
-                                        )}
-                                        <UiButton
-                                            disabled={
-                                                busy ||
-                                                row.isOwner ||
-                                                row.id === actor.id
-                                            }
-                                            size="s"
-                                            variant="secondary"
-                                            onClick={() =>
-                                                confirmDelete(
-                                                    `/api/owner/users/${row.id}`,
-                                                    `${row.firstName} ${row.secondName}`,
-                                                    true,
-                                                )
-                                            }
-                                        >
-                                            {t.delete}
-                                        </UiButton>
+                                        </Tooltip>
                                     </div>
                                 ),
                             },

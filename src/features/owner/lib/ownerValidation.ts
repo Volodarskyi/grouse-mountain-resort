@@ -28,10 +28,17 @@ export const managedUserInputSchema = z
         email: z.string().trim().toLowerCase().max(254).pipe(z.email()),
         firstName: name,
         secondName: name,
-        role: name,
+        jobTitle: name,
         accessLevel: z.enum(["super_admin", "employee"]),
         organizationId: z.union([idSchema, z.literal("")]),
-        locations: z
+        departmentId: z.union([idSchema, z.literal("")]).default(""),
+        managerId: z.union([idSchema, z.literal("")]).default(""),
+        groupIds: z
+            .array(idSchema)
+            .max(100)
+            .refine((ids) => new Set(ids).size === ids.length)
+            .default([]),
+        locationIds: z
             .array(idSchema)
             .max(100)
             .refine((ids) => new Set(ids).size === ids.length),
@@ -46,7 +53,11 @@ export const managedUserInputSchema = z
             });
         if (
             input.accessLevel === "super_admin" &&
-            (input.organizationId || input.locations.length)
+            (input.organizationId ||
+                input.departmentId ||
+                input.managerId ||
+                input.groupIds.length ||
+                input.locationIds.length)
         )
             ctx.addIssue({
                 code: "custom",

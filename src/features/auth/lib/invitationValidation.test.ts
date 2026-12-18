@@ -9,7 +9,7 @@ const owner = {
     email: " OWNER@example.com ",
     firstName: " Alex ",
     secondName: " Taylor ",
-    role: "owner",
+    jobTitle: "owner",
     accessLevel: "super_admin",
 };
 
@@ -29,14 +29,14 @@ describe("owner invitation validation", () => {
             { password: "password" },
             { status: "active" },
             { permissions: ["all"] },
-            { jobTitle: "Separate title" },
+            { role: "Injected role" },
         ]) {
             expect(
                 ownerInvitationSchema.safeParse({ ...owner, ...extra }).success,
             ).toBe(false);
         }
         expect(
-            ownerInvitationSchema.safeParse({ ...owner, role: "admin" })
+            ownerInvitationSchema.safeParse({ ...owner, jobTitle: "admin" })
                 .success,
         ).toBe(false);
         expect(
@@ -75,7 +75,7 @@ describe("owner invitation validation", () => {
             }).success,
         ).toBe(false);
         expect(
-            invitationAcceptSchema.safeParse({ ...input, role: "owner" })
+            invitationAcceptSchema.safeParse({ ...input, jobTitle: "owner" })
                 .success,
         ).toBe(false);
         expect(

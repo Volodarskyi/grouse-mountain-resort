@@ -1,12 +1,13 @@
 "use client";
 
+import { UiIcon } from "@/components/Ui/UiIcon/UiIcon";
 import { Footer } from "@/components/layout/Footer/Footer";
 
 import Link from "next/link";
 import Image from "next/image";
 import { message } from "antd";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useMemo, useRef, useState, type CSSProperties } from "react";
+import { useMemo, useRef, useState } from "react";
 
 import { UiButton } from "@/components/Ui/UiButton/UiButton";
 import { ModuleHeaderSubtitle } from "@/components/layout/Header/ModuleHeaderSubtitle";
@@ -243,10 +244,6 @@ export function OrderMakePage({
         }
     }
 
-    const getGroupIconStyle = (icon: string) =>
-        ({
-            "--order-group-icon": `url("${icon}")`,
-        }) as CSSProperties;
     const formatGroupName = (name: string) =>
         name
             .replaceAll("-", " ")
@@ -645,13 +642,7 @@ export function OrderMakePage({
                         className="order-make-page__back-button"
                         aria-label={`Back to ${locationName}`}
                     >
-                        <Image
-                            src="/assets/icons/icon-back.svg"
-                            alt=""
-                            width={28}
-                            height={28}
-                            aria-hidden="true"
-                        />
+                        <UiIcon src="/assets/icons/icon-back.svg" />
                     </Link>
 
                     <div className="order-make-page__header-content">
@@ -671,15 +662,7 @@ export function OrderMakePage({
                         aria-label="Open Order Menu"
                         onClick={openMenuDrawer}
                     >
-                        <span />
-                        <span />
-                        <span />
-                        <span />
-                        <span />
-                        <span />
-                        <span />
-                        <span />
-                        <span />
+                        <UiIcon src="/assets/icons/icon-grid-menu.svg" />
                     </button>
                 </header>
 
@@ -707,9 +690,9 @@ export function OrderMakePage({
                                 onClick={() => scrollToGroup(group.id)}
                             >
                                 {group.icon ? (
-                                    <span
+                                    <UiIcon
+                                        src={group.icon}
                                         className="order-make-page__group-icon"
-                                        style={getGroupIconStyle(group.icon)}
                                     />
                                 ) : null}
                                 <span>{formatGroupName(group.name)}</span>
@@ -735,9 +718,9 @@ export function OrderMakePage({
                         >
                             <div className="order-make-page__menu-group-title">
                                 {group.icon ? (
-                                    <span
+                                    <UiIcon
+                                        src={group.icon}
                                         className="order-make-page__menu-group-icon"
-                                        style={getGroupIconStyle(group.icon)}
                                     />
                                 ) : null}
                                 <h2>{formatGroupName(group.name)}</h2>

@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { UiIcon } from "@/components/Ui/UiIcon/UiIcon";
 import Link from "next/link";
 
 import "./MenuSection.Styles.scss";
@@ -77,11 +77,8 @@ export const MenuSection = ({ lang, basePath }: MenuSectionProps) => {
                     className="home-menu-section__link-card"
                 >
                     <div className="home-menu-section__icon-wrapper">
-                        <Image
+                        <UiIcon
                             src={module.icon}
-                            alt=""
-                            width={48}
-                            height={48}
                             className="home-menu-section__icon"
                         />
                     </div>

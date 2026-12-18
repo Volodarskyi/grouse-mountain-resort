@@ -8,10 +8,10 @@ const profile = {
     email: "employee@example.com",
     firstName: "Alex",
     secondName: "Taylor",
-    role: "Chef",
+    jobTitle: "Chef",
     accessLevel: "employee",
     organizationId: "a".repeat(24),
-    locations: ["b".repeat(24)],
+    locationIds: ["b".repeat(24)],
 };
 describe("owner management validation", () => {
     it("requires an organization for employees and keeps global super admins unscoped", () => {
@@ -31,17 +31,18 @@ describe("owner management validation", () => {
                 ...profile,
                 accessLevel: "super_admin",
                 organizationId: "",
-                locations: [],
+                locationIds: [],
             }).success,
         ).toBe(true);
     });
     it("keeps job titles separate from permissions and refuses credentials/bootstrap flags", () => {
-        expect(managedUserInputSchema.parse(profile).role).toBe("Chef");
+        expect(managedUserInputSchema.parse(profile).jobTitle).toBe("Chef");
         for (const extra of [
             { password: "injected" },
             { bootstrapOwnerKey: "owner" },
             { authVersion: 0 },
             { status: "active" },
+            { role: "Injected role" },
         ])
             expect(
                 managedUserInputSchema.safeParse({ ...profile, ...extra })
@@ -50,7 +51,7 @@ describe("owner management validation", () => {
         expect(
             managedUserInputSchema.safeParse({
                 ...profile,
-                locations: ["b".repeat(24), "b".repeat(24)],
+                locationIds: ["b".repeat(24), "b".repeat(24)],
             }).success,
         ).toBe(false);
         expect(
@@ -60,6 +61,27 @@ describe("owner management validation", () => {
                 password: "injected",
             }).success,
         ).toBe(false);
+    });
+    it("accepts empty location/group membership and validates structural reference IDs", () => {
+        expect(
+            managedUserInputSchema.safeParse({
+                ...profile,
+                locationIds: [],
+                groupIds: [],
+                departmentId: "c".repeat(24),
+                managerId: "",
+            }).success,
+        ).toBe(true);
+        for (const extra of [
+            { departmentId: "bad" },
+            { managerId: "bad" },
+            { groupIds: ["bad"] },
+            { groupIds: ["c".repeat(24), "c".repeat(24)] },
+        ])
+            expect(
+                managedUserInputSchema.safeParse({ ...profile, ...extra })
+                    .success,
+            ).toBe(false);
     });
     it("accepts portable slugs and rejects unsafe slugs and extra fields", () => {
         const org = {

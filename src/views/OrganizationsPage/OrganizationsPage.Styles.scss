@@ -59,6 +59,7 @@
   &__logo {
     width: min(100%, 240px);
     height: auto;
+    aspect-ratio: 190 / 59;
     object-fit: contain;
   }
 

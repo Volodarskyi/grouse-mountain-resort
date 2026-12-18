@@ -1,8 +1,8 @@
 "use client";
 
+import { UiIcon } from "@/components/Ui/UiIcon/UiIcon";
 import { Alert, Empty, Table } from "antd";
 import type { ColumnsType } from "antd/es/table";
-import Image from "next/image";
 import { useState } from "react";
 
 import { UiButton } from "@/components/Ui/UiButton/UiButton";
@@ -126,12 +126,9 @@ export function MenuPage({
                         className="menu-page__icon-button"
                         title="Edit Menu Item"
                     >
-                        <Image
+                        <UiIcon
                             src="/assets/icons/icon-edit.svg"
-                            alt=""
-                            width={18}
-                            height={18}
-                            className="menu-page__action-icon"
+                            className="menu-page__action-icon menu-page__edit-icon"
                         />
                         <span className="menu-page__sr-only">Edit</span>
                     </UiButton>
@@ -146,12 +143,9 @@ export function MenuPage({
                             openDeleteMenuItemModal(menuItem);
                         }}
                     >
-                        <Image
+                        <UiIcon
                             src="/assets/icons/icon-delete.svg"
-                            alt=""
-                            width={18}
-                            height={18}
-                            className="menu-page__action-icon"
+                            className="menu-page__action-icon menu-page__delete-icon"
                         />
                         <span className="menu-page__sr-only">
                             {deletingMenuItemId === menuItem.id
@@ -199,11 +193,8 @@ export function MenuPage({
                         <section key={group.id} className="menu-page__group">
                             <div className="menu-page__group-header">
                                 {group.icon ? (
-                                    <Image
+                                    <UiIcon
                                         src={group.icon}
-                                        alt=""
-                                        width={32}
-                                        height={32}
                                         className="menu-page__group-icon"
                                     />
                                 ) : null}

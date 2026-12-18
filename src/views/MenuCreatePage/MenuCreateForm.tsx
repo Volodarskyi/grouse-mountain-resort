@@ -1,5 +1,6 @@
 "use client";
 
+import { UiIcon } from "@/components/Ui/UiIcon/UiIcon";
 import { Alert, Checkbox, Form, Input, InputNumber, Modal, Select } from "antd";
 import Image from "next/image";
 import { useRef, useState } from "react";
@@ -331,7 +332,7 @@ export function MenuCreateForm({
                                 removeIngredientCode(fieldName, ingredient.code)
                             }
                         >
-                            x
+                            <UiIcon src="/assets/icons/icon-close.svg" />
                         </button>
                     </span>
                 ))}

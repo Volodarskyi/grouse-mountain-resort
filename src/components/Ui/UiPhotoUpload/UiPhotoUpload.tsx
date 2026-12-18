@@ -1,5 +1,6 @@
 "use client";
 
+import { UiIcon } from "@/components/Ui/UiIcon/UiIcon";
 import { useId, useRef } from "react";
 import { formatButtonLabel } from "@/components/Ui/UiButton/formatButtonLabel";
 
@@ -57,7 +58,10 @@ export function UiPhotoUpload({
                 aria-controls={id ?? generatedId}
                 onClick={() => inputRef.current?.click()}
             >
-                <span className="ui-photo-upload__icon" aria-hidden="true" />
+                <UiIcon
+                    src="/assets/icons/icon-add-image.svg"
+                    className="ui-photo-upload__icon"
+                />
                 <span role="status">
                     {formatButtonLabel(loading ? loadingLabel : label)}
                 </span>

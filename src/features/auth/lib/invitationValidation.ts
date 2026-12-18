@@ -12,7 +12,7 @@ export const ownerInvitationSchema = z
         email: z.string().trim().toLowerCase().max(254).pipe(z.email()),
         firstName: name,
         secondName: name,
-        role: z.literal("owner"),
+        jobTitle: z.literal("owner"),
         accessLevel: z.literal("super_admin"),
         locale: z.enum(["en", "fr"]).default("en"),
     })

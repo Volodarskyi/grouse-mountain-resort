@@ -13,6 +13,14 @@ import { sendEmail } from "@/lib/email/sendEmail";
 import { getDictionary } from "@/i18n/getDictionary";
 import type { Locale } from "@/i18n/config";
 import type { OwnerData, UserRow } from "../model/ownerTypes";
+import { Department } from "@/features/departments/model/Department";
+import { EmployeeGroup } from "@/features/groups/model/EmployeeGroup";
+import { userJobTitle, userLocationIds } from "@/features/users/lib/userFields";
+import { requireStructureOwner } from "./structureData";
+import {
+    validateEmployeeScope,
+    withDepartmentWrite,
+} from "./employeeHierarchy";
 import {
     idSchema,
     organizationInputSchema,
@@ -27,18 +35,21 @@ function userRow(user: Record<string, unknown>): UserRow {
         email: String(user.email),
         firstName: String(user.firstName),
         secondName: String(user.secondName),
-        role: String(user.role ?? ""),
+        jobTitle: userJobTitle(user),
         accessLevel:
             user.accessLevel === "super_admin" ? "super_admin" : "employee",
         organizationId: user.organizationId ? String(user.organizationId) : "",
-        locations: ((user.locations ?? []) as unknown[]).map(String),
+        locationIds: userLocationIds(user),
+        groupIds: ((user.groupIds ?? []) as unknown[]).map(String),
+        departmentId: user.departmentId ? String(user.departmentId) : "",
+        managerId: user.managerId ? String(user.managerId) : "",
         status: String(user.status),
         isOwner: user.bootstrapOwnerKey === "owner",
     };
 }
 
 export async function getOwnerData(): Promise<OwnerData> {
-    await requireSuperAdmin();
+    const actor = await requireSuperAdmin();
     const [organizations, locations, users] = await Promise.all([
         Organization.find().sort({ name: 1 }).lean(),
         Location.find({ status: "active" }).sort({ name: 1 }).lean(),
@@ -47,7 +58,25 @@ export async function getOwnerData(): Promise<OwnerData> {
             .sort({ createdAt: -1 })
             .lean(),
     ]);
+    const canManageStructure = users.some(
+        (user) =>
+            String(user._id) === actor.id && user.bootstrapOwnerKey === "owner",
+    );
+    const [departments, groups] = canManageStructure
+        ? await Promise.all([
+              Department.find().sort({ name: 1 }).lean(),
+              EmployeeGroup.find().sort({ name: 1 }).lean(),
+          ])
+        : [[], []];
+    const option = (row: Record<string, unknown>) => ({
+        id: String(row._id),
+        organizationId: String(row.organizationId),
+        name: String(row.name),
+    });
     return {
+        canManageStructure,
+        departments: departments.map(option),
+        groups: groups.map(option),
         organizations: organizations.map((row) => ({
             id: String(row._id),
             name: row.name,
@@ -117,11 +146,11 @@ async function validateUserScope(
     });
     if (!organization) throw new InvitationError("scope", 400);
     const count = await Location.countDocuments({
-        _id: { $in: input.locations },
+        _id: { $in: input.locationIds },
         organizationId: input.organizationId,
         status: "active",
     });
-    if (count !== input.locations.length)
+    if (count !== input.locationIds.length)
         throw new InvitationError("scope", 400);
 }
 
@@ -130,16 +159,32 @@ export async function createManagedUser(
 ) {
     await requireSuperAdmin();
     const data = managedUserInputSchema.parse(input);
+    if (data.accessLevel === "employee") {
+        await requireStructureOwner();
+        if (!data.departmentId) throw new InvitationError("scope", 400);
+    }
     await validateUserScope(data);
     await User.init();
-    const user = await User.create({
-        ...data,
-        organizationId: data.organizationId || undefined,
-        status: "pending",
-        // A placeholder hash marks this as an invited account; SMTP delivery rotates it.
-        invitationHash: hashInvitationToken(randomBytes(32).toString("hex")),
+    return withDepartmentWrite([data.departmentId], async (session) => {
+        const scope = await validateEmployeeScope(data, undefined, session);
+        const [user] = await User.create(
+            [
+                {
+                    ...data,
+                    ...scope,
+                    organizationId: scope.organizationId || undefined,
+                    departmentId: scope.departmentId || undefined,
+                    managerId: scope.managerId || undefined,
+                    status: "pending",
+                    invitationHash: hashInvitationToken(
+                        randomBytes(32).toString("hex"),
+                    ),
+                },
+            ],
+            session ? { session } : {},
+        );
+        return String(user._id);
     });
-    return String(user._id);
 }
 
 export async function updateManagedUser(
@@ -167,33 +212,64 @@ export async function updateManagedUser(
         throw new InvitationError("pendingActivation", 409);
     if (user.status !== "pending" && status === "pending")
         throw new InvitationError("pendingActivation", 409);
+    if (profile.departmentId || user.departmentId)
+        await requireStructureOwner();
     await validateUserScope(profile);
-    const update: Record<string, unknown> = {
-        $set: {
-            ...profile,
-            organizationId: profile.organizationId || null,
-            status,
+    return withDepartmentWrite(
+        [
+            profile.departmentId,
+            user.departmentId ? String(user.departmentId) : "",
+        ],
+        async (session) => {
+            const scope = await validateEmployeeScope(profile, id, session);
+            const children = await User.exists({
+                managerId: id,
+                deletedAt: { $exists: false },
+            }).session(session ?? null);
+            if (
+                children &&
+                (String(user.departmentId ?? "") !== profile.departmentId ||
+                    String(user.organizationId ?? "") !==
+                        profile.organizationId ||
+                    profile.accessLevel !== "employee" ||
+                    status === "fired")
+            )
+                throw new InvitationError("hasSubordinates", 409);
+            const update: Record<string, unknown> = {
+                $set: {
+                    ...profile,
+                    ...scope,
+                    organizationId: scope.organizationId || null,
+                    departmentId: scope.departmentId || null,
+                    managerId: scope.managerId || null,
+                    status,
+                },
+                $inc: { authVersion: actor.id === id ? 0 : 1 },
+            };
+            // Changing a pending recipient invalidates the invitation sent to the old mailbox.
+            if (user.status === "pending" && user.email !== profile.email) {
+                (update.$set as Record<string, unknown>).invitationHash =
+                    hashInvitationToken(randomBytes(32).toString("hex"));
+                update.$unset = {
+                    invitationExpiresAt: "",
+                    invitationSentAt: "",
+                };
+            }
+            const result = await User.updateOne(
+                {
+                    _id: id,
+                    status: user.status,
+                    updatedAt: user.updatedAt,
+                    deletedAt: { $exists: false },
+                },
+                update,
+                { runValidators: true, ...(session ? { session } : {}) },
+            );
+            if (!result.matchedCount)
+                throw new InvitationError("conflict", 409);
+            if (actor.id !== id) await Session.deleteMany({ userId: id });
         },
-        $inc: { authVersion: actor.id === id ? 0 : 1 },
-    };
-    // Changing a pending recipient invalidates the invitation sent to the old mailbox.
-    if (user.status === "pending" && user.email !== profile.email) {
-        (update.$set as Record<string, unknown>).invitationHash =
-            hashInvitationToken(randomBytes(32).toString("hex"));
-        update.$unset = { invitationExpiresAt: "", invitationSentAt: "" };
-    }
-    const result = await User.updateOne(
-        {
-            _id: id,
-            status: user.status,
-            updatedAt: user.updatedAt,
-            deletedAt: { $exists: false },
-        },
-        update,
-        { runValidators: true },
     );
-    if (!result.matchedCount) throw new InvitationError("conflict", 409);
-    if (actor.id !== id) await Session.deleteMany({ userId: id });
 }
 
 export async function deleteManagedUser(id: string) {
@@ -206,20 +282,40 @@ export async function deleteManagedUser(id: string) {
     if (!user) throw new InvitationError("notFound", 404);
     if (user.bootstrapOwnerKey === "owner")
         throw new InvitationError("ownerProtected", 409);
-    // Preserve references in orders/recipes/shifts while immediately revoking access.
-    await User.updateOne(
-        { _id: id },
-        {
-            $set: { status: "fired", deletedAt: new Date() },
-            $inc: { authVersion: 1 },
-            $unset: {
-                invitationHash: "",
-                invitationExpiresAt: "",
-                invitationSentAt: "",
-            },
+    if (user.departmentId) await requireStructureOwner();
+    return withDepartmentWrite(
+        [user.departmentId ? String(user.departmentId) : ""],
+        async (session) => {
+            if (
+                await User.exists({
+                    managerId: id,
+                    deletedAt: { $exists: false },
+                }).session(session ?? null)
+            )
+                throw new InvitationError("hasSubordinates", 409);
+            // Preserve references in orders/recipes/shifts while immediately revoking access.
+            const deleted = await User.updateOne(
+                {
+                    _id: id,
+                    updatedAt: user.updatedAt,
+                    deletedAt: { $exists: false },
+                },
+                {
+                    $set: { status: "fired", deletedAt: new Date() },
+                    $inc: { authVersion: 1 },
+                    $unset: {
+                        invitationHash: "",
+                        invitationExpiresAt: "",
+                        invitationSentAt: "",
+                    },
+                },
+                session ? { session } : {},
+            );
+            if (!deleted.matchedCount)
+                throw new InvitationError("conflict", 409);
+            await Session.deleteMany({ userId: id });
         },
     );
-    await Session.deleteMany({ userId: id });
 }
 
 export async function sendManagedInvitation(

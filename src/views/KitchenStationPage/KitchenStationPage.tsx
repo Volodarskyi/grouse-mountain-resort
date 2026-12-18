@@ -1,5 +1,6 @@
 "use client";
 
+import { UiIcon } from "@/components/Ui/UiIcon/UiIcon";
 import { message } from "antd";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Image from "next/image";
@@ -326,15 +327,7 @@ export function KitchenStationPage({
                     aria-label="Open Kitchen Menu"
                     onClick={openMenuDrawer}
                 >
-                    <span />
-                    <span />
-                    <span />
-                    <span />
-                    <span />
-                    <span />
-                    <span />
-                    <span />
-                    <span />
+                    <UiIcon src="/assets/icons/icon-grid-menu.svg" />
                 </button>
             </header>
 
@@ -347,7 +340,9 @@ export function KitchenStationPage({
                     className="kitchen-station-page__order-nav kitchen-station-page__order-nav--left"
                     aria-label="Previous Order"
                     onClick={showPreviousOrder}
-                />
+                >
+                    <UiIcon src="/assets/icons/icon-sort-left.svg" />
+                </button>
 
                 {currentOrder ? (
                     <article
@@ -467,11 +462,10 @@ export function KitchenStationPage({
                                             }
                                         >
                                             {item.isDone ? (
-                                                <Image
+                                                <UiIcon
                                                     src="/assets/icons/icon-done.svg"
-                                                    alt=""
-                                                    width={30}
-                                                    height={30}
+                                                    className="kitchen-station-page__done-icon"
+                                                    preserveColors
                                                 />
                                             ) : (
                                                 "Done"
@@ -505,7 +499,9 @@ export function KitchenStationPage({
                     className="kitchen-station-page__order-nav kitchen-station-page__order-nav--right"
                     aria-label="Next Order"
                     onClick={showNextOrder}
-                />
+                >
+                    <UiIcon src="/assets/icons/icon-sort-right.svg" />
+                </button>
             </section>
         </main>
     );

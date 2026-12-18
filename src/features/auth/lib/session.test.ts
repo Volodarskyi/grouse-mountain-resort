@@ -53,7 +53,7 @@ const activeUser = {
     email: "owner@example.com",
     firstName: "Alex",
     secondName: "Taylor",
-    role: "owner",
+    jobTitle: "owner",
     accessLevel: "super_admin",
     authVersion: 0,
     locations: [],
@@ -101,7 +101,7 @@ describe("server sessions", () => {
         user({ ...activeUser, authVersion: 1 });
         expect(await getCurrentUser()).toBeNull();
     });
-    it("checks accessLevel rather than the job-title role", async () => {
+    it("checks accessLevel rather than jobTitle", async () => {
         user({
             ...activeUser,
             accessLevel: "employee",

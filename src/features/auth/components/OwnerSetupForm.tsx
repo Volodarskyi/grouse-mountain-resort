@@ -28,7 +28,7 @@ export function OwnerSetupForm({
         email: string;
         firstName: string;
         secondName: string;
-        role: string;
+        jobTitle: string;
         accessLevel: string;
     }) {
         if (pending.current) return;
@@ -76,7 +76,7 @@ export function OwnerSetupForm({
             onFinish={submit}
             disabled={sending}
             initialValues={{
-                role: "owner",
+                jobTitle: "owner",
                 accessLevel: "super_admin",
             }}
         >
@@ -111,7 +111,7 @@ export function OwnerSetupForm({
             >
                 <Input autoComplete="family-name" maxLength={100} />
             </Form.Item>
-            <Form.Item name="role" label={labels.role} rules={required}>
+            <Form.Item name="jobTitle" label={labels.jobTitle} rules={required}>
                 <Select options={[{ value: "owner", label: labels.owner }]} />
             </Form.Item>
             <Form.Item

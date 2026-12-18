@@ -57,6 +57,7 @@ const locationSchema = new Schema(
 );
 
 export type LocationType = (typeof locationTypes)[number];
+locationSchema.index({ organizationId: 1, slug: 1 }, { unique: true });
 export type LocationStatus = (typeof locationStatuses)[number];
 export type LocationDocument = InferSchemaType<typeof locationSchema>;
 

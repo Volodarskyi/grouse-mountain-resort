@@ -1,5 +1,6 @@
 import { connectToMongoDB } from "../../../lib/mongodb";
 import { User } from "../model/User";
+import { userJobTitle, userLocationIds } from "./userFields";
 
 export async function getUsers() {
     await connectToMongoDB();
@@ -10,18 +11,17 @@ export async function getUsers() {
         .lean();
 
     return users.map((user) => {
-        const locations =
-            (user.locations as Array<{ toString(): string }> | undefined) ?? [];
-
         return {
             id: user._id.toString(),
             firstName: user.firstName,
             secondName: user.secondName,
             phone: user.phone,
             email: user.email,
-            role: user.role,
+            jobTitle: userJobTitle(user),
             organizationId: user.organizationId?.toString(),
-            locations: locations.map((locationId) => locationId.toString()),
+            locationIds: userLocationIds(user),
+            groupIds: (user.groupIds ?? []).map(String),
+            managerId: user.managerId?.toString(),
             departmentId: user.departmentId?.toString(),
             skills: user.skills,
             status: user.status,

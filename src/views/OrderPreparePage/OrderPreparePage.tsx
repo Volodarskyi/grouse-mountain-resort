@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { UiIcon } from "@/components/Ui/UiIcon/UiIcon";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
@@ -186,13 +186,7 @@ export function OrderPreparePage({
                         className="order-prepare-page__back-button"
                         aria-label={`Back to ${locationName}`}
                     >
-                        <Image
-                            src="/assets/icons/icon-back.svg"
-                            alt=""
-                            width={28}
-                            height={28}
-                            aria-hidden="true"
-                        />
+                        <UiIcon src="/assets/icons/icon-back.svg" />
                     </Link>
 
                     <div className="order-prepare-page__header-content">
@@ -214,15 +208,7 @@ export function OrderPreparePage({
                         aria-label="Open Order Menu"
                         onClick={openMenuDrawer}
                     >
-                        <span />
-                        <span />
-                        <span />
-                        <span />
-                        <span />
-                        <span />
-                        <span />
-                        <span />
-                        <span />
+                        <UiIcon src="/assets/icons/icon-grid-menu.svg" />
                     </button>
                 </header>
 

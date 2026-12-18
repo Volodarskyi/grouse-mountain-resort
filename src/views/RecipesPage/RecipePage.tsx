@@ -1,5 +1,6 @@
 "use client";
 
+import { UiIcon } from "@/components/Ui/UiIcon/UiIcon";
 import { Footer } from "@/components/layout/Footer/Footer";
 
 import Image from "next/image";
@@ -94,15 +95,10 @@ export function RecipePage({
                                 )
                             }
                         >
-                            <svg
-                                width="24"
-                                height="24"
-                                viewBox="0 0 24 24"
-                                fill="currentColor"
-                                aria-hidden="true"
-                            >
-                                <path d="M8 4.5v15l12-7.5z" />
-                            </svg>
+                            <UiIcon
+                                src="/assets/icons/icon-play.svg"
+                                className="recipe-page__play-icon"
+                            />
                         </button>
                     </div>
                     <section className="recipe-page__panel recipe-page__ingredient-panel">

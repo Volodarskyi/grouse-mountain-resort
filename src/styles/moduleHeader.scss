@@ -55,14 +55,15 @@
   &:active {
     transform: scale(0.96);
   }
-  img {
+  .ui-icon {
     width: 28px;
     height: 28px;
+    color: var(--color_primary-100);
   }
   @media (max-width: 640px) {
     width: 40px;
     height: 40px;
-    img {
+    .ui-icon {
       width: 24px;
       height: 24px;
     }

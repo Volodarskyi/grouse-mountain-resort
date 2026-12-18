@@ -21,7 +21,7 @@ const body = {
     email: "owner@example.com",
     firstName: "Alex",
     secondName: "Taylor",
-    role: "owner",
+    jobTitle: "owner",
     accessLevel: "super_admin",
 };
 function request(input: unknown = body, headers: Record<string, string> = {}) {

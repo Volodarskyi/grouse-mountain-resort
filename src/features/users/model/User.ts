@@ -73,7 +73,7 @@ const userSchema = new Schema(
         invitationHash: { type: String, select: false },
         invitationExpiresAt: { type: Date, select: false },
         invitationSentAt: { type: Date, select: false },
-        role: {
+        jobTitle: {
             type: String,
             trim: true,
         },
@@ -81,12 +81,12 @@ const userSchema = new Schema(
             type: Schema.Types.ObjectId,
             ref: "Organization",
         },
-        locations: [
-            {
-                type: Schema.Types.ObjectId,
-                ref: "Location",
-            },
-        ],
+        locationIds: {
+            type: [{ type: Schema.Types.ObjectId, ref: "Location" }],
+            default: undefined,
+        },
+        groupIds: [{ type: Schema.Types.ObjectId, ref: "EmployeeGroup" }],
+        managerId: { type: Schema.Types.ObjectId, ref: "User" },
         departmentId: {
             type: Schema.Types.ObjectId,
             ref: "Department",
@@ -113,6 +113,8 @@ userSchema.index(
         partialFilterExpression: { bootstrapOwnerKey: { $type: "string" } },
     },
 );
+
+userSchema.index({ organizationId: 1, departmentId: 1, managerId: 1 });
 
 export type UserStatus = (typeof userStatuses)[number];
 export type UserDocument = InferSchemaType<typeof userSchema>;

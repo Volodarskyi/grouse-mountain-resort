@@ -28,6 +28,9 @@ const m = vi.hoisted(() => ({
     email: vi.fn(),
     collections: vi.fn(),
     dependency: vi.fn(),
+    departmentFind: vi.fn(),
+    departmentUpdate: vi.fn(),
+    userExists: vi.fn(),
 }));
 vi.mock("@/features/auth/lib/session", () => ({ requireSuperAdmin: m.auth }));
 vi.mock("@/features/auth/model/Session", () => ({
@@ -55,8 +58,16 @@ vi.mock("@/features/users/model/User", () => ({
         create: m.userCreate,
         findOneAndUpdate: m.userInvite,
         init: m.userInit,
+        exists: m.userExists,
     },
 }));
+vi.mock("@/features/departments/model/Department", () => ({
+    Department: {
+        findOne: m.departmentFind,
+        updateOne: m.departmentUpdate,
+    },
+}));
+vi.mock("@/features/groups/model/EmployeeGroup", () => ({ EmployeeGroup: {} }));
 vi.mock("@/lib/email/sendEmail", () => ({ sendEmail: m.email }));
 vi.mock("mongoose", () => ({
     default: {
@@ -66,6 +77,9 @@ vi.mock("mongoose", () => ({
             },
         },
         connection: {
+            transaction: async (
+                write: (session: unknown) => Promise<unknown>,
+            ) => write(undefined),
             db: {
                 listCollections: () => ({ toArray: m.collections }),
                 collection: () => ({ findOne: m.dependency }),
@@ -80,10 +94,13 @@ const profile = {
     email: "employee@example.com",
     firstName: "Alex",
     secondName: "Taylor",
-    role: "Chef",
+    jobTitle: "Chef",
     accessLevel: "employee" as const,
     organizationId: orgId,
-    locations: [locId],
+    locationIds: [locId],
+    departmentId: "e".repeat(24),
+    managerId: "",
+    groupIds: [],
 };
 const row = { _id: id, ...profile, status: "active", updatedAt: new Date() };
 function user(value: unknown) {
@@ -101,8 +118,23 @@ beforeEach(() => {
     });
     m.orgExists.mockResolvedValue({ _id: orgId });
     m.locationCount.mockResolvedValue(1);
-    m.userCreate.mockResolvedValue({ _id: id });
+    m.userCreate.mockResolvedValue([{ _id: id }]);
     m.userUpdate.mockResolvedValue({ matchedCount: 1 });
+    m.departmentFind.mockReturnValue({
+        lean: vi
+            .fn()
+            .mockResolvedValue({
+                _id: profile.departmentId,
+                organizationId: orgId,
+            }),
+    });
+    m.departmentUpdate.mockResolvedValue({ matchedCount: 1 });
+    m.userExists.mockImplementation((filter) => {
+        const value = filter.bootstrapOwnerKey ? { _id: id } : null;
+        return Object.assign(Promise.resolve(value), {
+            session: vi.fn().mockResolvedValue(value),
+        });
+    });
     user(row);
 });
 describe("owner data operations", () => {
@@ -118,31 +150,25 @@ describe("owner data operations", () => {
                 .mockReturnValue({ lean: vi.fn().mockResolvedValue([]) }),
         });
         m.userFind.mockReturnValue({
-            select: vi
-                .fn()
-                .mockReturnValue({
-                    sort: vi
-                        .fn()
-                        .mockReturnValue({
-                            lean: vi
-                                .fn()
-                                .mockResolvedValue([
-                                    {
-                                        ...row,
-                                        password: "private-password",
-                                        invitationHash: "private-token",
-                                        authVersion: 4,
-                                        bootstrapOwnerKey: "owner",
-                                    },
-                                ]),
-                        }),
+            select: vi.fn().mockReturnValue({
+                sort: vi.fn().mockReturnValue({
+                    lean: vi.fn().mockResolvedValue([
+                        {
+                            ...row,
+                            password: "private-password",
+                            invitationHash: "private-token",
+                            authVersion: 4,
+                            bootstrapOwnerKey: "owner",
+                        },
+                    ]),
                 }),
+            }),
         });
         const data = await getOwnerData();
         expect(data.users[0]).toMatchObject({
             id,
             isOwner: true,
-            role: "Chef",
+            jobTitle: "Chef",
         });
         expect(data.users[0]).not.toHaveProperty("password");
         expect(data.users[0]).not.toHaveProperty("invitationHash");
@@ -186,14 +212,18 @@ describe("owner data operations", () => {
     it("creates pending accounts without setting a password or owner marker", async () => {
         expect(await createManagedUser(profile)).toBe(id);
         expect(m.userCreate).toHaveBeenCalledWith(
-            expect.objectContaining({
-                ...profile,
-                status: "pending",
-                invitationHash: expect.stringMatching(/^[a-f0-9]{64}$/),
-            }),
+            [
+                expect.objectContaining({
+                    ...profile,
+                    managerId: undefined,
+                    status: "pending",
+                    invitationHash: expect.stringMatching(/^[a-f0-9]{64}$/),
+                }),
+            ],
+            {},
         );
-        expect(m.userCreate.mock.calls[0][0]).not.toHaveProperty("password");
-        expect(m.userCreate.mock.calls[0][0]).not.toHaveProperty(
+        expect(m.userCreate.mock.calls[0][0][0]).not.toHaveProperty("password");
+        expect(m.userCreate.mock.calls[0][0][0]).not.toHaveProperty(
             "bootstrapOwnerKey",
         );
     });
@@ -211,6 +241,20 @@ describe("owner data operations", () => {
             code: "selfProtected",
         });
         expect(m.userUpdate).not.toHaveBeenCalled();
+    });
+    it("preserves the reporting tree when a manager has subordinates", async () => {
+        m.userExists.mockImplementation(() => Object.assign(Promise.resolve({ _id: id }), {
+            session: vi.fn().mockResolvedValue({ _id: "child" }),
+        }));
+        await expect(deleteManagedUser(id)).rejects.toMatchObject({ code: "hasSubordinates" });
+        await expect(updateManagedUser(id, {
+            profile: { ...profile, departmentId: "f".repeat(24) }, status: "active",
+        })).rejects.toMatchObject({ code: "hasSubordinates" });
+        expect(m.userUpdate).not.toHaveBeenCalled();
+    });
+    it("requires a department for a new managed employee", async () => {
+        await expect(createManagedUser({ ...profile, departmentId: "" })).rejects.toMatchObject({ code: "scope" });
+        expect(m.userCreate).not.toHaveBeenCalled();
     });
     it("prevents activating pending users without setting their own password", async () => {
         user({ ...row, status: "pending" });
@@ -242,12 +286,17 @@ describe("owner data operations", () => {
     it("disables deleted users while preserving references and removing invitations and sessions", async () => {
         await deleteManagedUser(id);
         expect(m.userUpdate).toHaveBeenCalledWith(
-            { _id: id },
+            {
+                _id: id,
+                updatedAt: row.updatedAt,
+                deletedAt: { $exists: false },
+            },
             expect.objectContaining({
                 $set: { status: "fired", deletedAt: expect.any(Date) },
                 $inc: { authVersion: 1 },
                 $unset: expect.objectContaining({ invitationHash: "" }),
             }),
+            {},
         );
         expect(m.sessions).toHaveBeenCalledWith({ userId: id });
     });

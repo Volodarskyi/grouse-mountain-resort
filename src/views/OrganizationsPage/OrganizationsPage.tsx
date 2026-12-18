@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { UiIcon } from "@/components/Ui/UiIcon/UiIcon";
 import Link from "next/link";
 
 import type { Organization } from "@/features/tenancy/model/tenancy";
@@ -22,12 +22,11 @@ export function OrganizationsPage({
                         >
                             <span className="organizations-page__logo-wrapper">
                                 {organization.slug === "grouse-mountain" && (
-                                    <Image
-                                        className="organizations-page__logo"
+                                    <UiIcon
                                         src="/assets/icons/icon-grouse-logo.svg"
-                                        width={190}
-                                        height={59}
-                                        alt=""
+                                        className="organizations-page__logo"
+                                        preserveColors
+                                        sizes="240px"
                                     />
                                 )}
                             </span>

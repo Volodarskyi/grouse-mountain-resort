@@ -47,7 +47,9 @@
 }
 
 .menu-page__group-icon {
-  object-fit: contain;
+  width: 32px;
+  height: 32px;
+  color: var(--color_neutral-500);
 }
 
 .menu-page__group-title {
@@ -125,6 +127,12 @@
 .menu-page__action-icon {
   width: 18px;
   height: 18px;
+  color: var(--color_primary-500);
+}
+
+.menu-page__icon-button:not(:disabled) > .menu-page__delete-icon,
+.menu-page__icon-button:not(:disabled) > .menu-page__edit-icon {
+  color: var(--color_primary-300);
 }
 
 .menu-page__sr-only {

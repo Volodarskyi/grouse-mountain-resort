@@ -1,10 +1,10 @@
 "use client";
 
+import { UiIcon } from "@/components/Ui/UiIcon/UiIcon";
 import { Alert, Form, Input, InputNumber, Select } from "antd";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { UiButton } from "@/components/Ui/UiButton/UiButton";
-import { UiPlusIcon } from "@/components/Ui/UiPlusIcon/UiPlusIcon";
 import {
     recipeInputSchema,
     type RecipeInput,
@@ -26,7 +26,10 @@ const recipeSelectProps = {
         popup: { root: "recipes-page__dropdown" },
     },
     suffixIcon: (
-        <span className="recipes-page__filter-triangle" aria-hidden="true" />
+        <UiIcon
+            src="/assets/icons/icon-triangle-down.svg"
+            className="recipes-page__filter-triangle"
+        />
     ),
 };
 
@@ -254,15 +257,16 @@ export function RecipeCreatePage({
                                         <UiButton
                                             className="recipe-form__remove-button"
                                             size="s"
+                                            variant="secondary"
                                             disabled={
                                                 busy || fields.length === 1
                                             }
                                             aria-label={`${t.remove}: ${t.ingredient} ${field.name + 1}`}
                                             onClick={() => remove(field.name)}
                                         >
-                                            <span
+                                            <UiIcon
+                                                src="/assets/icons/icon-delete.svg"
                                                 className="recipe-form__trash-icon"
-                                                aria-hidden="true"
                                             />
                                         </UiButton>
                                     </div>
@@ -277,7 +281,8 @@ export function RecipeCreatePage({
                                         })
                                     }
                                 >
-                                    <UiPlusIcon /> {t.addIngredient}
+                                    <UiIcon src="/assets/icons/icon-plus.svg" />{" "}
+                                    {t.addIngredient}
                                 </UiButton>
                             </>
                         )}
@@ -300,6 +305,7 @@ export function RecipeCreatePage({
                                             <UiButton
                                                 className="recipe-form__remove-button"
                                                 size="s"
+                                                variant="secondary"
                                                 disabled={
                                                     busy || fields.length === 1
                                                 }
@@ -308,9 +314,9 @@ export function RecipeCreatePage({
                                                     remove(field.name)
                                                 }
                                             >
-                                                <span
+                                                <UiIcon
+                                                    src="/assets/icons/icon-delete.svg"
                                                     className="recipe-form__trash-icon"
-                                                    aria-hidden="true"
                                                 />
                                             </UiButton>
                                         </div>
@@ -356,7 +362,8 @@ export function RecipeCreatePage({
                                         add({ description: "", imageUrl: "" })
                                     }
                                 >
-                                    <UiPlusIcon /> {t.addStep}
+                                    <UiIcon src="/assets/icons/icon-plus.svg" />{" "}
+                                    {t.addStep}
                                 </UiButton>
                             </>
                         )}
@@ -371,7 +378,10 @@ export function RecipeCreatePage({
                     disabled={busy}
                     aria-busy={busy}
                 >
-                    <span className="recipe-form__save-icon" aria-hidden="true" />
+                    <UiIcon
+                        src="/assets/icons/icon-save.svg"
+                        className="recipe-form__save-icon"
+                    />
                     {saving ? t.saving : t.save}
                 </UiButton>
             </Form>

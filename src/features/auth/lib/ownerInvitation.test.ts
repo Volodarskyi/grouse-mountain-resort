@@ -21,7 +21,7 @@ const input = {
     email: "owner@example.com",
     firstName: "Alex",
     secondName: "Taylor",
-    role: "owner" as const,
+    jobTitle: "owner" as const,
     accessLevel: "super_admin" as const,
     locale: "en" as const,
 };
@@ -29,7 +29,7 @@ const profile = {
     email: input.email,
     firstName: input.firstName,
     secondName: input.secondName,
-    role: "owner",
+    jobTitle: "owner",
     accessLevel: "super_admin",
 };
 
@@ -56,7 +56,7 @@ describe("owner invitation service", () => {
         expect(stored.invitationHash).not.toBe(token);
         expect(stored).toMatchObject({
             bootstrapOwnerKey: "owner",
-            role: "owner",
+            jobTitle: "owner",
             accessLevel: "super_admin",
             status: "pending",
         });

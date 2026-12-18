@@ -75,3 +75,115 @@
     }
   }
 }
+
+.owner-dashboard--overview > .owner-dashboard__content {
+  max-width: 1280px;
+}
+
+.owner-dashboard__organizations-table {
+  border-radius: var(--border-radius_16);
+  box-shadow: 6px 8px 11px 0 rgba(0, 0, 0, 0.34);
+
+  .ant-table {
+    border-radius: var(--border-radius_16);
+    overflow: hidden;
+  }
+
+  .ant-table-thead > tr > th {
+    padding: 18px 20px;
+    background: var(--color_primary-500);
+    color: var(--color-white);
+    font-size: 14px;
+    font-weight: 700;
+    border-bottom: none;
+
+    &::before {
+      display: none;
+    }
+  }
+
+  .ant-table-tbody > tr > td {
+    padding: 18px 20px;
+    border-bottom: 1px solid var(--color_neutral-200);
+    color: var(--color-text-primary);
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ant-table-tbody > tr:last-child > td {
+    border-bottom: none;
+  }
+
+  .ant-table-tbody > tr > td.ant-table-cell-row-hover {
+    background: var(--color_neutral-100);
+  }
+}
+
+.owner-dashboard__row-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+}
+
+.owner-dashboard__row-actions > .owner-dashboard__icon-button {
+  width: 40px;
+  min-width: 40px;
+  height: 40px;
+  min-height: 40px;
+  padding: 0;
+  border-radius: var(--radius-full);
+  color: var(--color_primary-300);
+
+  > .ui-icon {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.owner-dashboard__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.owner-structure {
+  display: grid;
+  gap: 20px;
+  &__tags {
+    display: grid;
+    gap: 12px;
+  }
+  &__department {
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    background: white;
+  }
+}
+
+#owner-user-editor {
+  scroll-margin-top: 24px;
+}
+
+.owner-management {
+  &__heading {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+    > div {
+      min-width: 0;
+    }
+  }
+  &__back {
+    @include moduleHeader.back-button;
+  }
+}
