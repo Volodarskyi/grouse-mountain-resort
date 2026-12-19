@@ -1,8 +1,10 @@
 import { makeAutoObservable } from "mobx";
 import type { Locale } from "@/i18n/config";
 import type { OrganizationRow } from "@/features/owner/model/ownerTypes";
+import type { OrganizationTypeRow } from "@/features/organization-types/model/organizationTypeTypes";
 
 export type ModalType =
+    | "ORGANIZATION_TYPE"
     | "RECIPE_VIDEO"
     | "RECIPE_DETAIL"
     | "AI_CHAT_ASSISTANT"
@@ -87,6 +89,12 @@ export type IngredientSelectorModalProps = {
 };
 
 export type ModalPropsMap = {
+    ORGANIZATION_TYPE: {
+        locale: Locale;
+        action: "create" | "edit" | "delete";
+        organizationType?: OrganizationTypeRow;
+        onSaved: (row: OrganizationTypeRow | null) => void;
+    };
     DELETE_ORGANIZATION: {
         locale: Locale;
         organization: OrganizationRow;
@@ -108,6 +116,7 @@ export type ModalPropsMap = {
 };
 
 export type ModalOptions = {
+    confirmLoading?: boolean;
     confirmForm?: string;
     confirmDisabled?: boolean;
     cancelDisabled?: boolean;

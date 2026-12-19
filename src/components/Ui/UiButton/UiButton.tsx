@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { formatButtonLabel } from "./formatButtonLabel";
+import { UiButtonContent } from "@/components/Ui/UiLoading/UiButtonContent";
 
 import "./UiButton.Styles.scss";
 
@@ -13,6 +14,7 @@ type UiButtonProps = {
     href?: string;
     size?: UiButtonSize;
     variant?: UiButtonVariant;
+    loading?: boolean;
 } & ButtonHTMLAttributes<HTMLButtonElement>;
 
 export function UiButton({
@@ -22,6 +24,7 @@ export function UiButton({
     size = "m",
     type = "button",
     variant = "primary",
+    loading = false,
     ...buttonProps
 }: UiButtonProps) {
     const classes = [
@@ -29,12 +32,26 @@ export function UiButton({
         `ui-button--${variant}`,
         `ui-button--${size}`,
         className,
+        loading ? "ui-button-loading" : "",
     ]
         .filter(Boolean)
         .join(" ");
     const label = formatButtonLabel(children);
 
     if (href) {
+        if (loading) {
+            return (
+                <a
+                    className={classes}
+                    role="link"
+                    aria-disabled="true"
+                    aria-busy={loading || undefined}
+                    aria-label={buttonProps["aria-label"]}
+                >
+                    <UiButtonContent loading={loading}>{label}</UiButtonContent>
+                </a>
+            );
+        }
         return (
             <Link href={href} className={classes}>
                 {label}
@@ -43,8 +60,14 @@ export function UiButton({
     }
 
     return (
-        <button type={type} className={classes} {...buttonProps}>
-            {label}
+        <button
+            type={type}
+            className={classes}
+            {...buttonProps}
+            disabled={buttonProps.disabled || loading}
+            aria-busy={loading || buttonProps["aria-busy"]}
+        >
+            <UiButtonContent loading={loading}>{label}</UiButtonContent>
         </button>
     );
 }

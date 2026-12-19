@@ -42,6 +42,7 @@ export default function DeleteOrganizationModal({
         setBusy(true);
         setError("");
         modalStore.setModalOptions({
+            confirmLoading: true,
             confirmDisabled: true,
             cancelDisabled: true,
             maskClosable: false,
@@ -83,6 +84,7 @@ export default function DeleteOrganizationModal({
             setBusy(false);
             if (modalStore.activeModal === "DELETE_ORGANIZATION")
                 modalStore.setModalOptions({
+                    confirmLoading: false,
                     confirmDisabled: false,
                     cancelDisabled: false,
                     maskClosable: true,

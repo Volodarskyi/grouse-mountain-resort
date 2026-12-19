@@ -71,6 +71,60 @@ instead of overriding it with heading-sized text. Button heights stay independen
 from text size. Reference: [Carbon button specifications](https://www.carbondesignsystem.com/building-blocks/core/components/button/specifications)
 (updated October 15, 2026).
 
+## Loading indicators
+
+`UiSpinner` renders the shared `icon-spinner.svg` through `UiIcon` and inherits
+context color. Its animation stops under `prefers-reduced-motion`. `UiButton`
+accepts `loading`; `UiButtonContent` keeps the original content in the layout
+and accessibility tree while visually replacing it with the spinner. Button
+dimensions and accessible action names remain stable. Loading disables the
+button and sets `aria-busy`; loading links expose `aria-disabled` and have no
+navigation target. Shared modal confirmations use `confirmLoading`, independently
+of `confirmDisabled`, through the same content renderer. Organization-type
+create/edit/delete, organization create/edit/delete/deactivation and sign-out
+now use this state. Existing pending guards and localized errors are retained.
+
+`loadingStore` owns independent operation tokens. `run(label, operation)` uses
+`finally` to release its token; `begin(label)` returns an idempotent release
+callback suitable for effect cleanup. The latest pending operation supplies the
+localized label, and the root remains active until every token is released.
+`UiGlobalLoaderRoot` is mounted once in `Providers`. `src/app/loading.tsx`
+registers its mounted fallback through `UiRouteLoading`, releasing on unmount.
+The fallback reads the current `lang` query on the client for EN/FR status text;
+the overlay requires client hydration and covers page Suspense loading, not
+uncached work in the root layout before that boundary or browser document loads.
+
+The global loader delays display by 200ms and cancels the timer if the operation
+finishes first; it never extends an operation with an artificial minimum wait.
+It opens a native modal `dialog` in the browser top layer, above Ant Design
+portals, with a 50% black backdrop and a centered palette-colored spinner/status.
+Native modality makes the background inert to pointer and keyboard interaction
+and restores prior focus on close; layout-effect cleanup closes it before DOM
+removal. The component locks and restores root document scrolling independently
+of Ant Design's body scroll lock, preserving an underlying modal's lock.
+Escape cannot dismiss a running operation. It does not use `modalStore` because
+that store can hold only one application dialog: replacing a pending form would
+destroy its state. This status-surface exception does not change the dialog
+standard for normal app UI. Loading text is localized and uses `role="status"`.
+
+Use global blocking only when the whole screen is unavailable. Action requests
+use the button loader; table refreshes retain the existing local table indicator.
+Background refetches and polling do not trigger the global overlay. Avoid two
+indicators for the same operation. Skeletons suit progressive content; use real
+determinate progress if available, without fabricated percentages. Failures must
+release the loader and leave the existing error/retry UI available. No blanket
+fetch/Axios interceptor is installed. The 200ms delay is a project choice, not a
+WCAG requirement.
+
+Primary references reviewed for this implementation:
+
+- [Carbon loading guidelines](https://www.carbondesignsystem.com/building-blocks/core/components/loading/guidelines): scope, placement, overlays and avoiding redundant indicators.
+- [Carbon inline loading accessibility](https://www.carbondesignsystem.com/building-blocks/core/components/inline-loading/accessibility): disabled dependent actions and accessible status text.
+- [W3C WCAG status messages](https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html): programmatically exposed waiting and result messages.
+- [W3C reduced motion technique C39](https://www.w3.org/WAI/WCAG22/Techniques/css/C39): honoring user motion preferences.
+- [WHATWG dialog element](https://html.spec.whatwg.org/multipage/interactive-elements.html#the-dialog-element): native modal top layer and inert background behavior.
+- Version-matched Next.js `node_modules/next/dist/docs/01-app/03-api-reference/03-file-conventions/loading.md`: fallback boundaries and their layout limitations.
+
 ## Icon standard
 
 All application-owned interface glyphs are rendered through
@@ -811,6 +865,24 @@ deletion constraints. Tests mock MongoDB and SMTP; deployed database and inbox
 verification remains manual. Build and lint are run only on explicit request.
 
 ## Organization management workspace
+
+### Organization types catalog
+
+`/owner/catalogs/organization-types` reads the shared MongoDB `OrganizationType`
+catalog with `name` and optional `description`. Creation, editing and deletion
+use `ORGANIZATION_TYPE` in the shared modal registry and the existing super-admin
+authorization through `/api/owner/organization-types` (GET/POST) and
+`/api/owner/organization-types/[id]` (PATCH/DELETE). Writes use the existing
+same-origin checks. The other catalogs remain placeholders.
+
+Types expose stable string `id` values in DTOs. Organization documents now have
+an optional `organizationTypeId` ObjectId reference, defaulting to null. Renaming
+a type preserves its ID. Deletion checks references across all organizations,
+including inactive ones. No existing organizations are assigned or migrated.
+Organization creation/editing selectors and module selection rules are future
+integration work; they should use this reference rather than copy the type name.
+When assignment is implemented, validate the reference and coordinate assignment
+with deletion to prevent concurrent dangling references.
 
 `OrganizationManagement` uses a left sidebar in fixed entity order: Users,
 Departments, Locations, Groups, Metrics and Reports. Only the selected workspace

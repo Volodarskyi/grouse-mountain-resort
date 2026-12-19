@@ -1,4 +1,7 @@
 const en = {
+    loading: {
+        page: "Loading…",
+    },
     headerMenu: {
         title: "Menu",
         openMenu: "Open Menu",
@@ -26,6 +29,13 @@ const en = {
             ingredients: "Browse the ingredient catalog.",
         },
         backToCatalogs: "Back To Catalogs",
+        organizationTypeCatalog: {
+            description: "Description",
+            create: "Add Organization Type",
+            edit: "Edit Organization Type",
+            delete: "Delete Organization Type",
+            deleteHint: "Delete this organization type?",
+        },
         managementNavigation: "Organization sections",
         managementMetrics: "Analytics",
         managementReports: "Activity Log",
@@ -135,6 +145,7 @@ const en = {
             "fired": "Access disabled"
         },
         "errors": {
+            organizationTypeInUse: "This type is linked to an organization and cannot be deleted.",
             invalidDeletionKey: "The deletion key is incorrect or unavailable.",
             invalidLogo: "Choose a JPG, PNG or WebP image up to 5 MB.",
             logoStorageUnavailable: "Logo storage is unavailable. Try again later or save without a logo.",

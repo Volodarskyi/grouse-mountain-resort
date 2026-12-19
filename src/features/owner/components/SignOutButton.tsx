@@ -31,7 +31,7 @@ export function SignOutButton({
     return (
         <div>
             {error && <Alert type="error" title={errorLabel} role="alert" />}
-            <UiButton disabled={busy} onClick={() => void logout()}>
+            <UiButton loading={busy} onClick={() => void logout()}>
                 {label}
             </UiButton>
         </div>

@@ -14,6 +14,12 @@ const organizationSchema = new Schema(
             default: "",
             trim: true,
         },
+        organizationTypeId: {
+            type: Schema.Types.ObjectId,
+            ref: "OrganizationType",
+            default: null,
+            index: true,
+        },
         slug: {
             type: String,
             required: true,

@@ -2,6 +2,7 @@
 
 import { Modal } from "antd";
 import { observer } from "mobx-react-lite";
+import { UiButtonContent } from "@/components/Ui/UiLoading/UiButtonContent";
 import { formatButtonLabel } from "@/components/Ui/UiButton/formatButtonLabel";
 
 import { useStores } from "@/store/hooks/useStores";
@@ -31,11 +32,13 @@ const UiModalRoot = observer(() => {
     };
 
     const handleCancel = () => {
+        if (options.cancelDisabled || options.confirmLoading) return;
         options.onCancel?.();
         closeModal();
     };
 
     const handleConfirm = () => {
+        if (options.confirmDisabled || options.confirmLoading) return;
         options.onConfirm?.();
         closeModal();
     };
@@ -74,15 +77,21 @@ const UiModalRoot = observer(() => {
                         <button
                             type={options.confirmForm ? "submit" : "button"}
                             form={options.confirmForm}
-                            disabled={options.confirmDisabled}
-                            className="app-modal__button"
+                            disabled={
+                                options.confirmDisabled ||
+                                options.confirmLoading
+                            }
+                            aria-busy={options.confirmLoading || undefined}
+                            className={`app-modal__button${options.confirmLoading ? " ui-button-loading" : ""}`}
                             onClick={
                                 options.confirmForm ? undefined : handleConfirm
                             }
                         >
-                            {formatButtonLabel(
-                                options.confirmText ?? "Confirm",
-                            )}
+                            <UiButtonContent loading={options.confirmLoading}>
+                                {formatButtonLabel(
+                                    options.confirmText ?? "Confirm",
+                                )}
+                            </UiButtonContent>
                         </button>
                     )}
                 </footer>

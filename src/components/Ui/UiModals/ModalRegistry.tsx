@@ -43,6 +43,16 @@ const TestModal = dynamic<ModalPropsMap["TEST_MODAL"]>(
 );
 
 export const MODAL_REGISTRY = {
+    ORGANIZATION_TYPE: {
+        Component: dynamic<ModalPropsMap["ORGANIZATION_TYPE"]>(
+            () =>
+                import("@/features/organization-types/components/OrganizationTypeModal"),
+        ),
+        defaultOptions: {
+            width: 520,
+            confirmForm: "organization-type-form",
+        },
+    },
     DELETE_ORGANIZATION: {
         Component: dynamic<ModalPropsMap["DELETE_ORGANIZATION"]>(
             () => import("@/features/owner/components/DeleteOrganizationModal"),

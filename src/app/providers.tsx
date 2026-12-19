@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import UiDrawerRoot from "@/components/Ui/UiDrawers/UiDrawerRoot";
 import UiModalRoot from "@/components/Ui/UiModals/UiModalRoot";
+import { UiGlobalLoaderRoot } from "@/components/Ui/UiLoading/UiGlobalLoader";
 import { StoreWrapper } from "@/store/provider";
 
 type ProvidersProps = {
@@ -31,6 +32,7 @@ export function Providers({ children }: ProvidersProps) {
                 {children}
                 <UiDrawerRoot />
                 <UiModalRoot />
+                <UiGlobalLoaderRoot />
             </QueryClientProvider>
         </StoreWrapper>
     );

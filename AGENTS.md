@@ -82,6 +82,15 @@ This version has breaking changes - APIs, conventions, and file structure may al
 - Dish photos are always square (1:1) across the app. Design image containers and previews as squares and fill them without empty side bands; do not place square dish photos in wide landscape frames. This does not apply to preparation-step photos or video.
 - When adding user-facing localized text, update both `src/i18n/dictionaries/en.ts` and `src/i18n/dictionaries/fr.ts`.
 
+## Loading indicators
+- Use `UiButton loading={pending}` for an asynchronous button action. In shared dialogs, set `modalStore`'s `confirmLoading` while the request is pending. Preserve the action's accessible name, dimensions and original label; disable duplicate submission and keep existing synchronous submit guards.
+- Use the single global loader only when the whole screen is unavailable. `src/app/loading.tsx` connects route fallback lifetime to it. For explicit blocking operations, use `loadingStore.run(localizedLabel, operation)`; in effects, return the release function from `loadingStore.begin(localizedLabel)`. Never activate it for every fetch, background refetch, polling or a local form submission.
+- Prefer the smallest relevant loading scope. Existing table loading stays local. Do not show a global overlay and a button spinner for the same operation. Use skeletons for progressive content and determinate progress when real progress is available; do not invent percentages or add artificial waits.
+- The global loader waits 200ms before appearing to avoid flashes, then covers the viewport with a 50% black overlay. It blocks pointer/keyboard interaction and scrolling, and restores them when loading finishes. Always release loading after success, failure and unmount. Overlapping operations must retain separate release tokens; never clear another operation's loading state.
+- Reuse `UiSpinner` and `/assets/icons/icon-spinner.svg` through `UiIcon`; do not add feature-specific spinner drawings or colors. Button spinners inherit their button color; the global spinner uses existing palette tokens. Respect `prefers-reduced-motion`, preserve localized status text and `aria-busy`, and display request errors after loading ends.
+- The global loader is an independent native top-layer status surface because the single shared `modalStore` cannot cover an already open dialog without replacing it. Continue using `UiModalRoot` for application dialogs and confirmations.
+- Implementation details and primary references: `docs/architecture.md`, section "Loading indicators".
+
 ## Verification
 - Do not run `npm run lint` or `npm run build` unless the user explicitly asks for it.
 - When implementation is complete, tell the user: "Можно проверить билд и линт."

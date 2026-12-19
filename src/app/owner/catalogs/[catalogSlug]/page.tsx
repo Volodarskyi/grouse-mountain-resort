@@ -3,6 +3,7 @@ import { getCurrentUser } from "@/features/auth/lib/session";
 import { OwnerCatalogPage } from "@/features/owner/components/OwnerCatalogPage";
 import { ownerCatalogs } from "@/features/owner/model/ownerCatalogs";
 import { getDictionary } from "@/i18n/getDictionary";
+import { getOrganizationTypes } from "@/features/organization-types/lib/organizationTypeData";
 
 export const metadata = {
     title: "Owner catalog",
@@ -30,6 +31,11 @@ export default async function CatalogPage({
             catalog={catalog}
             locale={locale}
             labels={getDictionary(locale).ownerDashboard}
+            organizationTypes={
+                catalog.slug === "organization-types"
+                    ? await getOrganizationTypes()
+                    : []
+            }
         />
     );
 }

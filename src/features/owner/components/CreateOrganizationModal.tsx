@@ -55,6 +55,7 @@ export default function CreateOrganizationModal({
         setBusy(true);
         setError("");
         modalStore.setModalOptions({
+            confirmLoading: true,
             confirmDisabled: true,
             cancelDisabled: true,
             maskClosable: false,
@@ -94,6 +95,7 @@ export default function CreateOrganizationModal({
             setBusy(false);
             if (modalStore.activeModal === "CREATE_ORGANIZATION") {
                 modalStore.setModalOptions({
+                    confirmLoading: false,
                     confirmDisabled: false,
                     cancelDisabled: false,
                     maskClosable: true,

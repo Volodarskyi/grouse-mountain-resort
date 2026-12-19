@@ -1,4 +1,7 @@
 const fr = {
+    loading: {
+        page: "Chargement…",
+    },
     headerMenu: {
         title: "Menu",
         openMenu: "Ouvrir Le Menu",
@@ -26,6 +29,13 @@ const fr = {
             ingredients: "Consultez le catalogue des ingrédients.",
         },
         backToCatalogs: "Retour Aux Catalogues",
+        organizationTypeCatalog: {
+            description: "Description",
+            create: "Ajouter un type d’organisation",
+            edit: "Modifier un type d’organisation",
+            delete: "Supprimer un type d’organisation",
+            deleteHint: "Supprimer ce type d’organisation ?",
+        },
         managementNavigation: "Sections de l’organisation",
         managementMetrics: "Analytique",
         managementReports: "Journal des activités",
@@ -135,6 +145,7 @@ const fr = {
             "fired": "Acc?s d?sactiv?"
         },
         "errors": {
+            organizationTypeInUse: "Ce type est lié à une organisation et ne peut pas être supprimé.",
             invalidDeletionKey: "La clé de suppression est incorrecte ou indisponible.",
             invalidLogo: "Choisissez une image JPG, PNG ou WebP de 5 Mo maximum.",
             logoStorageUnavailable: "Le stockage des logos est indisponible. Réessayez plus tard ou enregistrez sans logo.",

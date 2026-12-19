@@ -7,16 +7,20 @@ import { HeaderMenuButton } from "@/components/layout/Header/HeaderMenuButton";
 import type { Dictionary } from "@/i18n/getDictionary";
 import type { Locale } from "@/i18n/config";
 import type { OwnerCatalog } from "../model/ownerCatalogs";
+import type { OrganizationTypeRow } from "@/features/organization-types/model/organizationTypeTypes";
+import { OrganizationTypesTable } from "@/features/organization-types/components/OrganizationTypesTable";
 import "./OwnerDashboard.Styles.scss";
 
 export function OwnerCatalogPage({
     catalog,
     labels: t,
     locale,
+    organizationTypes = [],
 }: {
     catalog: OwnerCatalog;
     labels: Dictionary["ownerDashboard"];
     locale: Locale;
+    organizationTypes?: OrganizationTypeRow[];
 }) {
     const title = t.catalogTitles[catalog.titleKey];
 
@@ -40,15 +44,23 @@ export function OwnerCatalogPage({
             </header>
             <div className="owner-dashboard__content">
                 <section aria-label={title}>
-                    <Table<{ id: string; name: string }>
-                        key={catalog.slug}
-                        className="owner-dashboard__organizations-table"
-                        rowKey="id"
-                        dataSource={[]}
-                        pagination={false}
-                        locale={{ emptyText: t.managementNoRecords }}
-                        columns={[{ title: t.name, dataIndex: "name" }]}
-                    />
+                    {catalog.slug === "organization-types" ? (
+                        <OrganizationTypesTable
+                            initialRows={organizationTypes}
+                            labels={t}
+                            locale={locale}
+                        />
+                    ) : (
+                        <Table<{ id: string; name: string }>
+                            key={catalog.slug}
+                            className="owner-dashboard__organizations-table"
+                            rowKey="id"
+                            dataSource={[]}
+                            pagination={false}
+                            locale={{ emptyText: t.managementNoRecords }}
+                            columns={[{ title: t.name, dataIndex: "name" }]}
+                        />
+                    )}
                 </section>
             </div>
         </main>
