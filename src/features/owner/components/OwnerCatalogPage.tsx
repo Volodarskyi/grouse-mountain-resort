@@ -1,5 +1,7 @@
 "use client";
 
+import { JobTitlesTable } from "@/features/job-titles/components/JobTitlesTable";
+import type { JobTitleRow } from "@/features/job-titles/model/jobTitleTypes";
 import { DepartmentCatalogTable } from "@/features/department-catalog/components/DepartmentCatalogTable";
 import type { DepartmentCatalogRow } from "@/features/department-catalog/model/departmentCatalogTypes";
 import { Table } from "antd";
@@ -22,6 +24,7 @@ export function OwnerCatalogPage({
     organizationTypes = [],
     locationTypes = [],
     departments = [],
+    jobTitles = [],
 }: {
     catalog: OwnerCatalog;
     labels: Dictionary["ownerDashboard"];
@@ -29,6 +32,7 @@ export function OwnerCatalogPage({
     organizationTypes?: OrganizationTypeRow[];
     locationTypes?: LocationTypeRow[];
     departments?: DepartmentCatalogRow[];
+    jobTitles?: JobTitleRow[];
 }) {
     const title = t.catalogTitles[catalog.titleKey];
 
@@ -67,6 +71,12 @@ export function OwnerCatalogPage({
                     ) : catalog.slug === "departments" ? (
                         <DepartmentCatalogTable
                             initialRows={departments}
+                            labels={t}
+                            locale={locale}
+                        />
+                    ) : catalog.slug === "job-titles" ? (
+                        <JobTitlesTable
+                            initialRows={jobTitles}
                             labels={t}
                             locale={locale}
                         />

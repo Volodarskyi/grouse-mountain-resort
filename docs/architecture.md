@@ -873,7 +873,7 @@ catalog with `name` and optional `description`. Creation, editing and deletion
 use `ORGANIZATION_TYPE` in the shared modal registry and the existing super-admin
 authorization through `/api/owner/organization-types` (GET/POST) and
 `/api/owner/organization-types/[id]` (PATCH/DELETE). Writes use the existing
-same-origin checks. The remaining catalogs, except location types and departments below, remain placeholders.
+same-origin checks. The remaining catalogs, except location types, departments and job titles below, remain placeholders.
 
 Types expose stable string `id` values in DTOs. Organization documents now have
 an optional `organizationTypeId` ObjectId reference, defaulting to null. Renaming
@@ -1197,3 +1197,15 @@ until the children are reassigned. Validation reads are not transactionally
 serialized across simultaneous hierarchy writes. The table and shared modal
 provide create/edit/delete, parent selection and EN/FR labels. No organization
 structure, membership, access policy or existing department records are changed.
+## Job title catalog
+
+`/owner/catalogs/job-titles` provides the independent MongoDB `JobTitle` catalog
+with required `jobTitle` (up to 150 characters) and optional `description` (up to
+2000 characters). DTOs expose stable string `id` values. The table supports
+create/edit/delete through the shared `JOB_TITLE` modal, with EN/FR labels,
+button loading states and the existing catalog action styles.
+
+`/api/owner/job-titles` supports GET/POST and `/api/owner/job-titles/[id]`
+supports PATCH/DELETE, reusing existing super-admin authorization, same-origin
+write checks and bounded JSON parsing. This catalog is independent of employee
+`jobTitle` strings; employee forms, assignments and access rules are unchanged.

@@ -4,8 +4,10 @@ import { makeAutoObservable } from "mobx";
 import type { Locale } from "@/i18n/config";
 import type { OrganizationRow } from "@/features/owner/model/ownerTypes";
 import type { OrganizationTypeRow } from "@/features/organization-types/model/organizationTypeTypes";
+import type { JobTitleRow } from "@/features/job-titles/model/jobTitleTypes";
 
 export type ModalType =
+    | "JOB_TITLE"
     | "DEPARTMENT_CATALOG"
     | "LOCATION_TYPE"
     | "ORGANIZATION_TYPE"
@@ -93,6 +95,12 @@ export type IngredientSelectorModalProps = {
 };
 
 export type ModalPropsMap = {
+    JOB_TITLE: {
+        locale: Locale;
+        action: "create" | "edit" | "delete";
+        jobTitle?: JobTitleRow;
+        onSaved: (row: JobTitleRow | null) => void;
+    };
     DEPARTMENT_CATALOG: {
         locale: Locale;
         action: "create" | "edit" | "delete";
