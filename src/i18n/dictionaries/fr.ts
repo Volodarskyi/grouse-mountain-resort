@@ -29,6 +29,14 @@ const fr = {
             ingredients: "Consultez le catalogue des ingrédients.",
         },
         backToCatalogs: "Retour Aux Catalogues",
+        roleCatalog: {
+            title: "Titre",
+            description: "Description",
+            create: "Ajouter Un Rôle",
+            edit: "Modifier Un Rôle",
+            delete: "Supprimer Un Rôle",
+            deleteHint: "Supprimer ce rôle ?",
+        },
         jobTitleCatalog: {
             jobTitle: "Intitulé de poste",
             description: "Description",

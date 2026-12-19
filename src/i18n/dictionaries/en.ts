@@ -29,6 +29,14 @@ const en = {
             ingredients: "Browse the ingredient catalog.",
         },
         backToCatalogs: "Back To Catalogs",
+        roleCatalog: {
+            title: "Title",
+            description: "Description",
+            create: "Add Role",
+            edit: "Edit Role",
+            delete: "Delete Role",
+            deleteHint: "Delete this role?",
+        },
         jobTitleCatalog: {
             jobTitle: "Job Title",
             description: "Description",

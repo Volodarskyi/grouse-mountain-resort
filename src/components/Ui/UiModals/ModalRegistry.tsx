@@ -43,6 +43,12 @@ const TestModal = dynamic<ModalPropsMap["TEST_MODAL"]>(
 );
 
 export const MODAL_REGISTRY = {
+    ROLE_CATALOG: {
+        Component: dynamic<ModalPropsMap["ROLE_CATALOG"]>(
+            () => import("@/features/roles/components/RoleModal"),
+        ),
+        defaultOptions: { width: 520, confirmForm: "role-form" },
+    },
     JOB_TITLE: {
         Component: dynamic<ModalPropsMap["JOB_TITLE"]>(
             () => import("@/features/job-titles/components/JobTitleModal"),

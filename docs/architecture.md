@@ -1209,3 +1209,16 @@ button loading states and the existing catalog action styles.
 supports PATCH/DELETE, reusing existing super-admin authorization, same-origin
 write checks and bounded JSON parsing. This catalog is independent of employee
 `jobTitle` strings; employee forms, assignments and access rules are unchanged.
+
+## Role catalog
+
+`/owner/catalogs/roles` provides the independent MongoDB `Role` catalog
+with required `title` (up to 150 characters) and optional `description` (up to
+2000 characters). DTOs expose stable string `id` values. The table supports
+create/edit/delete through the shared `ROLE_CATALOG` modal with EN/FR labels
+and existing catalog action styles and loading states.
+
+`/api/owner/roles` supports GET/POST and `/api/owner/roles/[id]` supports
+PATCH/DELETE, using the existing super-admin guard, same-origin write checks
+and bounded JSON reader. Catalog entries are independent of account roles,
+employee assignments and authorization.

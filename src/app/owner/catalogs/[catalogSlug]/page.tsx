@@ -1,3 +1,4 @@
+import { getRoles } from "@/features/roles/lib/roleData";
 import { getDepartmentCatalog } from "@/features/department-catalog/lib/departmentCatalogData";
 import { getLocationTypes } from "@/features/location-types/lib/locationTypeData";
 import { notFound, redirect } from "next/navigation";
@@ -34,6 +35,7 @@ export default async function CatalogPage({
             catalog={catalog}
             locale={locale}
             labels={getDictionary(locale).ownerDashboard}
+            roles={catalog.slug === "roles" ? await getRoles() : []}
             jobTitles={catalog.slug === "job-titles" ? await getJobTitles() : []}
             locationTypes={
                 catalog.slug === "location-types"

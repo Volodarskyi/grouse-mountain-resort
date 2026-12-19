@@ -1,5 +1,7 @@
 "use client";
 
+import { RolesTable } from "@/features/roles/components/RolesTable";
+import type { RoleRow } from "@/features/roles/model/roleTypes";
 import { JobTitlesTable } from "@/features/job-titles/components/JobTitlesTable";
 import type { JobTitleRow } from "@/features/job-titles/model/jobTitleTypes";
 import { DepartmentCatalogTable } from "@/features/department-catalog/components/DepartmentCatalogTable";
@@ -25,6 +27,7 @@ export function OwnerCatalogPage({
     locationTypes = [],
     departments = [],
     jobTitles = [],
+    roles = [],
 }: {
     catalog: OwnerCatalog;
     labels: Dictionary["ownerDashboard"];
@@ -33,6 +36,7 @@ export function OwnerCatalogPage({
     locationTypes?: LocationTypeRow[];
     departments?: DepartmentCatalogRow[];
     jobTitles?: JobTitleRow[];
+    roles?: RoleRow[];
 }) {
     const title = t.catalogTitles[catalog.titleKey];
 
@@ -80,6 +84,8 @@ export function OwnerCatalogPage({
                             labels={t}
                             locale={locale}
                         />
+                    ) : catalog.slug === "roles" ? (
+                        <RolesTable initialRows={roles} labels={t} locale={locale} />
                     ) : (
                         <Table<{ id: string; name: string }>
                             key={catalog.slug}
