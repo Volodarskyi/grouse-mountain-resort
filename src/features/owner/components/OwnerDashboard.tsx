@@ -11,6 +11,7 @@ import type { AuthUser } from "@/features/auth/lib/session";
 import type { OrganizationSummary, OwnerData } from "../model/ownerTypes";
 import { organizationSummaries } from "../lib/organizationManagement";
 import { HeaderMenuButton } from "@/components/layout/Header/HeaderMenuButton";
+import { OwnerCatalogs } from "./OwnerCatalogs";
 import "./OwnerDashboard.Styles.scss";
 import "./OrganizationManagement.Styles.scss";
 
@@ -21,15 +22,17 @@ export function OwnerDashboard({
     actor,
     labels: t,
     locale,
+    initialSection = "organizations",
 }: {
     initialOrganizations: OrganizationSummary[];
     actor: AuthUser;
     labels: Labels;
     locale: Locale;
+    initialSection?: "organizations" | "catalogs";
 }) {
     const [activeSection, setActiveSection] = useState<
         "organizations" | "catalogs"
-    >("organizations");
+    >(initialSection);
     const [organizationUpdate, setOrganizationUpdate] = useState<{
         source: OrganizationSummary[];
         rows: OrganizationSummary[];
@@ -129,7 +132,7 @@ export function OwnerDashboard({
                                 dataSource={organizations}
                                 loading={busy}
                                 pagination={false}
-                                scroll={{ x: 760 }}
+                                scroll={{ x: 808 }}
                                 locale={{ emptyText: t.noOrganizations }}
                                 footer={() => (
                                     <UiButton
@@ -181,21 +184,42 @@ export function OwnerDashboard({
                                     {
                                         title: t.actions,
                                         align: "right",
-                                        width: 184,
+                                        width: 232,
                                         className:
                                             "owner-dashboard__actions-cell",
                                         render: (_, organization) => (
                                             <div className="owner-dashboard__row-actions">
-                                                <Tooltip title={t.manage}>
+                                                <Tooltip
+                                                    title={t.manageOrganization}
+                                                >
                                                     <UiButton
                                                         size="s"
                                                         variant="secondary"
                                                         className="owner-dashboard__icon-button"
                                                         href={`/owner/organizations/${organization.slug}?lang=${locale}`}
                                                     >
-                                                        <UiIcon src="/assets/icons/icon-settings.svg" />
+                                                        <UiIcon src="/assets/icons/icon-manage-org.svg" />
                                                         <span className="owner-dashboard__sr-only">
                                                             {t.manage}
+                                                        </span>
+                                                    </UiButton>
+                                                </Tooltip>
+                                                <Tooltip
+                                                    title={
+                                                        t.organizationSettings
+                                                    }
+                                                >
+                                                    <UiButton
+                                                        size="s"
+                                                        variant="secondary"
+                                                        className="owner-dashboard__icon-button"
+                                                        href={`/owner/organizations/${organization.slug}/settings?lang=${locale}`}
+                                                    >
+                                                        <UiIcon src="/assets/icons/icon-settings.svg" />
+                                                        <span className="owner-dashboard__sr-only">
+                                                            {
+                                                                t.organizationSettings
+                                                            }
                                                         </span>
                                                     </UiButton>
                                                 </Tooltip>
@@ -267,10 +291,7 @@ export function OwnerDashboard({
                             />
                         </section>
                     ) : (
-                        <section className="owner-management__empty">
-                            <h2>{t.catalogs}</h2>
-                            <p>{t.managementComingSoon}</p>
-                        </section>
+                        <OwnerCatalogs labels={t} locale={locale} />
                     )}
                 </div>
             </div>

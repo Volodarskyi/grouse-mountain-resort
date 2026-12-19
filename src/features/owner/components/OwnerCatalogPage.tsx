@@ -1,0 +1,56 @@
+"use client";
+
+import { Table } from "antd";
+import Link from "next/link";
+import { UiIcon } from "@/components/Ui/UiIcon/UiIcon";
+import { HeaderMenuButton } from "@/components/layout/Header/HeaderMenuButton";
+import type { Dictionary } from "@/i18n/getDictionary";
+import type { Locale } from "@/i18n/config";
+import type { OwnerCatalog } from "../model/ownerCatalogs";
+import "./OwnerDashboard.Styles.scss";
+
+export function OwnerCatalogPage({
+    catalog,
+    labels: t,
+    locale,
+}: {
+    catalog: OwnerCatalog;
+    labels: Dictionary["ownerDashboard"];
+    locale: Locale;
+}) {
+    const title = t.catalogTitles[catalog.titleKey];
+
+    return (
+        <main className="owner-dashboard">
+            <header className="owner-dashboard__header">
+                <div className="owner-management__heading">
+                    <Link
+                        className="owner-management__back"
+                        href={`/owner?section=catalogs&lang=${locale}`}
+                        aria-label={t.backToCatalogs}
+                    >
+                        <UiIcon src="/assets/icons/icon-back.svg" />
+                    </Link>
+                    <div>
+                        <h1>{title}</h1>
+                        <p>{t.catalogs}</p>
+                    </div>
+                </div>
+                <HeaderMenuButton locale={locale} />
+            </header>
+            <div className="owner-dashboard__content">
+                <section aria-label={title}>
+                    <Table<{ id: string; name: string }>
+                        key={catalog.slug}
+                        className="owner-dashboard__organizations-table"
+                        rowKey="id"
+                        dataSource={[]}
+                        pagination={false}
+                        locale={{ emptyText: t.managementNoRecords }}
+                        columns={[{ title: t.name, dataIndex: "name" }]}
+                    />
+                </section>
+            </div>
+        </main>
+    );
+}

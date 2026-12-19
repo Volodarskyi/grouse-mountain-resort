@@ -674,8 +674,15 @@ dashboard lists organizations in Name, Employees, Departments, Locations and
 Actions column order, with no organization count beside its heading. Inactive
 organizations use muted row text instead of a status column; their management
 actions remain available. Location counts use the existing visible-location
-directory. Each row has circular icon controls for Manage (a link to
-`/owner/organizations/[organizationSlug]`), Edit and Delete. Edit opens the same
+directory. Each row has circular icon controls for Manage (using
+`/assets/icons/icon-manage-org.svg`, linking to
+`/owner/organizations/[organizationSlug]`), Organization settings (the gear,
+linking to `/owner/organizations/[organizationSlug]/settings`), Edit and Delete.
+Both links preserve the locale. The settings route uses the existing super-admin
+access check and validates the organization slug. `OrganizationSettings` renders
+the organization name and placeholder sections for POS connection, module settings
+and access settings; integrations and configuration controls are not implemented yet.
+Edit opens the same
 shared organization modal as Create, with an Edit Organization title and the
 current name and logo prefilled; organization editing is available in the overview.
 It saves through the existing PATCH endpoint. Organization Delete opens shared
@@ -695,8 +702,24 @@ layout. Its sidebar contains Organizations and Catalogs, using existing Horecan
 illustrations. Organizations uses `/assets/icons/horecan/icon-horecan-organizations.png`
 (the supplied Warmly Lit Restaurant Facade artwork). Catalogs uses
 `/assets/icons/horecan/icon-horecan-catalogs.png` (the supplied Burgundy Culinary
-Catalog with Gold Embossing artwork). Organizations is selected initially; Catalogs shows the existing
-workspace placeholder. The organization table retains its burgundy header and footer, white header
+Catalog with Gold Embossing artwork). Organizations is selected initially; Catalogs shows six
+compact responsive tiles for organization types, location types, departments, job titles,
+roles and ingredients. Cards follow the location module menu format: horizontal
+burgundy links with a 72px white icon circle on the left and a 24px title plus
+localized description on the right. The grid fits as many 280px columns as space
+allows, up to 1120px wide, with 18px gaps. Cards have 24px padding, a 140px minimum
+height and the same shadow as the module menu. Each entire card is a link;
+there is no separate Open button. Each link preserves the locale and opens
+`/owner/catalogs/[catalogSlug]`, using the existing owner super-admin access check.
+Each catalog currently has its own empty Name table; catalog data and editing are not
+implemented. The back link returns to `/owner?section=catalogs&lang=...`.
+Catalog definitions live in `features/owner/model/ownerCatalogs.ts`.
+The supplied catalog SVGs use `UiIcon` with the existing burgundy palette token
+`--color_primary-300`:
+`icon-organization.svg`, `icon-location.svg`, `icon-department.svg`,
+`icon-job-title.svg`, `icon-user-role.svg` and `icon-ingredients.svg` under
+`public/assets/icons`. Imported filenames are normalized to the shared `icon-` convention.
+The organization table retains its burgundy header and footer, white header
 labels, column dividers, rounded corners, shadow and circular row actions.
 On smaller screens the owner sidebar remains available above the workspace.
 The management page handles the selected organization, its departments, groups,

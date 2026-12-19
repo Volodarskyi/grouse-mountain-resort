@@ -189,7 +189,27 @@ it("opens prefilled organization editing in the shared modal and refreshes after
     expect(navigation.querySelectorAll("button")).toHaveLength(2);
     fireEvent.click(screen.getByRole("button", { name: t.catalogs }));
     expect(screen.getByRole("heading", { name: t.catalogs })).toBeTruthy();
-    expect(screen.getByText(t.managementComingSoon)).toBeTruthy();
+    expect(
+        screen.getByRole("heading", {
+            name: t.catalogTitles.organizationTypes,
+        }),
+    ).toBeTruthy();
+    expect(
+        screen.getByRole("heading", { name: t.catalogTitles.locationTypes }),
+    ).toBeTruthy();
+    expect(
+        screen.getByRole("heading", { name: t.catalogTitles.departments }),
+    ).toBeTruthy();
+    expect(
+        screen.getAllByRole("link").map((link) => link.getAttribute("href")),
+    ).toEqual([
+        "/owner/catalogs/organization-types?lang=en",
+        "/owner/catalogs/location-types?lang=en",
+        "/owner/catalogs/departments?lang=en",
+        "/owner/catalogs/job-titles?lang=en",
+        "/owner/catalogs/roles?lang=en",
+        "/owner/catalogs/ingredients?lang=en",
+    ]);
     expect(screen.queryByRole("table")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: t.organizations }));
     expect(
@@ -200,6 +220,11 @@ it("opens prefilled organization editing in the shared modal and refreshes after
     expect(
         screen.getByRole("link", { name: t.manage }).getAttribute("href"),
     ).toBe("/owner/organizations/resort?lang=en");
+    expect(
+        screen
+            .getByRole("link", { name: new RegExp(t.organizationSettings, "i") })
+            .getAttribute("href"),
+    ).toBe("/owner/organizations/resort/settings?lang=en");
     expect(screen.queryByRole("button", { name: t.addEmployee })).toBeNull();
     expect(screen.queryByRole("button", { name: t.addDepartment })).toBeNull();
     expect(screen.queryByRole("button", { name: t.addUser })).toBeNull();

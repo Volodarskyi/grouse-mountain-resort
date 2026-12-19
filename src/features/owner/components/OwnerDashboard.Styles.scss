@@ -109,6 +109,11 @@
 }
 
 .owner-dashboard__organizations-table.ant-table-wrapper {
+  --organization-action-size: 40px;
+  --organization-action-gap: calc(
+    (232px - 4 * var(--organization-action-size)) / 5
+  );
+
   border-radius: var(--border-radius_16);
   box-shadow: 6px 8px 11px 0 rgba(0, 0, 0, 0.34);
 
@@ -171,7 +176,7 @@
     justify-content: flex-end;
     align-items: center;
     height: 58px;
-    padding: 9px 20px;
+    padding: 9px 0;
     background: var(--color_primary-500);
     color: var(--color-white);
     border-radius: 0 0 var(--border-radius_16) var(--border-radius_16);
@@ -179,8 +184,9 @@
 }
 
 .owner-dashboard__add-organization.ui-button {
-  width: 120px;
-  min-width: 120px;
+  width: calc(2 * var(--organization-action-size) + var(--organization-action-gap));
+  min-width: calc(2 * var(--organization-action-size) + var(--organization-action-gap));
+  margin-inline-end: var(--organization-action-gap);
   height: 40px;
   min-height: 40px;
   padding: 0;

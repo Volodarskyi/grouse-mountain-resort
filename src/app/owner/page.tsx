@@ -18,9 +18,10 @@ export const metadata = {
 export default async function OwnerPage({
     searchParams,
 }: {
-    searchParams: Promise<{ lang?: string }>;
+    searchParams: Promise<{ lang?: string; section?: string }>;
 }) {
-    const locale = (await searchParams).lang === "fr" ? "fr" : "en";
+    const query = await searchParams;
+    const locale = query.lang === "fr" ? "fr" : "en";
     const user = await getCurrentUser();
     if (user?.accessLevel === "super_admin") {
         const data = await getOwnerData();
@@ -29,6 +30,9 @@ export default async function OwnerPage({
                 initialOrganizations={organizationSummaries(data)}
                 actor={user}
                 locale={locale}
+                initialSection={
+                    query.section === "catalogs" ? "catalogs" : "organizations"
+                }
                 labels={getDictionary(locale).ownerDashboard}
             />
         );
