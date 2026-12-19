@@ -34,7 +34,7 @@ export function SkillsPage({
         <main className="skills-page" aria-label={labels.title}>
             <UiSubmoduleGrid label={labels.title}>
                 {sections.map(({ key, icon }) => {
-                    const disabled = key !== "training";
+                    const disabled = key === "practice";
                     return (
                         <UiSubmoduleCard
                             key={key}
@@ -44,7 +44,7 @@ export function SkillsPage({
                             href={
                                 disabled
                                     ? undefined
-                                    : `${basePath}/skills/training?lang=${locale}`
+                                    : `${basePath}/skills/${key}?lang=${locale}`
                             }
                             disabled={disabled}
                             status={disabled ? labels.comingSoon : undefined}

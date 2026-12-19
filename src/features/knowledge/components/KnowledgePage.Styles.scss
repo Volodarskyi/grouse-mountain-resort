@@ -1,0 +1,100 @@
+.knowledge-page {
+  width: 100%;
+  max-width: 1184px;
+  margin: 0 auto;
+  padding: var(--space-40) var(--space-32);
+  color: var(--color_neutral-900);
+
+  h2 {
+    margin: 0 0 var(--space-24);
+    font-size: 24px;
+  }
+  h3 {
+    margin: 0;
+    font-size: 22px;
+    overflow-wrap: anywhere;
+  }
+  section + section {
+    margin-top: var(--space-32);
+  }
+
+  &__panel,
+  &__card {
+    padding: var(--space-24);
+    border: 1px solid var(--color_neutral-200);
+    border-radius: var(--border-radius_16);
+    background: var(--color-white);
+  }
+
+  &__form {
+    display: grid;
+    gap: var(--space-20);
+    label {
+      display: grid;
+      gap: var(--space-8);
+      font-weight: 700;
+    }
+    input,
+    select {
+      box-sizing: border-box;
+      width: 100%;
+      min-width: 0;
+      min-height: 48px;
+      padding: var(--space-12);
+      border: 1px solid var(--color_neutral-400);
+      border-radius: var(--border-radius_8);
+      background: var(--color-white);
+      color: var(--color_neutral-900);
+      font: inherit;
+      &:focus-visible {
+        outline: 2px solid var(--color_primary-300);
+        outline-offset: 2px;
+      }
+    }
+    > button {
+      justify-self: start;
+    }
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    gap: var(--space-24);
+  }
+  &__card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-16);
+  }
+  &__card p {
+    margin: 0;
+  }
+  &__youtube {
+    color: var(--color_primary-400);
+  }
+  &__done {
+    display: grid;
+    gap: var(--space-16);
+    margin-top: auto;
+    padding-top: var(--space-20);
+    border-top: 1px solid var(--color_neutral-200);
+    font-weight: 700;
+  }
+  &__error {
+    color: var(--color_primary-400);
+  }
+  &__empty {
+    color: var(--color_neutral-700);
+  }
+
+  @media (max-width: 640px) {
+    padding: var(--space-24) var(--space-20);
+    &__panel,
+    &__card {
+      padding: var(--space-20);
+    }
+    &__form > button {
+      width: 100%;
+    }
+  }
+}

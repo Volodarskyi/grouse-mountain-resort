@@ -50,7 +50,9 @@ export function Header({
         if (submoduleSlug === "training")
             title = dictionary.skills.training.title;
         if (submoduleSlug === "knowledge")
-            title = dictionary.skills.knowledge.title;
+            title = pathname?.endsWith("/manage")
+                ? dictionary.knowledge.manageTitle
+                : dictionary.skills.knowledge.title;
         if (submoduleSlug === "practice")
             title = dictionary.skills.practice.title;
     }

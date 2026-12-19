@@ -14,8 +14,10 @@ scroll-edge blur with `black-translucent`, including over header controls.
 variables and paints a noninteractive primary-color strip behind the status
 bar, including during scrolling. `src/styles/safeArea.scss` owns reusable
 header sizing and edge padding. `src/components/layout/Footer/Footer.tsx`
-owns the shared action footer used by recipe list/detail, order entry, training
-actions and the cart drawer. Its action area is 96px high (72px up to 640px),
+owns the shared action footer used by recipe list/detail, order entry, training,
+Skills, Knowledge, Knowledge management and the cart drawer. Reuse this component
+for page action footers; feature pages supply actions without duplicating its shell.
+Its action area is 96px high (72px up to 640px),
 with 48px buttons, and the bottom safe inset is added exactly once. Height,
 min-height and max-height prevent flex/grid stretching or shrinking. The
 `position` prop accepts `flow` (default), `fixed`, or `sticky`; fixed mode
@@ -207,6 +209,8 @@ The project uses one routing standard:
 /org/[organizationSlug]/location/[locationSlug]
 /org/[organizationSlug]/location/[locationSlug]/skills
 /org/[organizationSlug]/location/[locationSlug]/skills/training
+/org/[organizationSlug]/location/[locationSlug]/skills/knowledge
+/org/[organizationSlug]/location/[locationSlug]/skills/knowledge/manage
 /org/[organizationSlug]/location/[locationSlug]/training
 /org/[organizationSlug]/location/[locationSlug]/orders
 /org/[organizationSlug]/location/[locationSlug]/orders/public
@@ -1205,9 +1209,38 @@ hands-on experience with a menu item or task, such as closing the restaurant,
 and accumulating practical hours). All descriptions are localized in EN/FR.
 
 Training links to `/skills/training` and reuses the existing `TrainingPage`.
-The existing `/training` route remains available. Knowledge and Practice are
-unavailable cards with localized Coming soon/Disabled labels; their video/question, request, approval and hour-tracking
-workflows are not implemented. The shared Header uses the standard module
+The existing `/training` route remains available. Knowledge links to
+`/skills/knowledge`. `features/knowledge` stores YouTube video assignments in
+MongoDB `KnowledgeAssignment` documents scoped to organization and location.
+Skills and Knowledge show a fixed shared Footer with a localized Manage link
+when the user has eligible direct reports or existing assignments they created.
+Super administrators always see Manage, including when both lists are empty.
+Within Knowledge they can select any active employee assigned to the current
+location and view assignments created by all managers in that location.
+Organization/location scoping and recipe-video validation still apply;
+ordinary managers continue to use their direct-report scope.
+`/skills/knowledge/manage` owns the assignment form and manager status list;
+the Knowledge landing page displays only the user's own assigned videos.
+Direct managers select an active direct report in the current location, optionally
+filtering that list by organization department, and choose a recipe video.
+Departments do not own location references: this filter does not grant access
+to employees without a location assignment. The server loads recipe choices
+from the current organization/location and accepts only valid YouTube videos.
+Assignments submit employee ID and recipe code; the server resolves the stored
+recipe name/video URL, saving them as a snapshot with the recipe code.
+Existing assignments with a manually supplied video remain readable.
+Employees see their assigned videos, open
+the existing shared video modal (with a YouTube link as fallback), and mark
+each video Done at the bottom of its card. Completion is self-reported and
+retains its first timestamp. Managers see completion status on assignments
+they created; the current page reflects updates after reload. POST/PATCH at
+`/api/org/[organizationSlug]/location/[locationSlug]/skills/knowledge` reuse
+the location access, same-origin and bounded JSON helpers. Assignment checks
+the recipient's direct manager; completion is scoped to the signed-in recipient.
+Labels are localized in EN/FR and styles use the existing palette tokens.
+Practice remains an unavailable card with Coming soon/Disabled labels. Questions,
+practice requests, approvals and hour tracking are not implemented.
+The shared Header uses the standard module
 title, organization/location subtitle and back control on Skills routes.
 The supplied illustrations in `public/assets/icons/horecan` use normalized names:
 `icon-horecan-training.png` (canvas apron), `icon-horecan-knowledge.png` (chef's hat)

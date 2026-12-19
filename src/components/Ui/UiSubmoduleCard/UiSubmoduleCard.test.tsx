@@ -23,7 +23,7 @@ it("preserves Orders navigation and keeps Public unavailable after extraction", 
 });
 
 it.each(["en", "fr"] as const)(
-    "uses shared cards without enabling unfinished Skills submodules (%s)",
+    "opens Training and Knowledge while keeping Practice unavailable (%s)",
     (locale) => {
         const labels = getDictionary(locale).skills;
         render(
@@ -35,15 +35,18 @@ it.each(["en", "fr"] as const)(
         );
         expect(screen.getAllByRole("article")).toHaveLength(3);
         expect(
-            screen
-                .getByRole("link", { name: labels.open })
-                .getAttribute("href"),
-        ).toBe(`/org/resort/location/cafe/skills/training?lang=${locale}`);
+            screen.getAllByRole("link", { name: labels.open })
+                .map((link) => link.getAttribute("href")),
+        ).toEqual([
+            `/org/resort/location/cafe/skills/training?lang=${locale}`,
+            `/org/resort/location/cafe/skills/knowledge?lang=${locale}`,
+        ]);
         expect(
             screen
                 .getAllByRole("button", { name: labels.disabled })
                 .every((button) => (button as HTMLButtonElement).disabled),
         ).toBe(true);
-        expect(screen.getAllByRole("link")).toHaveLength(1);
+        expect(screen.getAllByRole("link")).toHaveLength(2);
+        expect(screen.getAllByRole("button", { name: labels.disabled })).toHaveLength(1);
     },
 );
