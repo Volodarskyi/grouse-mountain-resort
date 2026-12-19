@@ -101,7 +101,7 @@
 
       button {
         gap: 12px;
-        padding: 12px 8px;
+        padding: 10px 6px;
         font-size: 18px;
       }
     }
@@ -184,8 +184,12 @@
 }
 
 .owner-dashboard__add-organization.ui-button {
-  width: calc(2 * var(--organization-action-size) + var(--organization-action-gap));
-  min-width: calc(2 * var(--organization-action-size) + var(--organization-action-gap));
+  width: calc(
+    2 * var(--organization-action-size) + var(--organization-action-gap)
+  );
+  min-width: calc(
+    2 * var(--organization-action-size) + var(--organization-action-gap)
+  );
   margin-inline-end: var(--organization-action-gap);
   height: 40px;
   min-height: 40px;

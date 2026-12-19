@@ -1,7 +1,7 @@
-import { UiIcon } from "@/components/Ui/UiIcon/UiIcon";
-import Link from "next/link";
-
-import "./MenuSection.Styles.scss";
+import {
+    UiModuleCard,
+    UiModuleGrid,
+} from "@/components/Ui/UiModuleCard/UiModuleCard";
 
 type MenuSectionProps = {
     lang: string;
@@ -69,30 +69,16 @@ export const MenuSection = ({ lang, basePath }: MenuSectionProps) => {
     const moduleBasePath = basePath ?? `/${lang}`;
 
     return (
-        <section className="home-menu-section">
+        <UiModuleGrid>
             {modules.map((module) => (
-                <Link
+                <UiModuleCard
                     key={module.slug}
                     href={`${moduleBasePath}/${module.slug}`}
-                    className="home-menu-section__link-card"
-                >
-                    <div className="home-menu-section__icon-wrapper">
-                        <UiIcon
-                            src={module.icon}
-                            className="home-menu-section__icon"
-                        />
-                    </div>
-
-                    <div className="home-menu-section__content">
-                        <h2 className="home-menu-section__card-title">
-                            {module.title}
-                        </h2>
-                        <p className="home-menu-section__card-text">
-                            {module.description}
-                        </p>
-                    </div>
-                </Link>
+                    title={module.title}
+                    description={module.description}
+                    iconSrc={module.icon}
+                />
             ))}
-        </section>
+        </UiModuleGrid>
     );
 };

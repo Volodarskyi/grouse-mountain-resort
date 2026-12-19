@@ -49,11 +49,11 @@
       align-items: center;
       gap: 16px;
       min-height: calc(var(--management-navigation-icon-size) + 24px);
-      padding: 12px;
-      border: 0;
+      padding: 10px;
+      border: 2px solid transparent;
       border-radius: 8px;
       background: transparent;
-      color: var(--color-text-primary);
+      color: var(--color_neutral-900);
       font: inherit;
       font-size: 20px;
       text-align: left;
@@ -64,8 +64,9 @@
       }
 
       &[aria-current="page"] {
-        background: var(--color_primary-500);
-        color: var(--color-white);
+        border-color: var(--color_primary-300);
+        background: transparent;
+        color: var(--color_primary-300);
         font-weight: 700;
       }
 
@@ -137,7 +138,7 @@
 
     &__navigation button {
       gap: 12px;
-      padding: 12px 8px;
+      padding: 10px 6px;
       font-size: 18px;
     }
 

@@ -32,7 +32,7 @@ export const ownerCatalogs = [
     {
         slug: "modules",
         titleKey: "modules",
-        icon: "/assets/icons/icon-grid-menu.svg",
+        icon: "/assets/icons/icon-centralized.svg",
     },
 ] as const;
 

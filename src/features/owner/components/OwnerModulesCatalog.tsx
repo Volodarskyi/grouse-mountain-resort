@@ -1,7 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { UiIcon } from "@/components/Ui/UiIcon/UiIcon";
+import {
+    UiModuleCard,
+    UiModuleGrid,
+} from "@/components/Ui/UiModuleCard/UiModuleCard";
 import { UiSwitcher } from "@/components/Ui/UiSwitcher/UiSwitcher";
 import type { Dictionary } from "@/i18n/getDictionary";
 import "./OwnerCatalogs.Styles.scss";
@@ -42,25 +45,16 @@ export function OwnerModulesCatalog({
                 />
             </div>
             {visibleModules.length > 0 ? (
-                <ul className="owner-catalogs__grid owner-catalogs__module-list">
+                <UiModuleGrid>
                     {visibleModules.map(({ slug, icon }) => (
-                        <li
+                        <UiModuleCard
                             key={slug}
-                            className="owner-catalogs__card owner-catalogs__module-card"
-                        >
-                            <div className="owner-catalogs__artwork">
-                                <UiIcon
-                                    className="owner-catalogs__icon"
-                                    src={icon}
-                                />
-                            </div>
-                            <div className="owner-catalogs__body">
-                                <h2>{labels[slug].title}</h2>
-                                <p>{labels[slug].description}</p>
-                            </div>
-                        </li>
+                            title={labels[slug].title}
+                            description={labels[slug].description}
+                            iconSrc={icon}
+                        />
                     ))}
-                </ul>
+                </UiModuleGrid>
             ) : (
                 <p className="owner-catalogs__module-empty" role="status">
                     {labels.noDepartmentModules}

@@ -789,7 +789,12 @@ logo picker with preview. The shared Cancel/Save footer submits the form without
 closing on validation or server errors; it disables actions during the request.
 The overview reuses the organization-management header, sidebar and workspace
 layout. Its sidebar contains Organizations and Catalogs, using existing Horecan
-illustrations. Organizations uses `/assets/icons/horecan/icon-horecan-organizations.png`
+illustrations. Sidebar selection uses a transparent background with a 2px
+`--color_primary-300` border and matching bold text (weight 700). Inactive entries
+use `--color_neutral-900` text. All artwork stays in its original colors. These
+states also apply to the organization-management sidebar.
+Both states reserve the same border space to keep selection from shifting rows.
+Organizations uses `/assets/icons/horecan/icon-horecan-organizations.png`
 (the supplied Warmly Lit Restaurant Facade artwork). Catalogs uses
 `/assets/icons/horecan/icon-horecan-catalogs.png` (the supplied Burgundy Culinary
 Catalog with Gold Embossing artwork). Organizations is selected initially; Catalogs shows seven
@@ -797,16 +802,18 @@ compact responsive tiles for organization types, location types, departments, jo
 roles, ingredients and modules. Cards follow the location module menu format: horizontal
 burgundy links with a 72px white icon circle on the left and a 24px title plus
 localized description on the right. The grid fits as many 280px columns as space
-allows, up to 1120px wide, with 18px gaps. Cards have 24px padding, a 140px minimum
+allows, up to 1120px wide, with 18px gaps. Cards have 24px padding, a 120px minimum
 height and the same shadow as the module menu. Each entire card is a link;
 there is no separate Open button. Each link preserves the locale and opens
 `/owner/catalogs/[catalogSlug]`, using the existing owner super-admin access check.
 Organization types, location types and departments have editable catalog tables;
 job titles, roles and ingredients retain empty Name table placeholders. The back link returns to `/owner?section=catalogs&lang=...`.
 Catalog definitions live in `features/owner/model/ownerCatalogs.ts`.
+The Modules catalog tile uses `/assets/icons/icon-centralized.svg`, normalized
+from the supplied `icons8-centralized.svg` artwork and rendered through `UiIcon`.
 `/owner/catalogs/modules` shows the nine existing location modules as a responsive
 reference list with icons, titles and descriptions in English and French through
-`OwnerModulesCatalog`. It reuses the catalog card styles and existing palette.
+`OwnerModulesCatalog`. It reuses the shared `UiModuleCard` and `UiModuleGrid`.
 The module cards have no location-specific navigation or editing actions.
 The centered `UiSwitcher` above the cards selects Locations (default) or
 Departments. All nine existing modules belong to the location category.
@@ -815,8 +822,8 @@ module definitions are supplied. Switching categories preserves the centered gri
 The Schedule module replaces Settings in both this catalog and the location
 module menu, with the supplied schedule artwork normalized to
 `/assets/icons/icon-schedule.svg`. Its location route is `/schedule`.
-The supplied catalog SVGs use `UiIcon` with the existing burgundy palette token
-`--color_primary-300`:
+The supplied catalog SVGs use `UiIcon` with the same burgundy palette token as
+the Lupin's module menu, `--color_primary-400`:
 `icon-organization.svg`, `icon-location.svg`, `icon-department.svg`,
 `icon-job-title.svg`, `icon-user-role.svg` and `icon-ingredients.svg` under
 `public/assets/icons`. Imported filenames are normalized to the shared `icon-` convention.
@@ -1131,6 +1138,20 @@ station; the subtitle contains organization and location. Feature styles own onl
 the header's grid placement and outer margins. Shared styles own the 96px desktop /
 72px mobile height, safe-area padding, colors, title/subtitle typography, back and
 menu sizing. `ModuleHeaderSubtitle` keeps the existing mobile overflow behavior.
+
+## Module cards
+
+`components/Ui/UiModuleCard` owns the standard horizontal module tile and grid,
+extracted from the Lupin's location menu. `UiModuleCard` and `UiModuleGrid` are
+used by the location menu, owner catalog overview and owner module reference
+list. All three use the same responsive sizing: up to 1120px centered grid,
+280px minimum columns (shrinking on narrower screens), 18px gaps, equal-height
+rows, 120px minimum tile height and 24px padding. Icons are 48px inside 72px
+white circles, with 24px/700 titles and 15px descriptions. Colors, radius,
+shadow and link interaction also come from the single shared stylesheet.
+Cards accept an optional `href` and heading level; reference-only tiles have
+the same appearance without introducing navigation. Feature styles position
+the module-category switcher and empty state, without overriding tile geometry.
 
 ## Submodule cards
 
