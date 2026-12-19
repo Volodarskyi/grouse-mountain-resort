@@ -43,6 +43,13 @@ const TestModal = dynamic<ModalPropsMap["TEST_MODAL"]>(
 );
 
 export const MODAL_REGISTRY = {
+    MODULE_SETTINGS: {
+        Component: dynamic<ModalPropsMap["MODULE_SETTINGS"]>(
+            () =>
+                import("@/features/module-settings/components/ModuleSettingsModal"),
+        ),
+        defaultOptions: { width: 520, confirmForm: "module-settings-form" },
+    },
     ROLE_CATALOG: {
         Component: dynamic<ModalPropsMap["ROLE_CATALOG"]>(
             () => import("@/features/roles/components/RoleModal"),

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { UiIcon } from "@/components/Ui/UiIcon/UiIcon";
+import { UiButton } from "@/components/Ui/UiButton/UiButton";
 import "./UiModuleCard.Styles.scss";
 
 type UiModuleCardProps = {
@@ -9,6 +10,7 @@ type UiModuleCardProps = {
     iconSrc: string;
     href?: string;
     headingLevel?: 2 | 3;
+    settingsAction?: { label: string; onClick: () => void };
 };
 
 export function UiModuleCard({
@@ -17,6 +19,7 @@ export function UiModuleCard({
     iconSrc,
     href,
     headingLevel = 2,
+    settingsAction,
 }: UiModuleCardProps) {
     const Heading = headingLevel === 3 ? "h3" : "h2";
     const content = (
@@ -32,7 +35,9 @@ export function UiModuleCard({
     );
 
     return (
-        <li className="ui-module-grid__item">
+        <li
+            className={`ui-module-grid__item${settingsAction ? " ui-module-grid__item--settings" : ""}`}
+        >
             {href ? (
                 <Link
                     href={href}
@@ -42,6 +47,17 @@ export function UiModuleCard({
                 </Link>
             ) : (
                 <article className="ui-module-card">{content}</article>
+            )}
+            {settingsAction && (
+                <UiButton
+                    className="ui-module-card__settings"
+                    variant="secondary"
+                    aria-label={settingsAction.label}
+                    title={settingsAction.label}
+                    onClick={settingsAction.onClick}
+                >
+                    <UiIcon src="/assets/icons/icon-dots.svg" />
+                </UiButton>
             )}
         </li>
     );

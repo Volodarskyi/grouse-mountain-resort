@@ -1,4 +1,5 @@
 import type { RoleRow } from "@/features/roles/model/roleTypes";
+import type { ModuleSettingsRow } from "@/features/module-settings/model/moduleSettingsTypes";
 import type { DepartmentCatalogRow } from "@/features/department-catalog/model/departmentCatalogTypes";
 import type { LocationTypeRow } from "@/features/location-types/model/locationTypeTypes";
 import { makeAutoObservable } from "mobx";
@@ -8,6 +9,7 @@ import type { OrganizationTypeRow } from "@/features/organization-types/model/or
 import type { JobTitleRow } from "@/features/job-titles/model/jobTitleTypes";
 
 export type ModalType =
+    | "MODULE_SETTINGS"
     | "ROLE_CATALOG"
     | "JOB_TITLE"
     | "DEPARTMENT_CATALOG"
@@ -97,6 +99,13 @@ export type IngredientSelectorModalProps = {
 };
 
 export type ModalPropsMap = {
+    MODULE_SETTINGS: {
+        locale: Locale;
+        module: ModuleSettingsRow;
+        locationTypes: LocationTypeRow[];
+        departments: DepartmentCatalogRow[];
+        onSaved: (row: ModuleSettingsRow) => void;
+    };
     ROLE_CATALOG: {
         locale: Locale;
         action: "create" | "edit" | "delete";

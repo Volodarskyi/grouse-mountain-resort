@@ -1,0 +1,41 @@
+.module-settings-form {
+  display: grid;
+  gap: var(--space-24);
+
+  &__field,
+  fieldset {
+    display: grid;
+    gap: var(--space-8);
+    min-width: 0;
+  }
+  label,
+  legend {
+    color: var(--color_neutral-900);
+    font-size: 16px;
+    font-weight: 700;
+  }
+  fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  legend {
+    margin-bottom: var(--space-12);
+  }
+  &__submodule {
+    display: grid;
+    gap: var(--space-12);
+    padding: var(--space-16);
+    border: 1px solid var(--color_neutral-200);
+    border-radius: var(--border-radius_8);
+  }
+  .ant-input {
+    min-height: 44px;
+    font-size: 16px;
+    border-radius: var(--border-radius_8);
+  }
+  .ant-select {
+    width: 100%;
+    min-width: 0;
+  }
+}

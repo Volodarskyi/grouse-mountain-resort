@@ -7,29 +7,65 @@ import {
 } from "@/components/Ui/UiModuleCard/UiModuleCard";
 import { UiSwitcher } from "@/components/Ui/UiSwitcher/UiSwitcher";
 import type { Dictionary } from "@/i18n/getDictionary";
+import { getDictionary } from "@/i18n/getDictionary";
+import type { Locale } from "@/i18n/config";
+import { useStores } from "@/store/hooks/useStores";
+import { resolveModuleCatalog } from "@/features/module-settings/lib/moduleCatalog";
+import type { ModuleSettingsRow } from "@/features/module-settings/model/moduleSettingsTypes";
+import type { LocationTypeRow } from "@/features/location-types/model/locationTypeTypes";
+import type { DepartmentCatalogRow } from "@/features/department-catalog/model/departmentCatalogTypes";
 import "./OwnerCatalogs.Styles.scss";
-
-const modules = [
-    { slug: "skills", icon: "/assets/icons/icon-training.svg" },
-    { slug: "orders", icon: "/assets/icons/icon-order.svg" },
-    { slug: "kitchen", icon: "/assets/icons/icon-kitchen.svg" },
-    { slug: "menu", icon: "/assets/icons/icon-restaurant-menu.svg" },
-    { slug: "recipes", icon: "/assets/icons/icon-cookbook.svg" },
-    { slug: "inventory", icon: "/assets/icons/icon-inventory.svg" },
-    { slug: "employees", icon: "/assets/icons/icon-chef.svg" },
-    { slug: "reports", icon: "/assets/icons/icon-report.svg" },
-    { slug: "schedule", icon: "/assets/icons/icon-schedule.svg" },
-] as const;
 
 export function OwnerModulesCatalog({
     labels,
+    locale = "en",
+    initialModules,
+    locationTypes = [],
+    departments = [],
 }: {
     labels: Dictionary["ownerDashboard"]["moduleCatalog"];
+    locale?: Locale;
+    initialModules?: ModuleSettingsRow[];
+    locationTypes?: LocationTypeRow[];
+    departments?: DepartmentCatalogRow[];
 }) {
+    const { modalStore } = useStores();
+    const dictionary = getDictionary(locale);
+    const [modules, setModules] = useState(
+        () => initialModules ?? resolveModuleCatalog(locale),
+    );
     const [scope, setScope] = useState<"locations" | "departments">(
         "locations",
     );
-    const visibleModules = scope === "locations" ? modules : [];
+    const visibleModules =
+        scope === "locations"
+            ? modules
+            : modules.filter(
+                  (row) => row.allDepartments || row.departmentIds.length > 0,
+              );
+
+    function openSettings(module: ModuleSettingsRow) {
+        modalStore.openModal(
+            "MODULE_SETTINGS",
+            {
+                locale,
+                module,
+                locationTypes,
+                departments,
+                onSaved: (saved) =>
+                    setModules((current) =>
+                        current.map((row) =>
+                            row.slug === saved.slug ? saved : row,
+                        ),
+                    ),
+            },
+            {
+                title: dictionary.moduleSettings.title,
+                cancelText: dictionary.ownerDashboard.cancel,
+                confirmText: dictionary.ownerDashboard.save,
+            },
+        );
+    }
 
     return (
         <div>
@@ -46,12 +82,16 @@ export function OwnerModulesCatalog({
             </div>
             {visibleModules.length > 0 ? (
                 <UiModuleGrid>
-                    {visibleModules.map(({ slug, icon }) => (
+                    {visibleModules.map((module) => (
                         <UiModuleCard
-                            key={slug}
-                            title={labels[slug].title}
-                            description={labels[slug].description}
-                            iconSrc={icon}
+                            key={module.slug}
+                            title={module.name}
+                            description={module.description}
+                            iconSrc={module.icon}
+                            settingsAction={{
+                                label: `${dictionary.moduleSettings.open}: ${module.name}`,
+                                onClick: () => openSettings(module),
+                            }}
                         />
                     ))}
                 </UiModuleGrid>

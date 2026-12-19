@@ -9,8 +9,13 @@
   list-style: none;
 
   &__item {
+    position: relative;
     display: flex;
     min-width: 0;
+  }
+
+  &__item--settings .ui-module-card {
+    padding-inline-end: 48px;
   }
 }
 
@@ -27,6 +32,25 @@
   color: var(--color-white);
   box-shadow: 6px 8px 11px 0 rgba(0, 0, 0, 0.34);
   text-decoration: none;
+
+  &__settings.ui-button {
+    position: absolute;
+    inset-block-start: var(--space-8);
+    inset-inline-end: 0;
+    width: 40px;
+    min-width: 40px;
+    height: 40px;
+    min-height: 40px;
+    padding: 10px;
+    border: 0;
+    background: transparent;
+    color: var(--color_primary-100);
+
+    > .ui-icon {
+      width: 20px;
+      height: 20px;
+    }
+  }
 
   &--link {
     transition:

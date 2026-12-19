@@ -122,7 +122,8 @@
   gap: 16px;
 }
 
-.app-modal__shell:has(.menu-item-detail-modal) {
+.app-modal__shell:has(.menu-item-detail-modal),
+.app-modal__shell:has(.module-settings-form) {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
   height: min(800px, calc(100dvh - 48px));

@@ -8,6 +8,7 @@ import { ownerCatalogs } from "@/features/owner/model/ownerCatalogs";
 import { getDictionary } from "@/i18n/getDictionary";
 import { getOrganizationTypes } from "@/features/organization-types/lib/organizationTypeData";
 import { getJobTitles } from "@/features/job-titles/lib/jobTitleData";
+import { getModuleSettings } from "@/features/module-settings/lib/moduleSettingsData";
 
 export const metadata = {
     title: "Owner catalog",
@@ -35,15 +36,24 @@ export default async function CatalogPage({
             catalog={catalog}
             locale={locale}
             labels={getDictionary(locale).ownerDashboard}
+            modules={
+                catalog.slug === "modules"
+                    ? await getModuleSettings(locale)
+                    : []
+            }
             roles={catalog.slug === "roles" ? await getRoles() : []}
-            jobTitles={catalog.slug === "job-titles" ? await getJobTitles() : []}
+            jobTitles={
+                catalog.slug === "job-titles" ? await getJobTitles() : []
+            }
             locationTypes={
-                catalog.slug === "location-types"
+                catalog.slug === "location-types" || catalog.slug === "modules"
                     ? await getLocationTypes()
                     : []
             }
             departments={
-                catalog.slug === "departments" ? await getDepartmentCatalog() : []
+                catalog.slug === "departments" || catalog.slug === "modules"
+                    ? await getDepartmentCatalog()
+                    : []
             }
             organizationTypes={
                 catalog.slug === "organization-types"

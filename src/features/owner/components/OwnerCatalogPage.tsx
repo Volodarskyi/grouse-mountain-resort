@@ -19,6 +19,7 @@ import { LocationTypesTable } from "@/features/location-types/components/Locatio
 import type { LocationTypeRow } from "@/features/location-types/model/locationTypeTypes";
 import "./OwnerDashboard.Styles.scss";
 import { OwnerModulesCatalog } from "./OwnerModulesCatalog";
+import type { ModuleSettingsRow } from "@/features/module-settings/model/moduleSettingsTypes";
 
 export function OwnerCatalogPage({
     catalog,
@@ -29,6 +30,7 @@ export function OwnerCatalogPage({
     departments = [],
     jobTitles = [],
     roles = [],
+    modules = [],
 }: {
     catalog: OwnerCatalog;
     labels: Dictionary["ownerDashboard"];
@@ -38,6 +40,7 @@ export function OwnerCatalogPage({
     departments?: DepartmentCatalogRow[];
     jobTitles?: JobTitleRow[];
     roles?: RoleRow[];
+    modules?: ModuleSettingsRow[];
 }) {
     const title = t.catalogTitles[catalog.titleKey];
 
@@ -62,7 +65,13 @@ export function OwnerCatalogPage({
             <div className="owner-dashboard__content">
                 <section aria-label={title}>
                     {catalog.slug === "modules" ? (
-                        <OwnerModulesCatalog labels={t.moduleCatalog} />
+                        <OwnerModulesCatalog
+                            labels={t.moduleCatalog}
+                            locale={locale}
+                            initialModules={modules}
+                            locationTypes={locationTypes}
+                            departments={departments}
+                        />
                     ) : catalog.slug === "organization-types" ? (
                         <OrganizationTypesTable
                             initialRows={organizationTypes}
@@ -88,7 +97,11 @@ export function OwnerCatalogPage({
                             locale={locale}
                         />
                     ) : catalog.slug === "roles" ? (
-                        <RolesTable initialRows={roles} labels={t} locale={locale} />
+                        <RolesTable
+                            initialRows={roles}
+                            labels={t}
+                            locale={locale}
+                        />
                     ) : (
                         <Table<{ id: string; name: string }>
                             key={catalog.slug}

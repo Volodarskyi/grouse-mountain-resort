@@ -1139,6 +1139,35 @@ the header's grid placement and outer margins. Shared styles own the 96px deskto
 72px mobile height, safe-area padding, colors, title/subtitle typography, back and
 menu sizing. `ModuleHeaderSubtitle` keeps the existing mobile overflow behavior.
 
+## Module settings
+
+The owner module catalog uses the shared `UiModuleCard.settingsAction` in each
+tile's top-right corner. Its `UiIcon` uses `/assets/icons/icon-dots.svg`, normalized
+from the supplied dots SVG. The action is a sibling of the tile link, so opening
+settings never navigates into the module. The reusable pattern is recorded in
+`AGENTS.md`: use the same `modalStore` / `UiModalRoot` form shell as catalog add
+actions, including localized Cancel/Save, `confirmForm`, validation, request
+errors and `confirmLoading` with a synchronous duplicate-submit guard.
+
+`MODULE_SETTINGS` renders `features/module-settings/components/ModuleSettingsModal`
+inside the shared 520px catalog dialog. Long settings forms scroll in the body
+while the shared header/footer remain visible. It edits the module name and
+description, existing submodule names/descriptions, and allowed location types
+and department types. Department choices come from the global DepartmentCatalog
+reference catalog; location choices come from LocationType. Select all or specific
+catalog entries; no selection with All off means no configured types.
+
+`ModuleSettings` stores one MongoDB document per stable module slug. EN/FR text
+overrides are stored separately, with dictionary defaults for an unedited locale;
+availability is shared across locales. Built-in submodule identities/routes are
+fixed. `PATCH /api/owner/modules/[slug]` follows existing owner authorization,
+same-origin validation and sanitized errors, with a bounded 64 KiB JSON reader
+for the multi-description form. It validates catalog references before saving.
+The server catalog page loads settings and choice catalogs; saved values update
+the current tile and remain after reload. Modules configured for departments
+also appear in the catalog's Departments category. These are reference settings;
+tenant navigation, route access and operational module behavior are unchanged.
+
 ## Module cards
 
 `components/Ui/UiModuleCard` owns the standard horizontal module tile and grid,
