@@ -873,7 +873,7 @@ catalog with `name` and optional `description`. Creation, editing and deletion
 use `ORGANIZATION_TYPE` in the shared modal registry and the existing super-admin
 authorization through `/api/owner/organization-types` (GET/POST) and
 `/api/owner/organization-types/[id]` (PATCH/DELETE). Writes use the existing
-same-origin checks. The other catalogs remain placeholders.
+same-origin checks. The remaining catalogs, except location types below, remain placeholders.
 
 Types expose stable string `id` values in DTOs. Organization documents now have
 an optional `organizationTypeId` ObjectId reference, defaulting to null. Renaming
@@ -1157,3 +1157,23 @@ Project rule:
 
 - Do not run `npm run lint` or `npm run build` unless explicitly requested.
 - Run `npm test` after utility, validation, or data logic changes.
+
+## Location type catalog
+
+`/owner/catalogs/location-types` follows the organization type table and shared
+modal flow with create/edit/delete actions, EN/FR labels, name (150 characters),
+description (2000 characters), and an optional uploaded SVG icon (256 KiB).
+`features/location-types` owns the independent MongoDB `LocationType` catalog.
+`/api/owner/location-types` (GET/POST), `/api/owner/location-types/[id]`
+(PATCH/DELETE), and `/api/owner/location-types/[id]/icon` (GET) use the existing
+super-admin authorization; writes retain the same-origin check. JSON writes
+have a separate bounded reader to accommodate SVG content. SVG markup is stored
+with the record and served as an authenticated image with a sandbox CSP; DTOs
+expose a root-relative icon URL rendered through `UiIcon`. Validation rejects
+scripts, event handlers, embedded/external resources and document declarations.
+Omitting `iconSvg` on edit retains the icon; an empty string removes it.
+Rows without an icon show `/assets/icons/icon-image.svg` in
+`var(--color_neutral-500)`. This placeholder is distinct from the upload control's
+`/assets/icons/icon-add-image.svg`.
+This catalog does not change existing location enum fields, creation forms,
+assignments, access rules or existing location records.

@@ -1,9 +1,11 @@
+import type { LocationTypeRow } from "@/features/location-types/model/locationTypeTypes";
 import { makeAutoObservable } from "mobx";
 import type { Locale } from "@/i18n/config";
 import type { OrganizationRow } from "@/features/owner/model/ownerTypes";
 import type { OrganizationTypeRow } from "@/features/organization-types/model/organizationTypeTypes";
 
 export type ModalType =
+    | "LOCATION_TYPE"
     | "ORGANIZATION_TYPE"
     | "RECIPE_VIDEO"
     | "RECIPE_DETAIL"
@@ -89,6 +91,12 @@ export type IngredientSelectorModalProps = {
 };
 
 export type ModalPropsMap = {
+    LOCATION_TYPE: {
+        locale: Locale;
+        action: "create" | "edit" | "delete";
+        locationType?: LocationTypeRow;
+        onSaved: (row: LocationTypeRow | null) => void;
+    };
     ORGANIZATION_TYPE: {
         locale: Locale;
         action: "create" | "edit" | "delete";

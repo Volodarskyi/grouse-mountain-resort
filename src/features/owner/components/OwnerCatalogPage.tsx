@@ -9,6 +9,8 @@ import type { Locale } from "@/i18n/config";
 import type { OwnerCatalog } from "../model/ownerCatalogs";
 import type { OrganizationTypeRow } from "@/features/organization-types/model/organizationTypeTypes";
 import { OrganizationTypesTable } from "@/features/organization-types/components/OrganizationTypesTable";
+import { LocationTypesTable } from "@/features/location-types/components/LocationTypesTable";
+import type { LocationTypeRow } from "@/features/location-types/model/locationTypeTypes";
 import "./OwnerDashboard.Styles.scss";
 
 export function OwnerCatalogPage({
@@ -16,11 +18,13 @@ export function OwnerCatalogPage({
     labels: t,
     locale,
     organizationTypes = [],
+    locationTypes = [],
 }: {
     catalog: OwnerCatalog;
     labels: Dictionary["ownerDashboard"];
     locale: Locale;
     organizationTypes?: OrganizationTypeRow[];
+    locationTypes?: LocationTypeRow[];
 }) {
     const title = t.catalogTitles[catalog.titleKey];
 
@@ -47,6 +51,12 @@ export function OwnerCatalogPage({
                     {catalog.slug === "organization-types" ? (
                         <OrganizationTypesTable
                             initialRows={organizationTypes}
+                            labels={t}
+                            locale={locale}
+                        />
+                    ) : catalog.slug === "location-types" ? (
+                        <LocationTypesTable
+                            initialRows={locationTypes}
                             labels={t}
                             locale={locale}
                         />

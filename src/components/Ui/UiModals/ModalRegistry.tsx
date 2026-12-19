@@ -43,6 +43,13 @@ const TestModal = dynamic<ModalPropsMap["TEST_MODAL"]>(
 );
 
 export const MODAL_REGISTRY = {
+    LOCATION_TYPE: {
+        Component: dynamic<ModalPropsMap["LOCATION_TYPE"]>(
+            () =>
+                import("@/features/location-types/components/LocationTypeModal"),
+        ),
+        defaultOptions: { width: 520, confirmForm: "location-type-form" },
+    },
     ORGANIZATION_TYPE: {
         Component: dynamic<ModalPropsMap["ORGANIZATION_TYPE"]>(
             () =>

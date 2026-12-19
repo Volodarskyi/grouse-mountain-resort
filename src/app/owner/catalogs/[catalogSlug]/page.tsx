@@ -1,3 +1,4 @@
+import { getLocationTypes } from "@/features/location-types/lib/locationTypeData";
 import { notFound, redirect } from "next/navigation";
 import { getCurrentUser } from "@/features/auth/lib/session";
 import { OwnerCatalogPage } from "@/features/owner/components/OwnerCatalogPage";
@@ -31,6 +32,11 @@ export default async function CatalogPage({
             catalog={catalog}
             locale={locale}
             labels={getDictionary(locale).ownerDashboard}
+            locationTypes={
+                catalog.slug === "location-types"
+                    ? await getLocationTypes()
+                    : []
+            }
             organizationTypes={
                 catalog.slug === "organization-types"
                     ? await getOrganizationTypes()

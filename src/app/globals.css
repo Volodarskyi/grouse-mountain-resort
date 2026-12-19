@@ -18,7 +18,7 @@
 
   --color-white: #ffffff;
 
-  --color-background: rgba(248, 248, 248, 1);
+  --color-background: var(--color_neutral-100);
   --color-surface: var(--color_neutral-100);
 
   --color-text-primary: var(--color_neutral-900);
