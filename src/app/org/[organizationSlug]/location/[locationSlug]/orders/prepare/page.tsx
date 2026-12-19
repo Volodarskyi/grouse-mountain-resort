@@ -52,8 +52,8 @@ export default async function PrepareOrderPage({
                     href: `${locationHref}/menu`,
                 },
                 {
-                    label: "Training",
-                    href: `${locationHref}/training`,
+                    label: "Skills",
+                    href: `${locationHref}/skills`,
                 },
                 {
                     label: "Location Home",

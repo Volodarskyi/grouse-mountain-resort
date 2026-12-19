@@ -6,7 +6,13 @@ import type { Locale } from "@/i18n/config";
 import { useStores } from "@/store/hooks/useStores";
 import "./HeaderMenuButton.Styles.scss";
 
-export function HeaderMenuButton({ locale }: { locale: Locale }) {
+export function HeaderMenuButton({
+    locale,
+    onClick,
+}: {
+    locale: Locale;
+    onClick?: () => void;
+}) {
     const { drawerStore } = useStores();
     const t = getDictionary(locale).headerMenu;
 
@@ -31,7 +37,7 @@ export function HeaderMenuButton({ locale }: { locale: Locale }) {
             className="header-menu-button"
             aria-label={t.openMenu}
             aria-haspopup="dialog"
-            onClick={openMenu}
+            onClick={onClick ?? openMenu}
         >
             <UiIcon src="/assets/icons/icon-grid-menu.svg" />
         </button>

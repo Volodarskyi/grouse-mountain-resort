@@ -64,8 +64,8 @@ export default async function MakeOrderPage({ params }: MakeOrderPageProps) {
                     href: `${locationBaseHref}/menu`,
                 },
                 {
-                    label: "Training",
-                    href: `${locationBaseHref}/training`,
+                    label: "Skills",
+                    href: `${locationBaseHref}/skills`,
                 },
                 {
                     label: "Location Home",

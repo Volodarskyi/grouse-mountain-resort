@@ -8,10 +8,33 @@ const en = {
         closeMenu: "Close Menu",
         language: "Language",
     },
+    moduleHeader: {
+        publicOrdering: "Public",
+    },
+    skills: {
+        open: "Open",
+        disabled: "Disabled",
+        comingSoon: "Coming soon",
+        title: "Skills",
+        back: "Go Back",
+        training: {
+            title: "Training",
+            description: "Practice assembling dishes from ingredients.",
+        },
+        knowledge: {
+            title: "Knowledge",
+            description: "Watch instructional videos and answer questions to check your knowledge.",
+        },
+        practice: {
+            title: "Practice",
+            description: "Request practice from your supervisor for a specific menu item or task, such as closing the restaurant, and build practical hours.",
+        },
+    },
     ownerDashboard: {
         ownerNavigation: "Owner sections",
         catalogs: "Catalogs",
         catalogTitles: {
+            modules: "Modules",
             organizationTypes: "Organization types",
             locationTypes: "Location types",
             departments: "Departments",
@@ -21,12 +44,55 @@ const en = {
         },
         openCatalog: "Open",
         catalogDescriptions: {
+            modules: "Browse the application modules.",
             organizationTypes: "Browse organization categories.",
             locationTypes: "Browse location categories.",
             departments: "Browse the department catalog.",
             jobTitles: "Browse employee job titles.",
             roles: "Browse the role catalog.",
             ingredients: "Browse the ingredient catalog.",
+        },
+        moduleCatalog: {
+            scopeLabel: "Module category",
+            forLocations: "Locations",
+            forDepartments: "Departments",
+            noDepartmentModules: "No department modules yet.",
+            skills: {
+                title: "Skills",
+                description: "Build skills through training, knowledge, and practice.",
+            },
+            orders: {
+                title: "Orders",
+                description: "Track order flow and service status.",
+            },
+            kitchen: {
+                title: "Kitchen",
+                description: "Manage prep, stations, and live operations.",
+            },
+            menu: {
+                title: "Menu",
+                description: "Manage QR menu sections and items.",
+            },
+            recipes: {
+                title: "Recipes",
+                description: "Build recipes with steps, photos, and video.",
+            },
+            inventory: {
+                title: "Inventory",
+                description: "Monitor ingredients and stock movement.",
+            },
+            employees: {
+                title: "Staff",
+                description: "Manage team members, roles, and training.",
+            },
+            reports: {
+                title: "Reports",
+                description: "Review location performance and activity.",
+            },
+            schedule: {
+                title: "Schedule",
+                description: "Plan shifts and staff schedules.",
+            },
         },
         backToCatalogs: "Back To Catalogs",
         roleCatalog: {

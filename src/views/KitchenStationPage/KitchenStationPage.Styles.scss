@@ -1,4 +1,9 @@
-@use "../../styles/safeArea";
+.kitchen-station-page__module-header {
+  margin: 0 -20px;
+  @media (min-width: 1180px) {
+    margin: 0 -28px;
+  }
+}
 
 .kitchen-station-page {
   height: 100vh;
@@ -11,70 +16,6 @@
 
   background: var(--color-background);
   overflow: hidden;
-}
-
-body:has(.kitchen-station-page) .header {
-  display: none;
-}
-
-.kitchen-station-page__header {
-  min-height: calc(104px + var(--safe-area-top));
-  margin: 0 -20px;
-  @include safeArea.top-padding(24px, 28px);
-
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 18px;
-
-  background: var(--color-primary);
-  color: var(--color-white);
-}
-
-.kitchen-station-page__title {
-  margin: 0 0 8px;
-  color: var(--color-white);
-  font-size: 36px;
-  font-weight: 700;
-  line-height: 1.1;
-}
-
-.kitchen-station-page__subtitle {
-  margin: 0;
-  color: var(--color-white);
-  font-size: 18px;
-  font-weight: 700;
-  line-height: 1.25;
-
-  a {
-    color: inherit;
-    text-decoration: none;
-
-    &:hover,
-    &:focus-visible {
-      text-decoration: underline;
-    }
-  }
-}
-
-.kitchen-station-page__menu-button {
-  flex: 0 0 auto;
-  width: 60px;
-  height: 60px;
-  padding: 9px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  border: none;
-  background: transparent;
-  cursor: pointer;
-  .ui-icon {
-    width: 100%;
-    height: 100%;
-    color: var(--color_primary-100);
-  }
 }
 
 .kitchen-station-page__orders {
@@ -405,11 +346,6 @@ body:has(.kitchen-station-page) .header {
   .kitchen-station-page {
     padding: 0 28px calc(28px + var(--safe-area-bottom));
     gap: 38px;
-  }
-
-  .kitchen-station-page__header {
-    margin: 0 -28px;
-    @include safeArea.top-padding(28px, 38px);
   }
 
   .kitchen-station-page__orders {

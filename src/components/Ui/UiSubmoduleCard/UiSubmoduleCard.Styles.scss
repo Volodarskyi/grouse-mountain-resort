@@ -1,0 +1,118 @@
+.ui-submodule-grid {
+  width: min(1120px, 100%);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 360px));
+  justify-content: center;
+  gap: 18px;
+
+  @media (max-width: 860px) {
+    grid-template-columns: minmax(0, 360px);
+  }
+
+  @media (max-width: 640px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ui-submodule-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: var(--border-radius_16);
+  background: var(--color_primary-500);
+  box-shadow: 6px 8px 11px 0 rgba(0, 0, 0, 0.34);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 8px 12px 18px 0 rgba(0, 0, 0, 0.38);
+  }
+
+  &--disabled {
+    opacity: 0.62;
+
+    &:hover {
+      transform: none;
+      box-shadow: 6px 8px 11px 0 rgba(0, 0, 0, 0.34);
+    }
+  }
+
+  &__head {
+    position: relative;
+  }
+
+  &__image-wrapper {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: var(--color-white);
+  }
+
+  &__image.ui-icon {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    inset: 0;
+
+    > img {
+      padding: 10px 22px;
+    }
+  }
+
+  &__status {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    padding: 8px 12px;
+    border-radius: var(--radius-full);
+    background: color-mix(in srgb, var(--color-white) 92%, transparent);
+    color: var(--color_primary-500);
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  &__body {
+    flex: 1;
+    width: 100%;
+    min-height: 132px;
+    padding: 20px 22px 0;
+    display: grid;
+    gap: 10px;
+    color: var(--color-white);
+    overflow-wrap: anywhere;
+  }
+
+  &__title {
+    margin: 0;
+    color: inherit;
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  &__text {
+    margin: 0;
+    color: inherit;
+    font-size: 15px;
+    line-height: 1.45;
+    opacity: 0.85;
+  }
+
+  > .ui-button {
+    width: calc(100% - 44px);
+    margin: 18px 22px 22px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+
+    &:hover {
+      transform: none;
+    }
+  }
+}

@@ -97,10 +97,11 @@ it("shows the menu trigger in module headers instead of the language switcher", 
     expect(screen.queryByRole("button", { name: "EN" })).toBeNull();
 });
 
-it("preserves the existing order header controls", () => {
+it("uses the common menu trigger in the Orders header", () => {
     mocks.pathname = "/org/resort/location/cafe/orders";
     render(<Header lang="en" dictionary={getDictionary("en")} />);
-    expect(screen.queryByRole("button", { name: "Open Menu" })).toBeNull();
-    expect(screen.getByRole("button", { name: "EN" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "FR" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Open Menu" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "EN" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "FR" })).toBeNull();
+    expect(screen.getByRole("heading", { name: "Orders" })).toBeTruthy();
 });

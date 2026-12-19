@@ -8,10 +8,33 @@ const fr = {
         closeMenu: "Fermer Le Menu",
         language: "Langue",
     },
+    moduleHeader: {
+        publicOrdering: "Public",
+    },
+    skills: {
+        open: "Ouvrir",
+        disabled: "Désactivé",
+        comingSoon: "Bientôt disponible",
+        title: "Compétences",
+        back: "Retour",
+        training: {
+            title: "Formation",
+            description: "Entraînez-vous à assembler des plats à partir des ingrédients.",
+        },
+        knowledge: {
+            title: "Connaissances",
+            description: "Regardez des vidéos de formation et répondez aux questions pour vérifier vos connaissances.",
+        },
+        practice: {
+            title: "Pratique",
+            description: "Demandez à votre responsable de pratiquer un plat du menu ou une tâche, comme la fermeture du restaurant, et cumulez des heures de pratique.",
+        },
+    },
     ownerDashboard: {
         ownerNavigation: "Sections du propriétaire",
         catalogs: "Catalogues",
         catalogTitles: {
+            modules: "Modules",
             organizationTypes: "Types d’organisations",
             locationTypes: "Types d’établissements",
             departments: "Départements",
@@ -21,12 +44,55 @@ const fr = {
         },
         openCatalog: "Ouvrir",
         catalogDescriptions: {
+            modules: "Consultez les modules de l’application.",
             organizationTypes: "Consultez les catégories d’organisations.",
             locationTypes: "Consultez les catégories d’établissements.",
             departments: "Consultez le catalogue des départements.",
             jobTitles: "Consultez les intitulés de poste.",
             roles: "Consultez le catalogue des rôles.",
             ingredients: "Consultez le catalogue des ingrédients.",
+        },
+        moduleCatalog: {
+            scopeLabel: "Catégorie de modules",
+            forLocations: "Établissements",
+            forDepartments: "Départements",
+            noDepartmentModules: "Aucun module pour les départements pour le moment.",
+            skills: {
+                title: "Compétences",
+                description: "Développez vos compétences par la formation, les connaissances et la pratique.",
+            },
+            orders: {
+                title: "Commandes",
+                description: "Suivez les commandes et l’état du service.",
+            },
+            kitchen: {
+                title: "Cuisine",
+                description: "Gérez les préparations, les postes et les opérations en cours.",
+            },
+            menu: {
+                title: "Menu",
+                description: "Gérez les sections et les plats du menu QR.",
+            },
+            recipes: {
+                title: "Recettes",
+                description: "Créez des recettes avec étapes, photos et vidéos.",
+            },
+            inventory: {
+                title: "Stocks",
+                description: "Suivez les ingrédients et les mouvements de stock.",
+            },
+            employees: {
+                title: "Personnel",
+                description: "Gérez les membres de l’équipe, les rôles et la formation.",
+            },
+            reports: {
+                title: "Rapports",
+                description: "Consultez les performances et l’activité de l’établissement.",
+            },
+            schedule: {
+                title: "Planning",
+                description: "Planifiez les quarts de travail et les horaires du personnel.",
+            },
         },
         backToCatalogs: "Retour Aux Catalogues",
         roleCatalog: {

@@ -1,0 +1,114 @@
+.ui-switcher {
+  display: inline-grid;
+  max-width: 100%;
+  padding: var(--space-4);
+  border: 1px solid color-mix(in srgb, var(--color-white) 80%, transparent);
+  border-radius: var(--radius-full);
+  background: var(--color-white);
+  box-shadow:
+    inset 0 1px 0 var(--color-white),
+    0 4px 20px color-mix(in srgb, var(--color_neutral-900) 12%, transparent);
+  color: var(--color_neutral-900);
+
+  @supports (
+    (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+  ) {
+    background: color-mix(in srgb, var(--color-white) 72%, transparent);
+    -webkit-backdrop-filter: blur(24px) saturate(160%);
+    backdrop-filter: blur(24px) saturate(160%);
+  }
+
+  &__track {
+    position: relative;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    border-radius: inherit;
+  }
+
+  &__selection {
+    position: absolute;
+    inset-block: 0;
+    border-radius: var(--radius-full);
+    background: color-mix(in srgb, var(--color_neutral-200) 78%, transparent);
+    box-shadow: inset 0 1px 2px
+      color-mix(in srgb, var(--color-white) 75%, transparent);
+    pointer-events: none;
+    transition:
+      inset-inline-start 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      width 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  &__option {
+    position: relative;
+    min-width: 0;
+    border-radius: var(--radius-full);
+  }
+
+  &__input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  &__content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-4);
+    height: 100%;
+    min-height: 48px;
+    padding: var(--space-8) var(--space-16);
+    border-radius: inherit;
+    font-family: var(--font-primary), sans-serif;
+    font-size: var(--button-font-size);
+    font-weight: var(--button-font-weight);
+    line-height: var(--button-line-height);
+    text-align: center;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  &__input:checked + &__content {
+    color: var(--color_primary-300);
+  }
+
+  &__input:focus-visible + &__content {
+    outline: 2px solid var(--color_primary-300);
+    outline-offset: 2px;
+  }
+
+  &__input:disabled + &__content {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  &__icon.ui-icon {
+    width: 24px;
+    height: 24px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &__selection {
+      transition: none;
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    background: var(--color-white);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  @media (forced-colors: active) {
+    &__input:checked + &__content {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+  }
+}

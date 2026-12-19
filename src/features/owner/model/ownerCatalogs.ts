@@ -29,6 +29,11 @@ export const ownerCatalogs = [
         titleKey: "ingredients",
         icon: "/assets/icons/icon-ingredients.svg",
     },
+    {
+        slug: "modules",
+        titleKey: "modules",
+        icon: "/assets/icons/icon-grid-menu.svg",
+    },
 ] as const;
 
 export type OwnerCatalog = (typeof ownerCatalogs)[number];

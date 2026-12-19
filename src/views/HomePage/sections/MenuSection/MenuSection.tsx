@@ -10,9 +10,9 @@ type MenuSectionProps = {
 
 const modules = [
     {
-        slug: "training",
-        title: "Training",
-        description: "Practice recipes and menu knowledge.",
+        slug: "skills",
+        title: "Skills",
+        description: "Build skills through training, knowledge, and practice.",
         icon: "/assets/icons/icon-training.svg",
     },
     {
@@ -47,7 +47,7 @@ const modules = [
     },
     {
         slug: "employees",
-        title: "Employees",
+        title: "Staff",
         description: "Manage team members, roles, and training.",
         icon: "/assets/icons/icon-chef.svg",
     },
@@ -58,10 +58,10 @@ const modules = [
         icon: "/assets/icons/icon-report.svg",
     },
     {
-        slug: "settings",
-        title: "Settings",
-        description: "Configure location preferences and access.",
-        icon: "/assets/icons/icon-settings.svg",
+        slug: "schedule",
+        title: "Schedule",
+        description: "Plan shifts and staff schedules.",
+        icon: "/assets/icons/icon-schedule.svg",
     },
 ];
 

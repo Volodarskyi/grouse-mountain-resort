@@ -1,10 +1,11 @@
 "use client";
+import { ModuleHeader } from "@/components/layout/Header/ModuleHeader";
 
 import { UiIcon } from "@/components/Ui/UiIcon/UiIcon";
 import { message } from "antd";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Image from "next/image";
-import Link from "next/link";
+
 import { useEffect, useMemo, useState } from "react";
 
 import {
@@ -308,28 +309,17 @@ export function KitchenStationPage({
 
     return (
         <main className="kitchen-station-page">
-            <header className="kitchen-station-page__header">
-                <div>
-                    <h1 className="kitchen-station-page__title">
-                        Prepare Order
-                    </h1>
-                    <p className="kitchen-station-page__subtitle">
-                        <Link href={organizationHref}>{organizationName}</Link>
-                        <span> / </span>
-                        <Link href={locationHref}>{locationName}</Link>
-                        <span> / {stationLabel}</span>
-                    </p>
-                </div>
-
-                <button
-                    type="button"
-                    className="kitchen-station-page__menu-button"
-                    aria-label="Open Kitchen Menu"
-                    onClick={openMenuDrawer}
-                >
-                    <UiIcon src="/assets/icons/icon-grid-menu.svg" />
-                </button>
-            </header>
+            <ModuleHeader
+                className="kitchen-station-page__module-header"
+                title={stationLabel}
+                organizationName={organizationName}
+                organizationHref={organizationHref}
+                locationName={locationName}
+                locationHref={locationHref}
+                backHref={locationHref}
+                backLabel="Go Back"
+                onMenu={openMenuDrawer}
+            />
 
             <section
                 className="kitchen-station-page__orders"

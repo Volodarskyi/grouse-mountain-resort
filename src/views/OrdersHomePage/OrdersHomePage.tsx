@@ -1,12 +1,10 @@
-import { UiIcon } from "@/components/Ui/UiIcon/UiIcon";
-
-import { UiButton } from "@/components/Ui/UiButton/UiButton";
-
+import {
+    UiSubmoduleCard,
+    UiSubmoduleGrid,
+} from "@/components/Ui/UiSubmoduleCard/UiSubmoduleCard";
 import "./OrdersHomePage.Styles.scss";
 
-type OrdersHomePageProps = {
-    baseHref: string;
-};
+type OrdersHomePageProps = { baseHref: string };
 
 const orderModules = [
     {
@@ -38,68 +36,24 @@ const orderModules = [
 export function OrdersHomePage({ baseHref }: OrdersHomePageProps) {
     return (
         <main className="orders-home-page">
-            <section className="orders-home-page__header">
-                <p className="orders-home-page__eyebrow">Orders</p>
-                <h1 className="orders-home-page__title">Order Workflow</h1>
-            </section>
-
-            <section
-                className="orders-home-page__grid"
-                aria-label="Order tools"
-            >
+            <UiSubmoduleGrid label="Order tools">
                 {orderModules.map((module) => (
-                    <article
+                    <UiSubmoduleCard
                         key={module.title}
-                        className={[
-                            "orders-home-page__card",
+                        title={module.title}
+                        description={module.description}
+                        iconSrc={module.icon}
+                        status={module.status}
+                        href={
                             module.disabled
-                                ? "orders-home-page__card--disabled"
-                                : "",
-                        ]
-                            .filter(Boolean)
-                            .join(" ")}
-                    >
-                        <div className="orders-home-page__card-head">
-                            <div className="orders-home-page__image-wrapper">
-                                <UiIcon
-                                    src={module.icon}
-                                    className="orders-home-page__image"
-                                    preserveColors
-                                    sizes="(max-width: 860px) 100vw, 360px"
-                                />
-                            </div>
-                            {module.status ? (
-                                <span className="orders-home-page__status">
-                                    {module.status}
-                                </span>
-                            ) : null}
-                        </div>
-
-                        <div className="orders-home-page__card-body">
-                            <h2 className="orders-home-page__card-title">
-                                {module.title}
-                            </h2>
-                            <p className="orders-home-page__card-text">
-                                {module.description}
-                            </p>
-                        </div>
-
-                        {module.disabled ? (
-                            <UiButton
-                                type="button"
-                                disabled
-                                variant="secondary"
-                            >
-                                Disabled
-                            </UiButton>
-                        ) : (
-                            <UiButton href={`${baseHref}/${module.href}`}>
-                                Open
-                            </UiButton>
-                        )}
-                    </article>
+                                ? undefined
+                                : `${baseHref}/${module.href}`
+                        }
+                        disabled={module.disabled}
+                        actionLabel={module.disabled ? "Disabled" : "Open"}
+                    />
                 ))}
-            </section>
+            </UiSubmoduleGrid>
         </main>
     );
 }

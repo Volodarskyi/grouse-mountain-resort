@@ -1,6 +1,6 @@
 "use client";
+import { ModuleHeader } from "@/components/layout/Header/ModuleHeader";
 
-import { UiIcon } from "@/components/Ui/UiIcon/UiIcon";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
@@ -180,37 +180,17 @@ export function OrderPreparePage({
     return (
         <main className="order-prepare-page">
             <section className="order-prepare-page__shell">
-                <header className="order-prepare-page__header">
-                    <Link
-                        href={locationHref}
-                        className="order-prepare-page__back-button"
-                        aria-label={`Back to ${locationName}`}
-                    >
-                        <UiIcon src="/assets/icons/icon-back.svg" />
-                    </Link>
-
-                    <div className="order-prepare-page__header-content">
-                        <h1 className="order-prepare-page__title">
-                            Prepare Order
-                        </h1>
-                        <p className="order-prepare-page__subtitle">
-                            <Link href={organizationHref}>
-                                {organizationName}
-                            </Link>
-                            <span> / </span>
-                            <Link href={locationHref}>{locationName}</Link>
-                        </p>
-                    </div>
-
-                    <button
-                        type="button"
-                        className="order-prepare-page__menu-button"
-                        aria-label="Open Order Menu"
-                        onClick={openMenuDrawer}
-                    >
-                        <UiIcon src="/assets/icons/icon-grid-menu.svg" />
-                    </button>
-                </header>
+                <ModuleHeader
+                    className="order-prepare-page__module-header"
+                    title="Prepare Order"
+                    organizationName={organizationName}
+                    organizationHref={organizationHref}
+                    locationName={locationName}
+                    locationHref={locationHref}
+                    backHref={locationHref}
+                    backLabel="Go Back"
+                    onMenu={openMenuDrawer}
+                />
 
                 <section className="order-prepare-page__board-header">
                     <h2>Production Board</h2>

@@ -1,17 +1,13 @@
-"use client";
+﻿"use client";
 
-import { UiIcon } from "@/components/Ui/UiIcon/UiIcon";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
-
 import type { Dictionary } from "@/i18n/getDictionary";
-import { Locale } from "@/i18n/config";
-
-import "./Header.Styles.scss";
-import { ModuleHeaderSubtitle } from "./ModuleHeaderSubtitle";
+import type { Locale } from "@/i18n/config";
 import { HeaderMenuButton } from "./HeaderMenuButton";
+import { ModuleHeader } from "./ModuleHeader";
+import "./Header.Styles.scss";
 
 type HeaderProps = {
     lang: Locale;
@@ -32,119 +28,87 @@ export function Header({
 }: HeaderProps) {
     const pathname = usePathname();
     const router = useRouter();
-    const [activeLang, setActiveLang] = useState(lang);
-    const recipeModule = pathname?.match(/^(.*)\/recipes(?:\/|$)/);
-
-    if (pathname?.includes("/orders/make")) {
-        return null;
+    const route = pathname?.match(
+        /^(\/org\/[^/]+\/location\/[^/]+)\/([^/]+)(?:\/([^/]+))?/,
+    );
+    const moduleSlug = route?.[2];
+    const submoduleSlug = route?.[3];
+    const titles: Record<string, string> = {
+        skills: dictionary.skills.title,
+        training: dictionary.skills.training.title,
+        orders: dictionary.ownerDashboard.moduleCatalog.orders.title,
+        kitchen: dictionary.ownerDashboard.moduleCatalog.kitchen.title,
+        menu: dictionary.ownerDashboard.moduleCatalog.menu.title,
+        recipes: dictionary.recipes.title,
+        inventory: dictionary.ownerDashboard.moduleCatalog.inventory.title,
+        employees: dictionary.ownerDashboard.moduleCatalog.employees.title,
+        reports: dictionary.ownerDashboard.moduleCatalog.reports.title,
+        schedule: dictionary.ownerDashboard.moduleCatalog.schedule.title,
+    };
+    let title = moduleSlug ? titles[moduleSlug] : undefined;
+    if (moduleSlug === "skills") {
+        if (submoduleSlug === "training")
+            title = dictionary.skills.training.title;
+        if (submoduleSlug === "knowledge")
+            title = dictionary.skills.knowledge.title;
+        if (submoduleSlug === "practice")
+            title = dictionary.skills.practice.title;
     }
+    if (moduleSlug === "orders" && submoduleSlug === "public")
+        title = dictionary.moduleHeader.publicOrdering;
 
-    function handleLanguageChange(nextLang: "en" | "fr") {
-        if (nextLang === lang || !pathname) return;
+    // These viewport workspaces render this same ModuleHeader inside their grid.
+    if (
+        moduleSlug === "kitchen" ||
+        (moduleSlug === "orders" &&
+            (submoduleSlug === "make" || submoduleSlug === "prepare"))
+    )
+        return null;
 
-        setActiveLang(nextLang);
-
-        const nextPath = pathname.replace(`/${lang}`, `/${nextLang}`);
-
-        window.setTimeout(() => {
-            router.push(nextPath);
-        }, 220);
+    if (route && title) {
+        const moduleHref = `${route[1]}/${moduleSlug}`;
+        return (
+            <ModuleHeader
+                title={title}
+                organizationName={organizationName}
+                organizationHref={homeHref}
+                locationName={locationName}
+                locationHref={locationHref ?? route[1]}
+                locale={lang}
+                backLabel={dictionary.recipes.goBack}
+                onBack={() => {
+                    if (window.history.length > 1) router.back();
+                    else
+                        router.replace(
+                            pathname === moduleHref ? route[1] : moduleHref,
+                        );
+                }}
+            />
+        );
     }
 
     return (
-        <header className={`header${recipeModule ? " header--module" : ""}`}>
-            {recipeModule ? (
-                <div className="header__module">
-                    <button
-                        type="button"
-                        className="header__back-button"
-                        aria-label={dictionary.recipes.goBack}
-                        onClick={() => {
-                            if (window.history.length > 1) router.back();
-                            else
-                                router.replace(
-                                    pathname === `${recipeModule[1]}/recipes`
-                                        ? recipeModule[1]
-                                        : `${recipeModule[1]}/recipes`,
-                                );
-                        }}
-                    >
-                        <UiIcon src="/assets/icons/icon-back.svg" />
-                    </button>
-                    <div className="header__module-content">
-                        <span className="header__module-title">
-                            {dictionary.recipes.title}
-                        </span>
-                        {locationName && (
-                            <ModuleHeaderSubtitle
-                                className="header__module-subtitle"
-                                organizationName={organizationName}
-                                organizationHref={homeHref}
-                                locationName={locationName}
-                                locationHref={locationHref}
-                            />
-                        )}
-                    </div>
+        <header className="header">
+            <Link
+                href={homeHref}
+                className="header__logo"
+                aria-label="Grouse Mountain Resort"
+            >
+                <Image
+                    src="/assets/logo/GMR_logo_white.png"
+                    alt="Grouse Mountain Resort"
+                    width={280}
+                    height={90}
+                    priority
+                    className="header__logo-image"
+                />
+                <div className="header__logo-text">
+                    <span>Grouse</span>
+                    <span>Mountain</span>
                 </div>
-            ) : (
-                <Link
-                    href={homeHref}
-                    className="header__logo"
-                    aria-label="Grouse Mountain Resort"
-                >
-                    <Image
-                        src="/assets/logo/GMR_logo_white.png"
-                        alt="Grouse Mountain Resort"
-                        width={280}
-                        height={90}
-                        priority
-                        className="header__logo-image"
-                    />
-                    <div className="header__logo-text">
-                        <span>Grouse</span>
-                        <span>Mountain</span>
-                    </div>
-                </Link>
-            )}
-
+            </Link>
             <div className="header__actions">
-                {pathname?.match(/\/orders(?:\/|$)/) ? (
-                    <div className="header__language-switcher">
-                        <span
-                            className={`header__language-indicator ${
-                                activeLang === "fr"
-                                    ? "header__language-indicator--right"
-                                    : ""
-                            }`}
-                        />
-
-                        <button
-                            type="button"
-                            onClick={() => handleLanguageChange("en")}
-                            className={`header__language-button ${
-                                activeLang === "en"
-                                    ? "header__language-button--active"
-                                    : ""
-                            }`}
-                        >
-                            EN
-                        </button>
-
-                        <button
-                            type="button"
-                            onClick={() => handleLanguageChange("fr")}
-                            className={`header__language-button ${
-                                activeLang === "fr"
-                                    ? "header__language-button--active"
-                                    : ""
-                            }`}
-                        >
-                            FR
-                        </button>
-                    </div>
-                ) : (
-                    <HeaderMenuButton locale={lang} />
-                )}
+                <HeaderMenuButton locale={lang} />
             </div>
         </header>
     );

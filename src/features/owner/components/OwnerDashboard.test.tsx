@@ -209,6 +209,7 @@ it("opens prefilled organization editing in the shared modal and refreshes after
         "/owner/catalogs/job-titles?lang=en",
         "/owner/catalogs/roles?lang=en",
         "/owner/catalogs/ingredients?lang=en",
+        "/owner/catalogs/modules?lang=en",
     ]);
     expect(screen.queryByRole("table")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: t.organizations }));

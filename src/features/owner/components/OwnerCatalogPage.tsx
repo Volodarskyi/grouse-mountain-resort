@@ -18,6 +18,7 @@ import { OrganizationTypesTable } from "@/features/organization-types/components
 import { LocationTypesTable } from "@/features/location-types/components/LocationTypesTable";
 import type { LocationTypeRow } from "@/features/location-types/model/locationTypeTypes";
 import "./OwnerDashboard.Styles.scss";
+import { OwnerModulesCatalog } from "./OwnerModulesCatalog";
 
 export function OwnerCatalogPage({
     catalog,
@@ -60,7 +61,9 @@ export function OwnerCatalogPage({
             </header>
             <div className="owner-dashboard__content">
                 <section aria-label={title}>
-                    {catalog.slug === "organization-types" ? (
+                    {catalog.slug === "modules" ? (
+                        <OwnerModulesCatalog labels={t.moduleCatalog} />
+                    ) : catalog.slug === "organization-types" ? (
                         <OrganizationTypesTable
                             initialRows={organizationTypes}
                             labels={t}

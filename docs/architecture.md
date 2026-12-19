@@ -71,6 +71,39 @@ instead of overriding it with heading-sized text. Button heights stay independen
 from text size. Reference: [Carbon button specifications](https://www.carbondesignsystem.com/building-blocks/core/components/button/specifications)
 (updated October 15, 2026).
 
+## Switcher
+
+`components/Ui/UiSwitcher/UiSwitcher.tsx` provides a controlled
+single-choice selector for two or more options. Pass a localized group `label`,
+`options` (`value`, localized `label`, optional root-relative `iconSrc` and
+`disabled`), the selected `value` and `onChange`. The component also accepts
+group-level `disabled` and a context `className` for sizing and placement.
+Optional decorative icons use `UiIcon`. Every instance has its own native radio
+group name, providing browser keyboard navigation and checked/disabled semantics.
+
+The Telegram-inspired capsule combines a translucent white surface with
+`backdrop-filter: blur(24px) saturate(160%)`, a subtle border/shadow and an animated
+neutral selection pill. Text and icons remain sharp because the filter applies
+to the backdrop. Blur is visible when detailed content lies behind the surface;
+a uniform background has no detail to blur. Colors use existing palette tokens.
+Browsers without backdrop filtering use an opaque white fallback. Reduced motion
+disables selection animation; reduced transparency uses the opaque surface.
+
+```tsx
+<UiSwitcher
+    label={labels.view}
+    options={[
+        { value: "all", label: labels.all },
+        { value: "work", label: labels.work },
+    ]}
+    value={view}
+    onChange={setView}
+/>
+```
+
+References: [MDN backdrop-filter](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/backdrop-filter)
+and [WAI radio group pattern](https://www.w3.org/WAI/ARIA/apg/patterns/radio/).
+
 ## Loading indicators
 
 `UiSpinner` renders the shared `icon-spinner.svg` through `UiIcon` and inherits
@@ -172,6 +205,8 @@ The project uses one routing standard:
 /org
 /org/[organizationSlug]
 /org/[organizationSlug]/location/[locationSlug]
+/org/[organizationSlug]/location/[locationSlug]/skills
+/org/[organizationSlug]/location/[locationSlug]/skills/training
 /org/[organizationSlug]/location/[locationSlug]/training
 /org/[organizationSlug]/location/[locationSlug]/orders
 /org/[organizationSlug]/location/[locationSlug]/orders/public
@@ -184,7 +219,7 @@ The project uses one routing standard:
 /org/[organizationSlug]/location/[locationSlug]/inventory
 /org/[organizationSlug]/location/[locationSlug]/employees
 /org/[organizationSlug]/location/[locationSlug]/reports
-/org/[organizationSlug]/location/[locationSlug]/settings
+/org/[organizationSlug]/location/[locationSlug]/schedule
 ```
 
 Do not use query parameters for organization or location. URLs always use slugs, never Mongo ObjectIds.
@@ -562,11 +597,12 @@ for Front Desk assembly, Kitchen, Bar, and Expo.
 horizontally, while menu items scroll vertically inside the bordered work area.
 Menu item detail uses `UiModalRoot`. Order navigation and cart review use the
 shared `UiDrawerRoot` / `drawerStore` flow with right and bottom placements.
-Non-order headers use `HeaderMenuButton` to open the shared `HEADER_MENU`
+Module headers use `HeaderMenuButton` to open the shared `HEADER_MENU`
 drawer. It contains language selection and Sign Out; owner dashboard and
 organization management headers use the same button. Language selection changes
 the `lang` query parameter while preserving the current route, other parameters
-and hash. Existing order header/menu controls are retained. Menu drawer surfaces
+and hash. Order workspaces keep their existing navigation drawer through the
+same menu button's callback. Menu drawer surfaces
 (`HEADER_MENU` and `ORDER_NAV`) share the translucent gradient and 24px backdrop
 blur used by mobile Make Order groups; the cart drawer retains its own surface.
 Menu panels have no bright border. Their sliding wrapper keeps opacity at 1
@@ -756,9 +792,9 @@ layout. Its sidebar contains Organizations and Catalogs, using existing Horecan
 illustrations. Organizations uses `/assets/icons/horecan/icon-horecan-organizations.png`
 (the supplied Warmly Lit Restaurant Facade artwork). Catalogs uses
 `/assets/icons/horecan/icon-horecan-catalogs.png` (the supplied Burgundy Culinary
-Catalog with Gold Embossing artwork). Organizations is selected initially; Catalogs shows six
+Catalog with Gold Embossing artwork). Organizations is selected initially; Catalogs shows seven
 compact responsive tiles for organization types, location types, departments, job titles,
-roles and ingredients. Cards follow the location module menu format: horizontal
+roles, ingredients and modules. Cards follow the location module menu format: horizontal
 burgundy links with a 72px white icon circle on the left and a 24px title plus
 localized description on the right. The grid fits as many 280px columns as space
 allows, up to 1120px wide, with 18px gaps. Cards have 24px padding, a 140px minimum
@@ -768,6 +804,17 @@ there is no separate Open button. Each link preserves the locale and opens
 Organization types, location types and departments have editable catalog tables;
 job titles, roles and ingredients retain empty Name table placeholders. The back link returns to `/owner?section=catalogs&lang=...`.
 Catalog definitions live in `features/owner/model/ownerCatalogs.ts`.
+`/owner/catalogs/modules` shows the nine existing location modules as a responsive
+reference list with icons, titles and descriptions in English and French through
+`OwnerModulesCatalog`. It reuses the catalog card styles and existing palette.
+The module cards have no location-specific navigation or editing actions.
+The centered `UiSwitcher` above the cards selects Locations (default) or
+Departments. All nine existing modules belong to the location category.
+The department category currently shows a localized empty state until its
+module definitions are supplied. Switching categories preserves the centered grid.
+The Schedule module replaces Settings in both this catalog and the location
+module menu, with the supplied schedule artwork normalized to
+`/assets/icons/icon-schedule.svg`. Its location route is `/schedule`.
 The supplied catalog SVGs use `UiIcon` with the existing burgundy palette token
 `--color_primary-300`:
 `icon-organization.svg`, `icon-location.svg`, `icon-department.svg`,
@@ -1037,7 +1084,7 @@ src/
             inventory/page.tsx
             employees/page.tsx
             reports/page.tsx
-            settings/page.tsx
+            schedule/page.tsx
     layout.tsx
     page.tsx
     providers.tsx
@@ -1068,6 +1115,54 @@ Route files stay thin:
 
 Important Next.js 16 convention in this project: before changing route APIs, read the version-matched docs in `node_modules/next/dist/docs/`.
 
+## Module headers
+
+Every location module and submodule uses `components/layout/Header/ModuleHeader`:
+a circular back control and module/submodule title at the left, the organization /
+location subtitle below it, and the shared nine-dot `HeaderMenuButton` at the right.
+`Header` selects the correct title for all module routes, including Orders and
+Training inside Skills. The Orders landing page no longer repeats its module
+heading in the body or shows an EN/FR toggle in place of the menu button.
+
+Make Order, Prepare Order and production station pages render the same component
+inside their viewport grids; the layout Header omits its own copy on those routes.
+Their context menu callbacks are preserved. Station titles identify the current
+station; the subtitle contains organization and location. Feature styles own only
+the header's grid placement and outer margins. Shared styles own the 96px desktop /
+72px mobile height, safe-area padding, colors, title/subtitle typography, back and
+menu sizing. `ModuleHeaderSubtitle` keeps the existing mobile overflow behavior.
+
+## Submodule cards
+
+All submodule selection cards use `UiSubmoduleCard` and `UiSubmoduleGrid` from
+`components/Ui/UiSubmoduleCard`. Extracted from Orders, they provide the shared
+white illustration area, burgundy title/description body, bottom `UiButton`,
+optional status badge and unavailable state. Callers supply localized text,
+root-relative `iconSrc`, action label, destination and availability. Original
+illustrations render through `UiIcon preserveColors`. The shared responsive grid
+centers the cards and keeps action buttons aligned when descriptions vary.
+Orders and Skills use this component; order destinations and availability stay
+the same. Main module tiles in the location menu and owner catalog keep their
+existing horizontal layout.
+
+## Skills module
+
+Skills replaces Training as the location module entry in the home menu, owner
+module catalog and order navigation. `/skills` renders `features/skills/components/SkillsPage`
+with three submodules: Training (assembling dishes from ingredients), Knowledge
+(instructional videos and questions) and Practice (supervisor requests for
+hands-on experience with a menu item or task, such as closing the restaurant,
+and accumulating practical hours). All descriptions are localized in EN/FR.
+
+Training links to `/skills/training` and reuses the existing `TrainingPage`.
+The existing `/training` route remains available. Knowledge and Practice are
+unavailable cards with localized Coming soon/Disabled labels; their video/question, request, approval and hour-tracking
+workflows are not implemented. The shared Header uses the standard module
+title, organization/location subtitle and back control on Skills routes.
+The supplied illustrations in `public/assets/icons/horecan` use normalized names:
+`icon-horecan-training.png` (canvas apron), `icon-horecan-knowledge.png` (chef's hat)
+and `icon-horecan-practice.png` (tool belt). Their original colors are preserved.
+
 ## Features
 
 Business logic belongs under `src/features`.
@@ -1092,7 +1187,7 @@ features/
   inventory/
   employees/
   reports/
-  settings/
+  schedule/
 ```
 
 Current active features:

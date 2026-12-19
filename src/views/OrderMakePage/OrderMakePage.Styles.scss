@@ -1,5 +1,9 @@
-@use "../../styles/moduleHeader" as moduleHeader;
-@use "../../styles/safeArea";
+.order-make-page__module-header {
+  @media (min-width: 768px) {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+}
 
 .order-make-page {
   height: 100vh;
@@ -23,58 +27,6 @@
   display: grid;
   grid-template-rows: auto auto minmax(0, 1fr) auto;
   gap: 0;
-}
-
-.order-make-page__header {
-  position: relative;
-  z-index: 2;
-  @include safeArea.header(96px, 48px);
-
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-
-  background: var(--color-primary);
-  box-shadow: 0 6px 8px rgba(0, 0, 0, 0.32);
-  color: var(--color-white);
-}
-
-.order-make-page__back-button {
-  @include moduleHeader.back-button;
-}
-
-.order-make-page__header-content {
-  min-width: 0;
-  flex: 1 1 auto;
-}
-
-.order-make-page__title {
-  @include moduleHeader.title;
-}
-
-.order-make-page__subtitle {
-  @include moduleHeader.subtitle;
-}
-
-.order-make-page__menu-button {
-  flex: 0 0 auto;
-  width: 48px;
-  height: 48px;
-  padding: 8px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  border: none;
-  background: transparent;
-  cursor: pointer;
-  .ui-icon {
-    width: 100%;
-    height: 100%;
-    color: var(--color_primary-100);
-  }
 }
 
 .order-make-page__groups-shell {
@@ -288,18 +240,6 @@
     grid-template-rows: auto minmax(0, 1fr) auto;
   }
 
-  .order-make-page__header {
-    @include safeArea.header(72px, 20px);
-    gap: 10px;
-  }
-
-  .order-make-page__menu-button {
-    width: 40px;
-    height: 40px;
-    padding: 7px;
-    gap: 5px;
-  }
-
   .order-make-page__groups-shell {
     position: absolute;
     top: 72px;
@@ -358,12 +298,6 @@
     grid-template-columns: 232px minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr) auto;
     column-gap: 18px;
-  }
-
-  .order-make-page__header {
-    grid-column: 1 / -1;
-    grid-row: 1;
-    @include safeArea.header(96px, 48px);
   }
 
   .order-make-page__groups-shell {

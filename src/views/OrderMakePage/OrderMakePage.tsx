@@ -1,16 +1,16 @@
 "use client";
+import { ModuleHeader } from "@/components/layout/Header/ModuleHeader";
 
 import { UiIcon } from "@/components/Ui/UiIcon/UiIcon";
 import { Footer } from "@/components/layout/Footer/Footer";
 
-import Link from "next/link";
 import Image from "next/image";
 import { message } from "antd";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useRef, useState } from "react";
 
 import { UiButton } from "@/components/Ui/UiButton/UiButton";
-import { ModuleHeaderSubtitle } from "@/components/layout/Header/ModuleHeaderSubtitle";
+
 import { createOrder } from "@/features/orders/api/ordersApi";
 import {
     ingredients,
@@ -636,35 +636,17 @@ export function OrderMakePage({
     return (
         <main className="order-make-page">
             <section className="order-make-page__shell">
-                <header className="order-make-page__header">
-                    <Link
-                        href={locationHref}
-                        className="order-make-page__back-button"
-                        aria-label={`Back to ${locationName}`}
-                    >
-                        <UiIcon src="/assets/icons/icon-back.svg" />
-                    </Link>
-
-                    <div className="order-make-page__header-content">
-                        <h1 className="order-make-page__title">Make Order</h1>
-                        <ModuleHeaderSubtitle
-                            className="order-make-page__subtitle"
-                            organizationName={organizationName}
-                            organizationHref={organizationHref}
-                            locationName={locationName}
-                            locationHref={locationHref}
-                        />
-                    </div>
-
-                    <button
-                        type="button"
-                        className="order-make-page__menu-button"
-                        aria-label="Open Order Menu"
-                        onClick={openMenuDrawer}
-                    >
-                        <UiIcon src="/assets/icons/icon-grid-menu.svg" />
-                    </button>
-                </header>
+                <ModuleHeader
+                    className="order-make-page__module-header"
+                    title="Make Order"
+                    organizationName={organizationName}
+                    organizationHref={organizationHref}
+                    locationName={locationName}
+                    locationHref={locationHref}
+                    backHref={locationHref}
+                    backLabel="Go Back"
+                    onMenu={openMenuDrawer}
+                />
 
                 <div className="order-make-page__groups-shell">
                     <nav
