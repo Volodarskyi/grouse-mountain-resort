@@ -1,5 +1,7 @@
 "use client";
 
+import { DepartmentCatalogTable } from "@/features/department-catalog/components/DepartmentCatalogTable";
+import type { DepartmentCatalogRow } from "@/features/department-catalog/model/departmentCatalogTypes";
 import { Table } from "antd";
 import Link from "next/link";
 import { UiIcon } from "@/components/Ui/UiIcon/UiIcon";
@@ -19,12 +21,14 @@ export function OwnerCatalogPage({
     locale,
     organizationTypes = [],
     locationTypes = [],
+    departments = [],
 }: {
     catalog: OwnerCatalog;
     labels: Dictionary["ownerDashboard"];
     locale: Locale;
     organizationTypes?: OrganizationTypeRow[];
     locationTypes?: LocationTypeRow[];
+    departments?: DepartmentCatalogRow[];
 }) {
     const title = t.catalogTitles[catalog.titleKey];
 
@@ -57,6 +61,12 @@ export function OwnerCatalogPage({
                     ) : catalog.slug === "location-types" ? (
                         <LocationTypesTable
                             initialRows={locationTypes}
+                            labels={t}
+                            locale={locale}
+                        />
+                    ) : catalog.slug === "departments" ? (
+                        <DepartmentCatalogTable
+                            initialRows={departments}
                             labels={t}
                             locale={locale}
                         />

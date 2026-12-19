@@ -43,6 +43,13 @@ const TestModal = dynamic<ModalPropsMap["TEST_MODAL"]>(
 );
 
 export const MODAL_REGISTRY = {
+    DEPARTMENT_CATALOG: {
+        Component: dynamic<ModalPropsMap["DEPARTMENT_CATALOG"]>(
+            () =>
+                import("@/features/department-catalog/components/DepartmentCatalogModal"),
+        ),
+        defaultOptions: { width: 520, confirmForm: "department-catalog-form" },
+    },
     LOCATION_TYPE: {
         Component: dynamic<ModalPropsMap["LOCATION_TYPE"]>(
             () =>

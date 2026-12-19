@@ -1,3 +1,4 @@
+import type { DepartmentCatalogRow } from "@/features/department-catalog/model/departmentCatalogTypes";
 import type { LocationTypeRow } from "@/features/location-types/model/locationTypeTypes";
 import { makeAutoObservable } from "mobx";
 import type { Locale } from "@/i18n/config";
@@ -5,6 +6,7 @@ import type { OrganizationRow } from "@/features/owner/model/ownerTypes";
 import type { OrganizationTypeRow } from "@/features/organization-types/model/organizationTypeTypes";
 
 export type ModalType =
+    | "DEPARTMENT_CATALOG"
     | "LOCATION_TYPE"
     | "ORGANIZATION_TYPE"
     | "RECIPE_VIDEO"
@@ -91,6 +93,13 @@ export type IngredientSelectorModalProps = {
 };
 
 export type ModalPropsMap = {
+    DEPARTMENT_CATALOG: {
+        locale: Locale;
+        action: "create" | "edit" | "delete";
+        department?: DepartmentCatalogRow;
+        rows: DepartmentCatalogRow[];
+        onSaved: (row: DepartmentCatalogRow | null) => void;
+    };
     LOCATION_TYPE: {
         locale: Locale;
         action: "create" | "edit" | "delete";

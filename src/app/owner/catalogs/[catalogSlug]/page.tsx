@@ -1,3 +1,4 @@
+import { getDepartmentCatalog } from "@/features/department-catalog/lib/departmentCatalogData";
 import { getLocationTypes } from "@/features/location-types/lib/locationTypeData";
 import { notFound, redirect } from "next/navigation";
 import { getCurrentUser } from "@/features/auth/lib/session";
@@ -36,6 +37,9 @@ export default async function CatalogPage({
                 catalog.slug === "location-types"
                     ? await getLocationTypes()
                     : []
+            }
+            departments={
+                catalog.slug === "departments" ? await getDepartmentCatalog() : []
             }
             organizationTypes={
                 catalog.slug === "organization-types"

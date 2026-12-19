@@ -765,8 +765,8 @@ allows, up to 1120px wide, with 18px gaps. Cards have 24px padding, a 140px mini
 height and the same shadow as the module menu. Each entire card is a link;
 there is no separate Open button. Each link preserves the locale and opens
 `/owner/catalogs/[catalogSlug]`, using the existing owner super-admin access check.
-Each catalog currently has its own empty Name table; catalog data and editing are not
-implemented. The back link returns to `/owner?section=catalogs&lang=...`.
+Organization types, location types and departments have editable catalog tables;
+job titles, roles and ingredients retain empty Name table placeholders. The back link returns to `/owner?section=catalogs&lang=...`.
 Catalog definitions live in `features/owner/model/ownerCatalogs.ts`.
 The supplied catalog SVGs use `UiIcon` with the existing burgundy palette token
 `--color_primary-300`:
@@ -873,7 +873,7 @@ catalog with `name` and optional `description`. Creation, editing and deletion
 use `ORGANIZATION_TYPE` in the shared modal registry and the existing super-admin
 authorization through `/api/owner/organization-types` (GET/POST) and
 `/api/owner/organization-types/[id]` (PATCH/DELETE). Writes use the existing
-same-origin checks. The remaining catalogs, except location types below, remain placeholders.
+same-origin checks. The remaining catalogs, except location types and departments below, remain placeholders.
 
 Types expose stable string `id` values in DTOs. Organization documents now have
 an optional `organizationTypeId` ObjectId reference, defaulting to null. Renaming
@@ -1177,3 +1177,23 @@ Rows without an icon show `/assets/icons/icon-image.svg` in
 `/assets/icons/icon-add-image.svg`.
 This catalog does not change existing location enum fields, creation forms,
 assignments, access rules or existing location records.
+
+
+## Department catalog
+
+`/owner/catalogs/departments` provides a global reference catalog independent of
+organization-owned `Department` records and employee assignments. The
+`features/department-catalog` feature stores `DepartmentCatalog` records in MongoDB
+with a string `_id` exposed as `id`, optional `parentId` (empty for roots), `name`
+(up to 150 characters) and `description` (up to 2000 characters). IDs use lowercase
+letters, numbers and underscores, starting with a letter, such as
+`food_and_beverage`. IDs remain stable during editing.
+
+`/api/owner/departments` supports GET/POST and `/api/owner/departments/[id]`
+supports PATCH/DELETE. These use the existing super-admin guard, same-origin
+write checks and bounded JSON reader. Parent validation rejects missing parents,
+self-parenting and ancestor cycles; deleting a parent with children is rejected
+until the children are reassigned. Validation reads are not transactionally
+serialized across simultaneous hierarchy writes. The table and shared modal
+provide create/edit/delete, parent selection and EN/FR labels. No organization
+structure, membership, access policy or existing department records are changed.

@@ -43,6 +43,18 @@ const en = {
             iconHint: "SVG, up to 256 KB.",
             invalidIcon: "Choose a valid SVG icon up to 256 KB without scripts or external content.",
         },
+        departmentCatalog: {
+            id: "ID",
+            parentId: "Parent ID",
+            description: "Description",
+            create: "Add Department",
+            edit: "Edit Department",
+            delete: "Delete Department",
+            deleteHint: "Delete this department?",
+            noParent: "No parent department",
+            idHint: "Lowercase letters, numbers and underscores; start with a letter. ID cannot be changed after creation.",
+            duplicate: "This department ID is already in use.",
+        },
         organizationTypeCatalog: {
             description: "Description",
             create: "Add Organization Type",
@@ -159,6 +171,9 @@ const en = {
             "fired": "Access disabled"
         },
         "errors": {
+            departmentCatalogCycle: "A department cannot be its own ancestor.",
+            departmentCatalogParent: "Choose an existing parent department.",
+            departmentCatalogInUse: "Reassign child departments before deleting their parent.",
             organizationTypeInUse: "This type is linked to an organization and cannot be deleted.",
             invalidDeletionKey: "The deletion key is incorrect or unavailable.",
             invalidLogo: "Choose a JPG, PNG or WebP image up to 5 MB.",

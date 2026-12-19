@@ -43,6 +43,18 @@ const fr = {
             iconHint: "SVG, jusqu’à 256 Ko.",
             invalidIcon: "Choisissez une icône SVG valide de 256 Ko maximum, sans scripts ni contenu externe.",
         },
+        departmentCatalog: {
+            id: "ID",
+            parentId: "ID parent",
+            description: "Description",
+            create: "Ajouter Un Département",
+            edit: "Modifier Un Département",
+            delete: "Supprimer Un Département",
+            deleteHint: "Supprimer ce département ?",
+            noParent: "Aucun département parent",
+            idHint: "Lettres minuscules, chiffres et tirets bas ; commencez par une lettre. L’ID ne peut pas être modifié après la création.",
+            duplicate: "Cet ID de département est déjà utilisé.",
+        },
         organizationTypeCatalog: {
             description: "Description",
             create: "Ajouter un type d’organisation",
@@ -159,6 +171,9 @@ const fr = {
             "fired": "Acc?s d?sactiv?"
         },
         "errors": {
+            departmentCatalogCycle: "Un département ne peut pas être son propre ancêtre.",
+            departmentCatalogParent: "Choisissez un département parent existant.",
+            departmentCatalogInUse: "Réaffectez les départements enfants avant de supprimer leur parent.",
             organizationTypeInUse: "Ce type est lié à une organisation et ne peut pas être supprimé.",
             invalidDeletionKey: "La clé de suppression est incorrecte ou indisponible.",
             invalidLogo: "Choisissez une image JPG, PNG ou WebP de 5 Mo maximum.",
