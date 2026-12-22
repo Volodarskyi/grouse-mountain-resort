@@ -77,6 +77,13 @@ const userSchema = new Schema(
             type: String,
             trim: true,
         },
+        jobTitleId: { type: Schema.Types.ObjectId, ref: "JobTitle" },
+        staffAdminRole: {
+            type: String,
+            enum: ["", "organization_admin", "department_admin", "group_admin"],
+            default: "",
+        },
+        staffAdminScopeId: { type: Schema.Types.ObjectId },
         organizationId: {
             type: Schema.Types.ObjectId,
             ref: "Organization",

@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { UiButton } from "@/components/Ui/UiButton/UiButton";
 
 import { Header } from "@/components/layout/Header/Header";
 import {
@@ -39,6 +40,11 @@ export default async function OrganizationPage({
                 organization={organization}
                 locations={locations}
             />
+            <div style={{ padding: "var(--space-24)", textAlign: "center" }}>
+                <UiButton href={`/org/${organization.slug}/staff`}>
+                    {dictionary.staff.title}
+                </UiButton>
+            </div>
         </>
     );
 }

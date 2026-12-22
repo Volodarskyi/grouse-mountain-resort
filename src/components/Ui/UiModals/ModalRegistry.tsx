@@ -43,6 +43,12 @@ const TestModal = dynamic<ModalPropsMap["TEST_MODAL"]>(
 );
 
 export const MODAL_REGISTRY = {
+    STAFF_EDITOR: {
+        Component: dynamic<ModalPropsMap["STAFF_EDITOR"]>(
+            () => import("@/features/staff/components/StaffEditorModal"),
+        ),
+        defaultOptions: { width: 520, confirmForm: "staff-editor-form" },
+    },
     MODULE_SETTINGS: {
         Component: dynamic<ModalPropsMap["MODULE_SETTINGS"]>(
             () =>

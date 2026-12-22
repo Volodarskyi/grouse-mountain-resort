@@ -1388,6 +1388,93 @@ supports PATCH/DELETE, reusing existing super-admin authorization, same-origin
 write checks and bounded JSON parsing. This catalog is independent of employee
 `jobTitle` strings; employee forms, assignments and access rules are unchanged.
 
+## Staff folders and scoped administration
+
+`features/staff` implements the organization Staff directory at
+`/org/[organizationSlug]/staff`, with employee pages at `/staff/[employeeId]`.
+The organization Departments workspace and the location Staff module reuse the
+same explorer. The organization location picker also links to Staff so delegated
+administrators do not need a location assignment to reach their workspace.
+
+Departments and subdepartments render as nested accordions, expanding in place
+with independent open states. Each expanded department offers its own Add
+Subdepartment and Add Employee actions. Header edit/delete controls are siblings
+of the accordion toggle. Add Subdepartment fixes the parent to the department
+where the action was opened; the form displays that parent as a disabled select
+and preserves its ID in the submitted payload. Existing departments can still
+be moved through Edit using the parent selector.
+Department catalog ancestry is also honored when adding a catalog child from
+the top-level action: the form selects its existing organization parent and the
+server resolves and persists that parent if omitted from the request. A catalog
+child cannot be saved under a parent belonging to a different catalog branch.
+`departmentHierarchy` restores missing legacy catalog references only through
+unique exact-name matches and restores missing parent references through unique
+catalog-parent matches within the same organization. Staff reads, scoped rights,
+delete guards and the accordion all use this resolved structure, so an existing
+Kitchen with a missing parent appears inside Food and Beverage immediately.
+Explicit valid parent references are retained; ambiguous matches are not guessed.
+Group ownership is inherited through resolved ancestors. The Department model
+recompiles a cached pre-hierarchy schema during hot reload when required fields
+are absent, preventing strict writes from silently dropping parent references.
+Departments support creation, editing, nesting and deletion through `STAFF_EDITOR`
+in the shared modal flow. Employees support creation, profile editing, invitation
+and soft deletion. Folder parent selection rejects ancestor cycles. Employee
+reporting relationships remain separate from department nesting and retain the
+existing same-department manager validation.
+
+`StaffHierarchy` replaces the owner organization Users table and renders employees
+inside department accordions. It displays managers above their direct reports,
+connected by neutral border lines, in a horizontally scrollable region. Each
+square employee card links to the employee page and contains a circular initials
+avatar, catalog position and full name. Employee photos are not currently stored;
+the redesign does not add photo storage or upload. Owner Users retains its existing
+editor, status, invitation and delete actions alongside the chart. The pure
+`staffHierarchy` helper keeps employees with unavailable managers and malformed
+legacy cycles visible as roots without recursive cycles. Styling reuses existing
+spacing, radius and palette tokens.
+
+`Department.catalogId` references `DepartmentCatalog`; `parentId` references an
+organization Department, and optional `groupId` associates the folder with an
+organization EmployeeGroup. Children inherit their parent's group. New department
+names are resolved server-side from the catalog; clients submit IDs. Duplicate
+catalog entries under the same parent are rejected. Empty folders can change
+group; occupied folders must first have their employees and children reassigned.
+`User.jobTitleId` references JobTitle. Reads resolve current catalog names, while
+stored name snapshots keep legacy or deleted catalog references readable. Existing
+records are not migrated automatically. A legacy employee must select a catalog
+position when saving through Staff.
+
+`User.staffAdminRole` contains a stable authorization identity: empty (ordinary
+employee), `organization_admin`, `department_admin` or `group_admin`.
+`staffAdminScopeId` references the corresponding organization, department or group.
+These identities do not depend on editable names in the independent Role catalog.
+Existing super administrators manage Staff in every organization. Organization
+administrators manage its Staff; department administrators manage their department
+and descendants; group administrators manage their group's folders and members.
+Shared group members remain manageable, but a group administrator cannot change
+memberships in other groups. Delegated administrators cannot grant a broader role
+or edit an administrator whose grant is outside their scope. Own administration
+grants cannot be changed through one's own profile. Initial delegated grants are
+assigned by a super administrator in the employee editor.
+
+`GET/POST /api/org/[organizationSlug]/staff` revalidate authentication and tenant
+scope. Writes use the existing same-origin check and bounded JSON reader.
+Employee lists expose only the actor's manageable employees plus their own record;
+ordinary employees can view their own profile. The full department folder structure
+remains visible. Credentials and invitation hashes are never included in DTOs.
+Writes serialize through an organization transaction and lock affected department
+records to coordinate with existing owner employee writes. Invitations retain the
+existing token lifetime, password setup flow, resend cooldown and SMTP handling.
+Employee deletion revokes sessions and preserves operational references. Nonempty
+folders and folders referenced by delegated administrators cannot be deleted.
+
+This adds Staff administration without changing authorization for other modules
+or the existing owner Groups and Locations workspaces. The owner Users display
+uses the shared reporting chart while retaining its existing mutation behavior. It supersedes the
+earlier owner-only department workspace and absence of delegated Staff
+administration described in the legacy hierarchy section above. EN/FR labels and
+all styling use the existing dictionaries and palette tokens.
+
 ## Role catalog
 
 `/owner/catalogs/roles` provides the independent MongoDB `Role` catalog

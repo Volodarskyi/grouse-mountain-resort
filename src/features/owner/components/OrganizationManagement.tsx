@@ -1,6 +1,6 @@
 "use client";
 import { UiIcon } from "@/components/Ui/UiIcon/UiIcon";
-import { Alert, Form, Input, Select, Table, Tag } from "antd";
+import { Alert, Form, Input, Select } from "antd";
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { UiButton } from "@/components/Ui/UiButton/UiButton";
@@ -10,6 +10,8 @@ import type { Locale } from "@/i18n/config";
 import type { AuthUser } from "@/features/auth/lib/session";
 import type { OwnerData, UserRow, StructureOption } from "../model/ownerTypes";
 import { OrganizationStructure } from "./OrganizationStructure";
+import { StaffHierarchy } from "@/features/staff/components/StaffHierarchy";
+import { StaffExplorer } from "@/features/staff/components/StaffExplorer";
 import { descendantIds } from "../lib/employeeTree";
 import { HeaderMenuButton } from "@/components/layout/Header/HeaderMenuButton";
 import {
@@ -19,6 +21,7 @@ import {
 } from "./OrganizationManagementNavigation";
 import "./OwnerDashboard.Styles.scss";
 import "./OrganizationManagement.Styles.scss";
+import "./StaffWorkArea.Styles.scss";
 
 type Labels = Dictionary["ownerDashboard"];
 export function OrganizationManagement({
@@ -220,8 +223,14 @@ export function OrganizationManagement({
                             }
                         />
                     )}
-                    {(activeSection === "departments" ||
-                        activeSection === "groups" ||
+                    {activeSection === "departments" && (
+                        <StaffExplorer
+                            organizationSlug={organization.slug}
+                            locale={locale}
+                            workArea
+                        />
+                    )}
+                    {(activeSection === "groups" ||
                         activeSection === "locations") && (
                         <OrganizationStructure
                             key={activeSection}
@@ -520,101 +529,68 @@ export function OrganizationManagement({
                                     </div>
                                 </Form>
                             )}
-                            <Table<UserRow>
-                                rowKey="id"
-                                dataSource={data.users}
-                                loading={busy}
-                                locale={{ emptyText: t.noUsers }}
-                                pagination={false}
-                                scroll={{ x: 1100 }}
-                                columns={[
-                                    {
-                                        title: t.name,
-                                        render: (_, row) => (
-                                            <>
-                                                {row.firstName} {row.secondName}{" "}
-                                                {row.isOwner && (
-                                                    <Tag>{t.owner}</Tag>
-                                                )}
-                                            </>
-                                        ),
-                                    },
-                                    { title: t.email, dataIndex: "email" },
-                                    {
-                                        title: t.jobTitle,
-                                        dataIndex: "jobTitle",
-                                    },
-                                    {
-                                        title: t.permissions,
-                                        render: (_, row) =>
-                                            row.accessLevel === "super_admin"
-                                                ? t.superAdmin
-                                                : t.employee,
-                                    },
-                                    {
-                                        title: t.organization,
-                                        render: (_, row) =>
-                                            data.organizations.find(
-                                                (org) =>
-                                                    org.id ===
-                                                    row.organizationId,
-                                            )?.name ?? t.noOrganization,
-                                    },
-                                    {
-                                        title: t.status,
-                                        dataIndex: "status",
-                                        render: statusText,
-                                    },
-                                    {
-                                        title: t.actions,
-                                        render: (_, row) => (
-                                            <div className="owner-dashboard__actions">
+                            <div aria-busy={busy}>
+                                <StaffHierarchy
+                                    people={data.users}
+                                    label={t.users}
+                                    emptyText={t.noUsers}
+                                    employeeHref={(row) =>
+                                        `/org/${organization.slug}/staff/${row.id}?lang=${locale}`
+                                    }
+                                    renderActions={(row) => (
+                                        <>
+                                            <UiButton
+                                                disabled={busy}
+                                                size="s"
+                                                variant="secondary"
+                                                className="staff-hierarchy__icon-button"
+                                                aria-label={t.edit}
+                                                onClick={() => editUser(row)}
+                                            >
+                                                <UiIcon src="/assets/icons/icon-edit.svg" />
+                                            </UiButton>
+                                            <UiButton
+                                                disabled={
+                                                    busy ||
+                                                    row.isOwner ||
+                                                    row.id === actor.id
+                                                }
+                                                size="s"
+                                                variant="secondary"
+                                                className="staff-hierarchy__icon-button"
+                                                aria-label={t.delete}
+                                                onClick={() =>
+                                                    confirmDelete(
+                                                        `/api/owner/users/${row.id}`,
+                                                        `${row.firstName} ${row.secondName}`,
+                                                    )
+                                                }
+                                            >
+                                                <UiIcon src="/assets/icons/icon-delete.svg" />
+                                            </UiButton>
+                                            <span className="staff-hierarchy__status">
+                                                {statusText(row.status)}
+                                            </span>
+                                            {row.status === "pending" && (
                                                 <UiButton
                                                     disabled={busy}
                                                     size="s"
-                                                    onClick={() =>
-                                                        editUser(row)
-                                                    }
-                                                >
-                                                    {t.edit}
-                                                </UiButton>
-                                                {row.status === "pending" && (
-                                                    <UiButton
-                                                        disabled={busy}
-                                                        size="s"
-                                                        onClick={() =>
-                                                            void mutate(
-                                                                `/api/owner/users/${row.id}/invitation`,
-                                                                "POST",
-                                                                { locale },
-                                                            )
-                                                        }
-                                                    >
-                                                        {t.resendInvitation}
-                                                    </UiButton>
-                                                )}
-                                                <UiButton
-                                                    disabled={
-                                                        busy ||
-                                                        row.isOwner ||
-                                                        row.id === actor.id
-                                                    }
-                                                    size="s"
                                                     variant="secondary"
                                                     onClick={() =>
-                                                        confirmDelete(
-                                                            `/api/owner/users/${row.id}`,
-                                                            `${row.firstName} ${row.secondName}`,
+                                                        void mutate(
+                                                            `/api/owner/users/${row.id}/invitation`,
+                                                            "POST",
+                                                            { locale },
                                                         )
                                                     }
                                                 >
-                                                    {t.delete}
+                                                    {t.resendInvitation}
                                                 </UiButton>
-                                            </div>
-                                        ),
-                                    },
-                                ]}
-                            />
+                                            )}
+                                        </>
+                                    )}
+                                />
+                            </div>
                         </section>
                     )}
                     {(activeSection === "metrics" ||

@@ -89,15 +89,34 @@ afterEach(() => {
     vi.unstubAllGlobals();
 });
 
-it("adds a subordinate in the selected department with Job title and optional memberships", async () => {
+it("opens the Staff folder explorer from organization departments", async () => {
+    const staff = {
+        organization: { id: org, slug: "resort", name: "Resort" },
+        actor: {
+            id: "owner",
+            organizationId: org,
+            superAdmin: true,
+            role: "",
+            scopeId: "",
+        },
+        departments: [
+            {
+                id: department,
+                name: "Accounting",
+                parentId: "",
+                groupId: "",
+                catalogId: "accounting",
+            },
+        ],
+        employees: [],
+        catalog: [],
+        jobTitles: [],
+        groups: [],
+        locations: [],
+    };
     const fetchMock = vi
         .fn()
-        .mockResolvedValueOnce({
-            ok: true,
-            status: 201,
-            json: async () => ({ created: true, invitationSent: true }),
-        })
-        .mockResolvedValueOnce({ ok: true, json: async () => data });
+        .mockResolvedValue({ ok: true, json: async () => staff });
     vi.stubGlobal("fetch", fetchMock);
     render(
         <OrganizationManagement
@@ -116,40 +135,64 @@ it("adds a subordinate in the selected department with Job title and optional me
         />,
     );
     fireEvent.click(screen.getByRole("button", { name: t.departmentCount }));
-    fireEvent.click(screen.getByRole("button", { name: t.addSubordinate }));
-    fireEvent.change(screen.getByLabelText(t.firstName), {
-        target: { value: "Sam" },
-    });
-    fireEvent.change(screen.getByLabelText(t.secondName), {
-        target: { value: "Accountant" },
-    });
-    fireEvent.change(screen.getByLabelText(t.email), {
-        target: { value: "sam@example.com" },
-    });
-    fireEvent.change(screen.getByLabelText(t.jobTitle), {
-        target: { value: "Accountant" },
-    });
-    fireEvent.click(screen.getByRole("button", { name: /Create And Invite/i }));
-    await waitFor(() =>
-        expect(fetchMock).toHaveBeenCalledWith(
-            "/api/owner/users",
-            expect.anything(),
-        ),
+    fireEvent.click(await screen.findByRole("button", { name: /Accounting/ }));
+    fireEvent.click(
+        screen.getByRole("button", {
+            name: getDictionary("en").staff.addEmployee,
+        }),
     );
-    const body = JSON.parse(fetchMock.mock.calls[0][1].body);
-    expect(body.profile).toMatchObject({
-        organizationId: org,
-        departmentId: department,
-        managerId: boss,
+    expect(openModal).toHaveBeenCalledWith(
+        "STAFF_EDITOR",
+        expect.objectContaining({ kind: "employee", parentId: department }),
+        expect.anything(),
+    );
+    expect(fetchMock).toHaveBeenCalledWith(
+        "/api/org/resort/staff",
+        expect.objectContaining({ cache: "no-store" }),
+    );
+});
+
+it("shows Users as a reporting chart with employee cards instead of a table", () => {
+    const report = {
+        ...data.users[0],
+        id: "d".repeat(24),
+        firstName: "Sam",
+        secondName: "Accountant",
         jobTitle: "Accountant",
-        groupIds: [],
-        locationIds: [],
+        managerId: boss,
+    };
+    render(
+        <OrganizationManagement
+            initialData={{ ...data, users: [...data.users, report] }}
+            actor={{
+                id: "owner",
+                email: "owner@example.com",
+                firstName: "Owner",
+                secondName: "Account",
+                accessLevel: "super_admin",
+                organizationId: "",
+                locations: [],
+            }}
+            labels={t}
+            locale="en"
+        />,
+    );
+    expect(screen.queryByRole("table")).toBeNull();
+    const manager = screen.getByRole("link", {
+        name: "Alex Manager, Accounting manager",
     });
-    expect(body.profile).not.toHaveProperty("role");
-    expect(body.profile).not.toHaveProperty("password");
-    expect(fetchMock).toHaveBeenCalledWith("/api/org/resort/management", {
-        cache: "no-store",
+    const employee = screen.getByRole("link", {
+        name: "Sam Accountant, Accountant",
     });
+    expect(
+        manager
+            .closest("li")
+            ?.querySelector(".staff-hierarchy__children")
+            ?.contains(employee),
+    ).toBe(true);
+    expect(employee.getAttribute("href")).toBe(
+        `/org/resort/staff/${report.id}?lang=en`,
+    );
 });
 
 it("opens prefilled organization editing in the shared modal and refreshes after saving", async () => {
@@ -223,7 +266,9 @@ it("opens prefilled organization editing in the shared modal and refreshes after
     ).toBe("/owner/organizations/resort?lang=en");
     expect(
         screen
-            .getByRole("link", { name: new RegExp(t.organizationSettings, "i") })
+            .getByRole("link", {
+                name: new RegExp(t.organizationSettings, "i"),
+            })
             .getAttribute("href"),
     ).toBe("/owner/organizations/resort/settings?lang=en");
     expect(screen.queryByRole("button", { name: t.addEmployee })).toBeNull();

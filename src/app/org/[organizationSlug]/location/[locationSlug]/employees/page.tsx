@@ -1,13 +1,5 @@
-import { defaultLocale } from "@/i18n/config";
-import { getDictionary } from "@/i18n/getDictionary";
+import { StaffScreen } from "@/features/staff/components/StaffScreen";
 
-export default function StaffModulePage() {
-    return (
-        <main style={{ padding: 32 }}>
-            {
-                getDictionary(defaultLocale).ownerDashboard.moduleCatalog
-                    .employees.title
-            }
-        </main>
-    );
+export default async function StaffModulePage({ params, searchParams }: { params: Promise<{ organizationSlug: string; locationSlug: string }>; searchParams: Promise<{ lang?: string }> }) {
+    return <StaffScreen slug={(await params).organizationSlug} locale={(await searchParams).lang === "fr" ? "fr" : "en"} withHeader={false} />;
 }

@@ -9,6 +9,7 @@ import type { OrganizationTypeRow } from "@/features/organization-types/model/or
 import type { JobTitleRow } from "@/features/job-titles/model/jobTitleTypes";
 
 export type ModalType =
+    | "STAFF_EDITOR"
     | "MODULE_SETTINGS"
     | "ROLE_CATALOG"
     | "JOB_TITLE"
@@ -99,6 +100,16 @@ export type IngredientSelectorModalProps = {
 };
 
 export type ModalPropsMap = {
+    STAFF_EDITOR: {
+        locale: Locale;
+        data: import("@/features/staff/model/staffTypes").StaffData;
+        kind: "department" | "employee" | "deleteDepartment" | "deleteEmployee";
+        recordId?: string;
+        parentId?: string;
+        onSaved: (
+            data: import("@/features/staff/model/staffTypes").StaffData,
+        ) => void;
+    };
     MODULE_SETTINGS: {
         locale: Locale;
         module: ModuleSettingsRow;
